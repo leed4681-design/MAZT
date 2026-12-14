@@ -303,10 +303,7 @@
   .lt{will-change:opacity}
   .lt-lp{opacity:calc(var(--g-lp,0) * 2.45)}
   .lt-fr{opacity:calc(var(--g-frame,0) * 2.5)}
-  /* 액자는 남자방이 작고 여자방이 크다 — 방 그림에 맞는 쪽만 그린다 */
-  .lt-fr.lt-f{display:none}
-  .cast-f .lt-fr.lt-m{display:none}
-  .cast-f .lt-fr.lt-f{display:block}
+  /* 액자 조명은 남자방·여자방 같은 자리 — 두 방 모두 남자방 액자 위치로 통일됐다 */
   .sheen{animation:vinylSheen 12s linear infinite}
   @keyframes vinylSheen{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
   @media (prefers-reduced-motion: reduce){
@@ -1252,12 +1249,29 @@
     ido:  {m:'room-night-texture.png', f:'room-night-f-texture.png'},
     moro: {m:'room-night-boku.png',    f:'room-night-f-boku.png'}
   };
-  var ROOM_VER = '?v=20261214b';
+  var ROOM_VER = '?v=20261214c';
   var roomPreloaded = {};
+  /* 아직 재생 전(아이폰 자동재생 차단으로 bgm.playing 이 false 인 첫 화면)에도
+     지금 걸려 있는 곡의 뮤지션이 소파에 앉아 있도록 — 대기 중인 곡의 아티스트 */
+  function roomQueuedKind(){
+    var on = onTracks(), i, c;
+    /* 켜 둔 곡이 하나도 없으면 재생할 것이 없으니 기본 혼자 방 */
+    if(!on.length) return '';
+    if(bgm.idx >= 0 && trackOn(bgm.idx)){
+      c = TRACKS[bgm.idx];
+      if(c && ROOM_IMG[c.kind]) return c.kind;
+    }
+    for(i = 0; i < on.length; i++){
+      c = TRACKS[on[i]];
+      if(c && ROOM_IMG[c.kind]) return c.kind;
+    }
+    return '';
+  }
   function roomPlayingKind(){
-    if(!bgm || !bgm.playing) return '';
-    var t = TRACKS[bgm.idx];
-    return (t && ROOM_IMG[t.kind]) ? t.kind : '';
+    if(!bgm) return '';
+    /* 재생 중이든 일시정지든 소파는 그대로 — 듣던 곡의 뮤지션이 계속 앉아 있다.
+       켜 둔 곡이 하나도 없어 재생할 것이 없을 때만 기본 혼자 방('') */
+    return roomQueuedKind();
   }
   function roomSrc(){
     var kind = roomPlayingKind();
@@ -1903,27 +1917,13 @@
         '<ellipse cx="679.5" cy="1161.5" rx="19" ry="7.6" fill="url(#lpLabel)"/>' +
         '<circle cx="748" cy="1147" r="2.4" fill="#FFE0B4" opacity=".9" filter="url(#ltSoft)"/>' +
       '</g>' +
-      /* 남자방 액자 — 위에서 내리쬐는 작은 갤러리 조명 */
-      '<g class="lt lt-fr lt-m">' +
+      /* 액자 조명 — 위에서 내리쬐는 작은 갤러리 조명. 액자 테두리를 따라 그리던 선은
+         실제 그림의 액자와 어긋나 '액자가 하나 더' 떠 보여서 없앴다. */
+      '<g class="lt lt-fr">' +
         '<ellipse cx="800" cy="484" rx="70" ry="72" fill="url(#frWash)"/>' +
-        '<ellipse cx="799" cy="447" rx="52" ry="18" fill="url(#frWash)"/>' +
-        '<rect x="770" y="439.4" width="60" height="3.2" rx="1.6" fill="url(#frBar)" filter="url(#ltSoft)"/>' +
-        '<g transform="rotate(-2 800 492)">' +
-          '<rect x="771.6" y="447.4" width="55" height="92.4" rx="1.4" fill="none" stroke="#FFE2B6"' +
-            ' stroke-opacity=".5" stroke-width="1.6" filter="url(#ltSoft)"/>' +
-        '</g>' +
+        '<ellipse cx="799" cy="450" rx="52" ry="16" fill="url(#frWash)"/>' +
+        '<rect x="770" y="444.6" width="60" height="3.2" rx="1.6" fill="url(#frBar)" filter="url(#ltSoft)"/>' +
         '<rect x="782" y="457" width="37" height="70" rx="1" fill="url(#frGlass)"/>' +
-      '</g>' +
-      /* 여자방 액자 — 같은 조명, 조금 큰 액자에 맞춘 자리 */
-      '<g class="lt lt-fr lt-f">' +
-        '<ellipse cx="791" cy="460" rx="88" ry="94" fill="url(#frWash)"/>' +
-        '<ellipse cx="790" cy="382" rx="66" ry="21" fill="url(#frWash)"/>' +
-        '<rect x="748" y="375" width="86" height="3.6" rx="1.8" fill="url(#frBar)" filter="url(#ltSoft)"/>' +
-        '<g transform="rotate(-2 791 460)">' +
-          '<rect x="751.6" y="382.6" width="78.4" height="164" rx="1.4" fill="none" stroke="#FFE2B6"' +
-            ' stroke-opacity=".5" stroke-width="1.6" filter="url(#ltSoft)"/>' +
-        '</g>' +
-        '<rect x="764" y="396" width="55" height="130" rx="1" fill="url(#frGlass)"/>' +
       '</g>' +
     '</svg>';
   }
@@ -2589,6 +2589,8 @@
     if(!keepCur){
       var nx = bgmPull();
       if(nx != null) playTrack(nx, true, true);
+    } else {
+      bgmPaint();
     }
   }
   function setTrackOn(i, on){
@@ -2813,6 +2815,7 @@
       if(n0){ n0.textContent = '♪ 이 파일에는 음악이 담기지 않았어요'; n0.classList.add('off'); }
       return;
     }
+    /* 듣던 곡이 없거나 모두 꺼 두었으면 기본 방 */
     if(!onTracks().length){ bgmPaint(); return; }
     bgm.want = !bgmOff();
     bgmPaint();
@@ -6618,6 +6621,8 @@
     showOnly('view-room');
     setTab('room');
     bgmBoot();
+    /* 첫 화면부터 설정된 뮤지션이 소파에 앉아 있도록 (재생 전 대기 상태 포함) */
+    roomSync();
 
     if(document.fonts && document.fonts.load){
       ['400 19px Hahmlet','500 20px Hahmlet','400 12px "Bodoni Moda"','500 12px "Bodoni Moda"',
