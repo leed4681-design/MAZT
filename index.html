@@ -1242,7 +1242,95 @@
   function saveSettings(){
     lsSet(SETTINGS_KEY, JSON.stringify({cast:settings.cast, vol:settings.vol}));
   }
-  function roomSrc(){ return settings.cast === 'f' ? 'room-night-f.png' : 'room-night.png'; }
+  /* ------------------------------------------------------------------
+     거실 그림 — 성별(남자방/여자방) × 지금 소파에 앉아 있는 뮤지션.
+     음악이 멈춰 있으면 기본 방, 재생 중이면 그 곡을 부른 뮤지션이 앉은 방.
+     그림은 864x1536 으로 다 맞춰 두었고, 핫스팟(퍼센트)과 .lights 좌표는 그대로 쓴다. */
+  var ROOM_IMG = {
+    base: {m:'room-night.png',         f:'room-night-f.png'},
+    lofi: {m:'room-night-djee.png',    f:'room-night-f-djee.png'},
+    ido:  {m:'room-night-texture.png', f:'room-night-f-texture.png'},
+    moro: {m:'room-night-boku.png',    f:'room-night-f-boku.png'}
+  };
+  var ROOM_VER = '?v=20261214b';
+  var roomPreloaded = {};
+  function roomPlayingKind(){
+    if(!bgm || !bgm.playing) return '';
+    var t = TRACKS[bgm.idx];
+    return (t && ROOM_IMG[t.kind]) ? t.kind : '';
+  }
+  function roomSrc(){
+    var kind = roomPlayingKind();
+    /* 내려받은 앱 파일에는 기본 방 두 장만 담긴다 — 음악도 없으니 그대로 기본 방 */
+    if(window.__MAZT_FILE__) kind = '';
+    var set = ROOM_IMG[kind] || ROOM_IMG.base;
+    var f = settings.cast === 'f' ? set.f : set.m;
+    return (window.__MAZT_FILE__ || f.indexOf('data:') === 0) ? f : f + ROOM_VER;
+  }
+  /* 다음에 나올 그림이 끊김 없이 뜨도록, 지금 성별의 네 장을 뒤에서 미리 받아 둔다 */
+  function roomPreload(){
+    var cast = settings.cast === 'f' ? 'f' : 'm';
+    var queue = [];
+    Object.keys(ROOM_IMG).forEach(function(k){
+      var f = ROOM_IMG[k][cast];
+      if(roomPreloaded[f]) return;
+      roomPreloaded[f] = 1;
+      queue.push(f + ROOM_VER);
+    });
+    function step(){
+      var src = queue.shift();
+      if(!src) return;
+      var im = new Image();
+      im.onload = im.onerror = step;
+      im.src = src;
+    }
+    step();
+  }
+  function roomPreloadSoon(){
+    setTimeout(roomPreload, 1200);
+  }
+  /* 방 그림 바꾸기 — 새 그림을 위에 한 장 더 얹어 받아 오고, 다 받으면 서서히 덮은 뒤
+     바닥 그림을 갈아 끼운다. 받는 동안에는 예전 그림이 그대로 보여 깜빡임이 없다. */
+  var roomFadeToken = 0;
+  function roomSync(){
+    var img = $('#view-room .rimg');
+    if(!img) return;
+    var want = roomSrc();
+    var top = $('#roomTop');
+    if(top){
+      if(top.getAttribute('src') === want) return;
+      /* 앞 전환이 아직 흐르는 중 — 그때까지 뜬 그림을 바닥에 먼저 확정한다 */
+      img.src = top.getAttribute('src');
+      if(top.parentNode) top.parentNode.removeChild(top);
+    }
+    if(img.getAttribute('src') === want) return;
+    var stage = img.parentNode;
+    if(!stage){ img.src = want; return; }
+    var token = ++roomFadeToken;
+    var n = document.createElement('img');
+    n.className = 'rimg room-top';
+    n.id = 'roomTop';
+    n.alt = '';
+    n.style.opacity = '0';
+    function settle(){
+      if(token !== roomFadeToken) return;
+      img.src = want;
+      n.style.transition = 'opacity .5s ease';
+      requestAnimationFrame(function(){ n.style.opacity = '1'; });
+      setTimeout(function(){
+        if(token !== roomFadeToken) return;
+        if(n.parentNode) n.parentNode.removeChild(n);
+      }, 560);
+    }
+    n.onload = settle;
+    n.onerror = function(){
+      if(token !== roomFadeToken) return;
+      img.src = want;
+      if(n.parentNode) n.parentNode.removeChild(n);
+    };
+    stage.insertBefore(n, img.nextSibling);
+    n.src = want;
+  }
 
   /* ================= utils ================= */
   function $(sel, root){ return (root||document).querySelector(sel); }
@@ -1869,6 +1957,7 @@
     startWeather();
     startSky();
     glowStart();
+    roomPreloadSoon();
 
     if(animate){
       var st = $('#stage');
@@ -2261,7 +2350,7 @@
      소리가 나지만, AudioContext 는 ambient 오디오라 무음이면 OS가 묵음 처리한다.
      AudioContext 가 없거나 디코드가 실패하는 화면에서는 <audio> 로 내려간다.
      어느 경로에서든 '다음 곡'은 반드시 다음 트랙으로 넘어간다. */
-  var BGM_VER = '?v=20261214';
+  var BGM_VER = '?v=20261214b';
   var TRACKS = [
     /* DJ Ee — 로파이 6곡 (한 사람이 만든 것처럼 같은 질감으로 통일) */
     {src:'bgm/track1.mp3' + BGM_VER, title:'Warm Vinyl',      sub:'따뜻한 바이닐',        kind:'lofi'},
@@ -2277,13 +2366,13 @@
     {src:'bgm/indie4.mp3' + BGM_VER, title:'Empty Platform',  sub:'빈 승강장',            kind:'ido'},
     {src:'bgm/indie5.mp3' + BGM_VER, title:'Rooftop Wind',    sub:'옥상 바람',            kind:'ido'},
     {src:'bgm/indie6.mp3' + BGM_VER, title:'Black Tunnel',    sub:'검은 터널',            kind:'ido'},
-    /* Boku — 랩 6곡 */
-    {src:'bgm/moro1.mp3' + BGM_VER, title:'Maze in the Room',  sub:'방 안의 미로',          kind:'moro'},
-    {src:'bgm/moro2.mp3' + BGM_VER, title:'Nothing Wrong, Mom', sub:'엄마 전화엔 별일 없다고', kind:'moro'},
-    {src:'bgm/moro3.mp3' + BGM_VER, title:'4 AM Monitor',      sub:'새벽 4시 모니터',       kind:'moro'},
-    {src:'bgm/moro4.mp3' + BGM_VER, title:'Cold Hands',        sub:'차가운 손',             kind:'moro'},
-    {src:'bgm/moro5.mp3' + BGM_VER, title:'12 Hours Later',    sub:'반나절 뒤에',           kind:'moro'},
-    {src:'bgm/moro6.mp3' + BGM_VER, title:'Empty Bottle',      sub:'빈 병',                 kind:'moro'}
+    /* Boku — 랩 6곡 (1집 마스터링본) */
+    {src:'bgm/moro1.mp3' + BGM_VER, title:'Duck Away',         sub:'피해, 또 피해',         kind:'moro'},
+    {src:'bgm/moro2.mp3' + BGM_VER, title:'Wrong Scent',       sub:'엉뚱한 향',             kind:'moro'},
+    {src:'bgm/moro3.mp3' + BGM_VER, title:'Bleep',             sub:'그 이름엔 삐—',         kind:'moro'},
+    {src:'bgm/moro4.mp3' + BGM_VER, title:'3AM Bathtub',       sub:'새벽 3시 욕조',         kind:'moro'},
+    {src:'bgm/moro5.mp3' + BGM_VER, title:'Half-Empty',        sub:'반쯤 빈 잔',            kind:'moro'},
+    {src:'bgm/moro6.mp3' + BGM_VER, title:'Still At The Door', sub:'아직 문 앞',            kind:'moro'}
   ];
   /* 뮤지션(그룹) — 빠른 선택 칩과 목록 머리글이 같은 이름을 쓴다 */
   var TRACK_GROUPS = [
@@ -2349,6 +2438,8 @@
     paintNow();
     paintTracks();
     paintTitle();
+    /* 재생·정지·곡 넘김 순간마다 소파에 앉는 뮤지션이 바뀐다 */
+    roomSync();
   }
   function bgmSync(){
     if(bgm.usingEl){
@@ -2815,18 +2906,8 @@
     paintSettings();
     var vr = $('#view-room');
     if(vr) vr.classList.toggle('cast-f', v === 'f');
-    var img = $('#view-room .rimg');
-    if(img){
-      img.style.transition = 'opacity .32s ease';
-      img.style.opacity = '0';
-      var next = new Image();
-      next.onload = function(){
-        img.src = roomSrc();
-        requestAnimationFrame(function(){ img.style.opacity = '1'; });
-      };
-      next.onerror = function(){ img.src = roomSrc(); img.style.opacity = '1'; };
-      next.src = roomSrc();
-    }
+    roomSync();
+    roomPreloadSoon();
   }
 
   /* ================= 앱 파일(.html) 내보내기 =================
