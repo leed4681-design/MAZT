@@ -1049,6 +1049,17 @@
       </div>
       <p class="set-file-note" id="dlNote">거실 그림과 저장한 기록이 파일 안에 함께 담겨요. 음악 18곡은 용량이 커서 빠지고, 받은 파일은 음악 없이 열려요.</p>
     </div>
+    <div class="set-row col" id="recWrap" style="border-top:1px solid var(--line);padding-top:16px">
+      <div class="set-label">
+        <span>내 기록 백업 · 불러오기 (.json)</span>
+        <em>책 · LP · 영화 · 문구 · 설정만 담아요. 사진첩 사진은 서버에 있어서 파일에 담기지 않아요.</em>
+      </div>
+      <div class="set-dl" id="recBox">
+        <button class="btn" data-act="export-records">내 기록 백업 저장 (.json)</button>
+        <button class="btn primary" data-act="import-records">내 기록 불러오기 (.json)</button>
+      </div>
+      <p class="set-file-note" id="recNote">불러온 기록은 지금 이 브라우저에 저장돼요. 다른 기기에서도 같은 파일 하나로 그대로 옮길 수 있어요.</p>
+    </div>
     <p class="set-note">음악은 ♪ 버튼으로 끄고 켤 수 있어요. 무음 모드에서는 소리가 나지 않아요.</p>
   </div>
 </div>
@@ -1118,6 +1129,7 @@
 <input type="file" id="mediaFile" accept="image/*" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
 <input type="file" id="albumFile" accept="image/*" multiple aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
 <input type="file" id="cardFile" accept="image/*" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
+<input type="file" id="recFile" accept=".json,application/json" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
 <audio id="bgm" preload="none" playsinline aria-hidden="true"></audio>
 
 <script>
@@ -2716,6 +2728,7 @@
     paintSettings();
     paintNow();
     paintTracks();
+    if(pendingRecords) renderRecordConfirm();
     var w = $('#setSheet');
     if(!w) return;
     w.hidden = false;
@@ -2934,6 +2947,176 @@
     var v = $('#setVol');
     if(v && v.closest && v.closest('.set-row')) v.closest('.set-row').hidden = true;
     Array.prototype.forEach.call(document.querySelectorAll('#setSheet .set-note'), function(el){ el.hidden = true; });
+  }
+
+  /* ================= 내 기록 백업 · 불러오기 (.json) =================
+     사진첩 사진은 서버(data/photos)에 있어 기기마다 다르다. 그래서 백업 파일에는
+     책·LP·영화·문구·설정만 담고, 사진첩이 엉키지 않게 불러오기도 사진은 건드리지 않는다.
+     (그림 자체를 들고 온 photo 항목은 그림만 있으면 보이므로 그대로 받는다.) */
+  var REC_ALLOW = ['book:', 'lp:', 'movie:', 'quote:', 'folder:', 'photo:', 'meta:', 'mazt:'];
+  var REC_BOX_DEFAULT =
+    '<button class="btn" data-act="export-records">내 기록 백업 저장 (.json)</button>' +
+    '<button class="btn primary" data-act="import-records">내 기록 불러오기 (.json)</button>';
+  var REC_NOTE_DEFAULT = '불러온 기록은 지금 이 브라우저에 저장돼요. 다른 기기에서도 같은 파일 하나로 그대로 옮길 수 있어요.';
+  var pendingRecords = null;
+
+  function recKeyOk(k){
+    if(typeof k !== 'string' || !k) return false;
+    for(var i = 0; i < REC_ALLOW.length; i++){
+      if(k.indexOf(REC_ALLOW[i]) === 0) return true;
+    }
+    return false;
+  }
+  function recCounts(data){
+    var c = {book:0, lp:0, movie:0, quote:0};
+    Object.keys(data).forEach(function(k){
+      var p = k.split(':')[0];
+      if(c[p] != null) c[p]++;
+    });
+    return c;
+  }
+  function recSummary(c){
+    var parts = [];
+    if(c.book) parts.push('책 ' + c.book);
+    if(c.lp) parts.push('LP ' + c.lp);
+    if(c.movie) parts.push('영화 ' + c.movie);
+    if(c.quote) parts.push('문구 ' + c.quote);
+    return parts.length ? parts.join(' · ') : '설정만';
+  }
+  function buildRecordBackup(){
+    var data = {}, photos = 0;
+    allKeys().forEach(function(k){
+      /* 사진첩(사진·사진 폴더)은 담지 않는다 */
+      if(k.indexOf('photo:') === 0){ photos++; return; }
+      if(k.indexOf('folder:') === 0) return;
+      var v = lsGet(k);
+      if(v != null) data[k] = v;
+    });
+    return {
+      version: 1, app: 'MAZT', kind: 'my-record',
+      exportedAt: nowISO(), photosOmitted: photos, localStorage: data
+    };
+  }
+  function exportRecords(){
+    var payload = buildRecordBackup();
+    var c = recCounts(payload.localStorage);
+    var box = $('#recBox'), note = $('#recNote');
+    var txt, blob, url;
+    try{
+      txt = JSON.stringify(payload);
+      blob = new Blob([txt], {type: 'application/json;charset=utf-8'});
+      url = URL.createObjectURL(blob);
+    }catch(e){ toast('백업 파일을 만들지 못했어요'); return; }
+    var d = new Date();
+    var name = 'MAZT-records-' + d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) + '.json';
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.style.position = 'fixed';
+    a.style.left = '-9999px';
+    document.body.appendChild(a);
+    try{ a.click(); }catch(e){}
+    setTimeout(function(){ try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(e){} }, 5000);
+    if(box){ box.innerHTML = REC_BOX_DEFAULT; }
+    if(note){
+      note.textContent = recSummary(c) + '를 담아 저장했어요. 사진첩 사진은 파일에 담기지 않아요.';
+    }
+    toast('기록 백업 파일을 만들었어요');
+  }
+  function pickRecords(){
+    var f = $('#recFile');
+    if(!f){ toast('파일 창을 열 수 없어요'); return; }
+    try{ f.value = ''; }catch(e){}
+    try{ f.click(); }catch(e){ toast('파일 창을 열 수 없어요'); }
+  }
+  function renderRecordConfirm(){
+    var box = $('#recBox'), note = $('#recNote');
+    if(!box || !pendingRecords) return;
+    box.innerHTML =
+      '<button class="btn primary" data-act="apply-records" data-mode="replace">이 파일로 바꾸기</button>' +
+      '<button class="btn" data-act="apply-records" data-mode="merge">지금 기록에 더하기</button>' +
+      '<button class="btn" data-act="cancel-records">취소</button>';
+    if(note){
+      note.textContent = (pendingRecords.name ? '고른 파일 · ' + pendingRecords.name + ' — ' : '') +
+        recSummary(pendingRecords.counts) +
+        (pendingRecords.skippedPhotos ? ' (사진 ' + pendingRecords.skippedPhotos + '장은 그림이 없어 빠졌어요)' : '') +
+        '. ‘이 파일로 바꾸기’는 지금 기록을 지우고 이 파일로 채우고, ‘지금 기록에 더하기’는 지금 기록을 두고 겹치는 것만 바꿔요.';
+    }
+  }
+  function resetRecordBox(){
+    pendingRecords = null;
+    var box = $('#recBox'), note = $('#recNote');
+    if(box) box.innerHTML = REC_BOX_DEFAULT;
+    if(note) note.textContent = REC_NOTE_DEFAULT;
+  }
+  function readRecordsFile(file){
+    var fr = new FileReader();
+    fr.onerror = function(){ toast('파일을 읽지 못했어요'); };
+    fr.onload = function(){
+      var payload = null;
+      try{ payload = JSON.parse(String(fr.result)); }catch(e){ payload = null; }
+      if(!payload || typeof payload !== 'object' || Object.prototype.toString.call(payload) === '[object Array]'){
+        toast('MAZT 기록 백업(.json) 파일이 아니에요');
+        return;
+      }
+      var src = (payload.localStorage && typeof payload.localStorage === 'object') ? payload.localStorage : payload;
+      var data = {};
+      Object.keys(src).forEach(function(k){
+        if(!recKeyOk(k)) return;
+        var v = src[k];
+        if(typeof v === 'string'){ data[k] = v; return; }
+        if(v && typeof v === 'object'){ try{ data[k] = JSON.stringify(v); }catch(e){} }
+      });
+      /* 사진첩 항목 중 그림(data:)을 들고 있지 않은 것은 이 브라우저에서 깨진 그림이 되므로 받지 않는다 */
+      var skipped = 0;
+      Object.keys(data).forEach(function(k){
+        if(k.indexOf('photo:') !== 0) return;
+        var p = parseJSON(data[k]);
+        if(!p || !p.id || !p.data || String(p.data).indexOf('data:') !== 0){ delete data[k]; skipped++; }
+      });
+      var c = recCounts(data);
+      if(!c.book && !c.lp && !c.movie && !c.quote && !data['meta:settings'] && !data['mazt:lastFirstTrack']){
+        toast('이 파일에 담긴 기록이 없어요');
+        return;
+      }
+      pendingRecords = {data: data, counts: c, skippedPhotos: skipped, name: file && file.name ? file.name : ''};
+      renderRecordConfirm();
+    };
+    try{ fr.readAsText(file); }catch(e){ toast('파일을 읽지 못했어요'); }
+  }
+  function applyRecords(mode){
+    if(!pendingRecords) return;
+    var data = pendingRecords.data;
+    if(mode === 'replace'){
+      /* 지금 기록만 지운다 — 사진첩 사진(photo:)과 사진 폴더(folder:)는 건드리지 않는다 */
+      var drop = [];
+      allKeys().forEach(function(k){
+        if(k.indexOf('book:') === 0 || k.indexOf('lp:') === 0 || k.indexOf('movie:') === 0 ||
+           k.indexOf('quote:') === 0 || k.indexOf('meta:seeded') === 0 || k === 'meta:seed'){
+          drop.push(k);
+        }
+      });
+      drop.forEach(function(k){ lsDel(k); });
+    }
+    var saved = 0, failed = 0;
+    Object.keys(data).forEach(function(k){
+      if(lsSet(k, data[k])) saved++; else failed++;
+    });
+    /* 기록이 들어왔는데 새로 연 화면처럼 샘플이 다시 심어지지 않게 표시를 세워 둔다 */
+    ['meta:seeded', 'meta:seeded:lp', 'meta:seeded:movie'].forEach(function(k){
+      if(lsGet(k) === null) lsSet(k, '1');
+    });
+    var c = pendingRecords.counts;
+    pendingRecords = null;
+    if(failed){
+      toast('저장 공간이 모자라 ' + failed + '개를 담지 못했어요');
+    }else{
+      toast(mode === 'replace' ? '기록을 불러왔어요' : '기록을 더했어요');
+    }
+    var note = $('#recNote');
+    if(note) note.textContent = recSummary(c) + '를 불러왔어요. 화면을 새로 고쳐 보여 드릴게요.';
+    closeSettings();
+    setTimeout(function(){ try{ location.reload(); }catch(e){} }, 420);
   }
 
   /* ================= 사진첩 ================= */
@@ -5734,6 +5917,10 @@
       case 'bgm-preset': bgmPreset(t.dataset.v); break;
       case 'open-settings': openSettings(); break;
       case 'export-app': exportApp(t.dataset.mode); break;
+      case 'export-records': exportRecords(); break;
+      case 'import-records': pickRecords(); break;
+      case 'apply-records': applyRecords(t.dataset.mode); break;
+      case 'cancel-records': resetRecordBox(); break;
       case 'close-settings': closeSettings(); break;
       case 'set-cast': setCast(t.dataset.v); break;
 
@@ -6092,6 +6279,14 @@
   $('#albumFile').addEventListener('change', function(e){
     handleAlbumFiles(e.target.files);
   });
+
+  var recFileEl = $('#recFile');
+  if(recFileEl){
+    recFileEl.addEventListener('change', function(e){
+      var f = e.target.files && e.target.files[0];
+      if(f) readRecordsFile(f);
+    });
+  }
 
   /* 설정 > BGM 목록 체크박스 */
   document.addEventListener('change', function(e){
