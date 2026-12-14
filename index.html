@@ -1356,9 +1356,11 @@
     lofi: {m:'room-night-djee.png',    f:'room-night-f-djee.png'},
     ido:  {m:'room-night-texture.png', f:'room-night-f-texture.png'},
     moro: {m:'room-night-boku.png',    f:'room-night-f-boku.png'},
-    yuri: {m:'room-night-yuri.png',    f:'room-night-f-yuri.png'}
+    yuri: {m:'room-night-yuri.png',    f:'room-night-f-yuri.png'},
+    blur: {m:'room-night-blur.png',    f:'room-night-f-blur.png'},
+    jaeseok: {m:'room-night-jaeseok.png', f:'room-night-f-jaeseok.png'}
   };
-  var ROOM_VER = '?v=20261214d';
+  var ROOM_VER = '?v=20261215a';
   /* 크리스마스 트리 전구 오버레이 — 기본 방 그림(864x1536)과 같은 좌표계의 투명 PNG */
   var TREE_VER = '?v=20261214d';
   var TREE_IMG = {off:'tree-off.png', on:'tree-on.png'};
@@ -2588,7 +2590,7 @@
      소리가 나지만, AudioContext 는 ambient 오디오라 무음이면 OS가 묵음 처리한다.
      AudioContext 가 없거나 디코드가 실패하는 화면에서는 <audio> 로 내려간다.
      어느 경로에서든 '다음 곡'은 반드시 다음 트랙으로 넘어간다. */
-  var BGM_VER = '?v=20261214e';
+  var BGM_VER = '?v=20261215a';
   var TRACKS = [
     /* DJ Ee — 로파이 6곡 (한 사람이 만든 것처럼 같은 질감으로 통일) */
     {src:'bgm/track1.mp3' + BGM_VER, title:'Warm Vinyl',      sub:'따뜻한 바이닐',        kind:'lofi'},
@@ -2624,7 +2626,21 @@
     {src:'bgm/yuri3.mp3' + BGM_VER, title:'Neon Lipgloss',   sub:'자정의 도발',        kind:'yuri'},
     {src:'bgm/yuri4.mp3' + BGM_VER, title:'Blue Light',      sub:'새벽 세 시 브라운관', kind:'yuri'},
     {src:'bgm/yuri5.mp3' + BGM_VER, title:'Champagne & Cigarette', sub:'루프탑의 재즈', kind:'yuri'},
-    {src:'bgm/yuri6.mp3' + BGM_VER, title:'5AM Afterglow',   sub:'다섯 시의 여명',     kind:'yuri'}
+    {src:'bgm/yuri6.mp3' + BGM_VER, title:'5AM Afterglow',   sub:'다섯 시의 여명',     kind:'yuri'},
+    /* BLUR — 1집 다크 드림팝 6곡 (새벽의 물속 같은 질감) */
+    {src:'bgm/blur1.mp3' + BGM_VER, title:'Drowning in the Quiet', sub:'2AM 거실',        kind:'blur', room:'blur'},
+    {src:'bgm/blur2.mp3' + BGM_VER, title:'Bath',                  sub:'차가운 물속',     kind:'blur', room:'blur'},
+    {src:'bgm/blur3.mp3' + BGM_VER, title:'Float Away',            sub:'빗소리 · 이불',   kind:'blur', room:'blur'},
+    {src:'bgm/blur4.mp3' + BGM_VER, title:'Still in the Blue',     sub:'4AM 부엌',        kind:'blur', room:'blur'},
+    {src:'bgm/blur5.mp3' + BGM_VER, title:'Stay in the Haze',      sub:'막차 창밖',       kind:'blur', room:'blur'},
+    {src:'bgm/blur6.mp3' + BGM_VER, title:'Before 5AM',            sub:'동트기 직전',     kind:'blur', room:'blur'},
+    /* 재석 — 1집 90년대 포크·발라드 6곡 (통기타와 낮은 목소리) */
+    {src:'bgm/jaeseok1.mp3' + BGM_VER, title:'오래된 편지',      sub:'서랍 속 기억',    kind:'jaeseok', room:'jaeseok'},
+    {src:'bgm/jaeseok2.mp3' + BGM_VER, title:'골목길 노을',      sub:'휘파람 소리',     kind:'jaeseok', room:'jaeseok'},
+    {src:'bgm/jaeseok3.mp3' + BGM_VER, title:'비 오는 날 찻잔',  sub:'창밖의 빗방울',   kind:'jaeseok', room:'jaeseok'},
+    {src:'bgm/jaeseok4.mp3' + BGM_VER, title:'기차 창밖',        sub:'가을 여행',       kind:'jaeseok', room:'jaeseok'},
+    {src:'bgm/jaeseok5.mp3' + BGM_VER, title:'괜찮은 거니',      sub:'밤의 위로',       kind:'jaeseok', room:'jaeseok'},
+    {src:'bgm/jaeseok6.mp3' + BGM_VER, title:'잘 자라 오늘도',   sub:'별빛 자장가',     kind:'jaeseok', room:'jaeseok'}
   ];
   /* 뮤지션(그룹) — 빠른 선택 칩과 목록 머리글이 같은 이름을 쓴다 */
   var TRACK_GROUPS = [
@@ -2632,7 +2648,9 @@
     {kind:'djee2', name:'DJ Ee',   ko:'2집 로파이', pick:'DJ Ee 2집'},
     {kind:'ido',   name:'TEXTure', ko:'홍대 인디',  pick:'TEXTure'},
     {kind:'moro',  name:'Boku',    ko:'래퍼',      pick:'Boku'},
-    {kind:'yuri',  name:'YURI',    ko:'시티팝',    pick:'YURI'}
+    {kind:'yuri',  name:'YURI',    ko:'시티팝',    pick:'YURI'},
+    {kind:'blur',  name:'BLUR',    ko:'다크 드림팝', pick:'BLUR'},
+    {kind:'jaeseok', name:'재석',  ko:'90년대 포크', pick:'재석'}
   ];
   var BGM_OFF_KEY = 'bgm:off';
   var BGM_SHIFT_KEY = 'bgm:idx2';      /* 2집 6곱을 6번 뒤에 넣을 때 곱 번호를 한 번만 밀어 준다 */

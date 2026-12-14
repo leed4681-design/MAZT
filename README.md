@@ -14,7 +14,7 @@
 | `manifest.webmanifest` | 홈 화면 앱(PWA) 정보 |
 | `apple-touch-icon.png` (180×180) | 아이폰 홈 화면 아이콘 |
 | `icon-192.png` / `icon-512.png` / `icon-512-maskable.png` | 안드로이드·PWA 아이콘 |
-| `bgm/` | 배경음악 30곡 (DJ Ee 1·2집 · TEXTure · Boku · YURI, 모두 192k) |
+| `bgm/` | 배경음악 42곡 (DJ Ee 1·2집 · TEXTure · Boku · YURI · BLUR · 재석, 모두 192k) |
 | `pet-corgi.png` / `pet-cat.png` | 거실 바닥 반려동물 오버레이 (864×1536 투명 PNG) |
 | `grain.png`, `room-night.png`, `room-night-f.png`, `room-blur.jpg`, `window-mask.png`, `sky-mask.png` | 화면 재질·거실 배경 |
 | `icon.png` | 원본 앱 아이콘(1254×1254, 위 아이콘들의 원본) |
