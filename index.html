@@ -263,6 +263,21 @@
     -webkit-user-select:none;user-select:none;-webkit-user-drag:none;
   }
 
+  /* 크리스마스 트리 — 거실 그림 바로 위에 얹는 전구 오버레이.
+     남/여 × 뮤지션 10장 어디서나 같은 자리에 앉는다. 켜고 끌 때는 두 장이 교차 페이드. */
+  .tree-overlay{
+    position:absolute;inset:0;width:100%;height:100%;display:block;
+    object-fit:fill;pointer-events:none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    -webkit-user-select:none;user-select:none;-webkit-user-drag:none;
+    transition:opacity .55s ease;
+  }
+  .tree-overlay.t-off{opacity:1}
+  .tree-overlay.t-on{opacity:0}
+  .stage.tree-lit .tree-overlay.t-off{opacity:0}
+  .stage.tree-lit .tree-overlay.t-on{opacity:1}
+
   .hs{
     position:absolute;appearance:none;border:0;background:transparent;
     padding:0;margin:0;cursor:pointer;border-radius:16px;
@@ -575,6 +590,20 @@
   .set-vol input[type=range]::-moz-range-track{height:1.4px;background:var(--line-2);border-radius:2px}
   .set-vol input[type=range]::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:var(--ink)}
   .set-vol b{font-family:var(--mono);font-size:9.5px;font-weight:400;color:var(--ink-3);width:26px;text-align:right;letter-spacing:.02em}
+  /* 켜기/끄기 스위치 — 크리스마스 트리 전구 */
+  .sw{
+    position:relative;flex:0 0 auto;width:46px;height:26px;border-radius:999px;
+    border:1px solid var(--line-2);background:rgba(120,96,64,.08);
+    appearance:none;-webkit-appearance:none;padding:0;cursor:pointer;margin:0;
+    -webkit-tap-highlight-color:transparent;
+    transition:background .25s ease,border-color .25s ease;
+  }
+  .sw::after{
+    content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;
+    background:var(--ink-3);transition:transform .26s cubic-bezier(.2,.82,.2,1),background .25s ease;
+  }
+  .sw[aria-checked="true"]{background:var(--ink);border-color:var(--ink)}
+  .sw[aria-checked="true"]::after{transform:translateX(20px);background:var(--paper)}
   .set-now{
     display:flex;align-items:center;gap:6px;margin:10px 0 0;padding-top:12px;
     border-top:1px solid var(--line);font-family:var(--mono);font-size:10.5px;
@@ -875,7 +904,7 @@
   .tk-now i:nth-child(2){height:7px;animation-delay:.2s}
   .tk-now i:nth-child(3){height:5px;animation-delay:.4s}
 
-  /* BGM 플레이리스트 — 뮤지션 칩(DJ Ee / TEXTure / Boku)과 묶음 */
+  /* BGM 플레이리스트 — 뮤지션 칩(DJ Ee / TEXTure / Boku / YURI)과 묶음 */
   .tk-presets{display:flex;margin:1px 0 15px}
   .tk-presets .set-seg{width:100%}
   .tk-presets .set-seg{background:rgba(120,96,64,.05)}
@@ -1046,11 +1075,28 @@
         <b id="setVolVal">42</b>
       </div>
     </div>
+    <div class="set-row" id="orderRow">
+      <div class="set-label">
+        <span>재생 방식</span>
+        <em>랜덤은 켜 둔 곡을 섞어서, 순서대로는 목록 차례대로 들려줘요. 마지막 곡 다음엔 첫 곡으로 돌아가요.</em>
+      </div>
+      <div class="set-seg" id="setOrder" role="group" aria-label="재생 방식">
+        <button type="button" data-act="set-order" data-v="shuffle" aria-pressed="true">랜덤</button>
+        <button type="button" data-act="set-order" data-v="order" aria-pressed="false">순서대로</button>
+      </div>
+    </div>
+    <div class="set-row" id="treeRow">
+      <div class="set-label">
+        <span>🎄 크리스마스 트리 전구</span>
+        <em>거실 창가 두 그루에 전구를 켜 둘 수 있어요. 나갔다 들어와도 그대로예요.</em>
+      </div>
+      <button type="button" class="sw" id="setTree" data-act="set-tree" role="switch" aria-checked="false" aria-label="크리스마스 트리 전구"></button>
+    </div>
     <div class="set-now" id="setNow">♪ 재생 준비 중</div>
     <div class="set-row col" style="border-top:1px solid var(--line);padding-top:16px">
       <div class="set-label">
         <span>BGM 플레이리스트</span>
-        <em>DJ Ee · TEXTure · Boku 18곡 중 듣고 싶은 곡만 남겨 두세요. 끈 곡은 다음 곡으로 넘어갈 때 건너뛰어요.</em>
+        <em>DJ Ee · TEXTure · Boku · YURI 24곡 중 듣고 싶은 곡만 남겨 두세요. 끈 곡은 다음 곡으로 넘어갈 때 건너뛰어요.</em>
       </div>
       <div class="set-tracks" id="setTracks"></div>
     </div>
@@ -1063,7 +1109,7 @@
         <button class="btn primary" data-act="export-app" data-mode="fresh">내 기록 비우고 원본으로 받기</button>
         <button class="btn" data-act="export-app" data-mode="backup">내 기록 포함해서 받기</button>
       </div>
-      <p class="set-file-note" id="dlNote">거실 그림과 저장한 기록이 파일 안에 함께 담겨요. 음악 18곡은 용량이 커서 빠지고, 받은 파일은 음악 없이 열려요.</p>
+      <p class="set-file-note" id="dlNote">거실 그림과 저장한 기록이 파일 안에 함께 담겨요. 음악 24곡은 용량이 커서 빠지고, 받은 파일은 음악 없이 열려요.</p>
     </div>
     <div class="set-row col" id="recWrap" style="border-top:1px solid var(--line);padding-top:16px">
       <div class="set-label">
@@ -1228,16 +1274,18 @@
 
   /* 설정 — 거실 캐릭터 · 배경음악 볼륨 (localStorage 에 남는다) */
   var SETTINGS_KEY = 'meta:settings';
-  var settings = {cast:'m', vol:0.42};
+  var settings = {cast:'m', vol:0.42, playOrder:'shuffle', xmasTree:false};
   function loadSettings(){
     var s = parseJSON(lsGet(SETTINGS_KEY));
     if(s){
       if(s.cast === 'f' || s.cast === 'm') settings.cast = s.cast;
       if(typeof s.vol === 'number' && isFinite(s.vol)) settings.vol = Math.min(1, Math.max(0, s.vol));
+      if(s.playOrder === 'order' || s.playOrder === 'shuffle') settings.playOrder = s.playOrder;
+      if(s.xmasTree === true || s.xmasTree === '1') settings.xmasTree = true;
     }
   }
   function saveSettings(){
-    lsSet(SETTINGS_KEY, JSON.stringify({cast:settings.cast, vol:settings.vol}));
+    lsSet(SETTINGS_KEY, JSON.stringify({cast:settings.cast, vol:settings.vol, playOrder:settings.playOrder, xmasTree:!!settings.xmasTree}));
   }
   /* ------------------------------------------------------------------
      거실 그림 — 성별(남자방/여자방) × 지금 소파에 앉아 있는 뮤지션.
@@ -1247,9 +1295,28 @@
     base: {m:'room-night.png',         f:'room-night-f.png'},
     lofi: {m:'room-night-djee.png',    f:'room-night-f-djee.png'},
     ido:  {m:'room-night-texture.png', f:'room-night-f-texture.png'},
-    moro: {m:'room-night-boku.png',    f:'room-night-f-boku.png'}
+    moro: {m:'room-night-boku.png',    f:'room-night-f-boku.png'},
+    yuri: {m:'room-night-yuri.png',    f:'room-night-f-yuri.png'}
   };
-  var ROOM_VER = '?v=20261214c';
+  var ROOM_VER = '?v=20261214d';
+  /* 크리스마스 트리 전구 오버레이 — 기본 방 그림(864x1536)과 같은 좌표계의 투명 PNG */
+  var TREE_VER = '?v=20261214d';
+  var TREE_IMG = {off:'tree-off.png', on:'tree-on.png'};
+  function treeSrc(kind){
+    var f = TREE_IMG[kind] || TREE_IMG.off;
+    return (window.__MAZT_FILE__ || f.indexOf('data:') === 0) ? f : f + TREE_VER;
+  }
+  function paintTree(){
+    var st = $('#stage');
+    if(st) st.classList.toggle('tree-lit', !!settings.xmasTree);
+  }
+  function setXmasTree(on){
+    settings.xmasTree = !!on;
+    saveSettings();
+    paintSettings();
+    paintTree();
+    toast(settings.xmasTree ? '🎄 트리 전구를 켰어요' : '트리 전구를 껐어요');
+  }
   var roomPreloaded = {};
   /* 아직 재생 전(아이폰 자동재생 차단으로 bgm.playing 이 false 인 첫 화면)에도
      지금 걸려 있는 곡의 뮤지션이 소파에 앉아 있도록 — 대기 중인 곡의 아티스트 */
@@ -1934,8 +2001,10 @@
     $('#view-room').innerHTML =
       '<div class="room" id="roomBox">' +
         '<div class="room-bg" aria-hidden="true"></div>' +
-        '<div class="stage" id="stage">' +
+        '<div class="stage' + (settings.xmasTree ? ' tree-lit' : '') + '" id="stage">' +
           '<img class="rimg" src="' + roomSrc() + '" alt="">' +
+          '<img class="tree-overlay t-off" src="' + treeSrc('off') + '" alt="" aria-hidden="true">' +
+          '<img class="tree-overlay t-on" src="' + treeSrc('on') + '" alt="" aria-hidden="true">' +
           '<canvas class="weather" id="weather" aria-hidden="true"></canvas>' +
           '<canvas class="meteor" id="meteor" aria-hidden="true"></canvas>' +
           '<div class="tv-breathe" aria-hidden="true"></div>' +
@@ -2350,7 +2419,7 @@
      소리가 나지만, AudioContext 는 ambient 오디오라 무음이면 OS가 묵음 처리한다.
      AudioContext 가 없거나 디코드가 실패하는 화면에서는 <audio> 로 내려간다.
      어느 경로에서든 '다음 곡'은 반드시 다음 트랙으로 넘어간다. */
-  var BGM_VER = '?v=20261214b';
+  var BGM_VER = '?v=20261214c';
   var TRACKS = [
     /* DJ Ee — 로파이 6곡 (한 사람이 만든 것처럼 같은 질감으로 통일) */
     {src:'bgm/track1.mp3' + BGM_VER, title:'Warm Vinyl',      sub:'따뜻한 바이닐',        kind:'lofi'},
@@ -2372,13 +2441,21 @@
     {src:'bgm/moro3.mp3' + BGM_VER, title:'Bleep',             sub:'그 이름엔 삐—',         kind:'moro'},
     {src:'bgm/moro4.mp3' + BGM_VER, title:'3AM Bathtub',       sub:'새벽 3시 욕조',         kind:'moro'},
     {src:'bgm/moro5.mp3' + BGM_VER, title:'Half-Empty',        sub:'반쯤 빈 잔',            kind:'moro'},
-    {src:'bgm/moro6.mp3' + BGM_VER, title:'Still At The Door', sub:'아직 문 앞',            kind:'moro'}
+    {src:'bgm/moro6.mp3' + BGM_VER, title:'Still At The Door', sub:'아직 문 앞',            kind:'moro'},
+    /* YURI — 시티팝 6곡 (1집 마스터링본) */
+    {src:'bgm/yuri1.mp3' + BGM_VER, title:'Midnight Lights', sub:'밤의 네온 드라이브', kind:'yuri'},
+    {src:'bgm/yuri2.mp3' + BGM_VER, title:'Velvet Taxi',     sub:'강변북로의 벨벳 밤', kind:'yuri'},
+    {src:'bgm/yuri3.mp3' + BGM_VER, title:'Neon Lipgloss',   sub:'자정의 도발',        kind:'yuri'},
+    {src:'bgm/yuri4.mp3' + BGM_VER, title:'Blue Light',      sub:'새벽 세 시 브라운관', kind:'yuri'},
+    {src:'bgm/yuri5.mp3' + BGM_VER, title:'Champagne & Cigarette', sub:'루프탑의 재즈', kind:'yuri'},
+    {src:'bgm/yuri6.mp3' + BGM_VER, title:'5AM Afterglow',   sub:'다섯 시의 여명',     kind:'yuri'}
   ];
   /* 뮤지션(그룹) — 빠른 선택 칩과 목록 머리글이 같은 이름을 쓴다 */
   var TRACK_GROUPS = [
     {kind:'lofi', name:'DJ Ee',   ko:'로파이',   pick:'DJ Ee'},
     {kind:'ido',  name:'TEXTure', ko:'홍대 인디', pick:'TEXTure'},
-    {kind:'moro', name:'Boku',    ko:'래퍼',     pick:'Boku'}
+    {kind:'moro', name:'Boku',    ko:'래퍼',     pick:'Boku'},
+    {kind:'yuri', name:'YURI',    ko:'시티팝',   pick:'YURI'}
   ];
   var BGM_OFF_KEY = 'bgm:off';
   var BGM_FIRST_KEY = 'mazt:lastFirstTrack';
@@ -2459,9 +2536,29 @@
     }
     return a;
   }
+  /* 순서대로 — 켜 둔 곡 목록 차례대로 다음 곡. 마지막 다음은 첫 곡으로 돌아간다.
+     페이지를 새로 열면 목록의 첫 곡부터 시작한다. */
+  function bgmPullInOrder(){
+    var on = onTracks();
+    if(!on.length) return null;
+    var i;
+    if(bgm.fresh){
+      bgm.fresh = false;
+      bgm.pos = 1;
+      lsSet(BGM_FIRST_KEY, String(on[0]));
+      return on[0];
+    }
+    for(i = 0; i < on.length; i++){
+      if(on[i] > bgm.idx){ bgm.pos = i + 1; return on[i]; }
+    }
+    /* 듣던 곡이 목록의 마지막이거나 목록 밖이면 첫 곡으로 순환 */
+    bgm.pos = 1;
+    return on[0];
+  }
   function bgmPull(){
     var on = onTracks();
     if(!on.length) return null;
+    if(settings.playOrder === 'order') return bgmPullInOrder();
     var stale = false, k;
     for(k = 0; k < bgm.bag.length; k++){ if(!trackOn(bgm.bag[k])) stale = true; }
     if(!bgm.bag.length || stale){
@@ -2884,6 +2981,33 @@
     if(sl && document.activeElement !== sl) sl.value = String(pct);
     var val = $('#setVolVal');
     if(val) val.textContent = String(pct);
+    var ord = $('#setOrder');
+    if(ord){
+      $$('button', ord).forEach(function(b){
+        var on = b.dataset.v === settings.playOrder;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
+    var tr = $('#setTree');
+    if(tr) tr.setAttribute('aria-checked', String(!!settings.xmasTree));
+  }
+  /* 재생 방식 — 랜덤(섞어서) / 순서대로(목록 차례대로). 다음 곡부터 바로 적용된다 */
+  function setPlayOrder(v){
+    if(v !== 'shuffle' && v !== 'order') return;
+    if(settings.playOrder === v){ paintSettings(); return; }
+    settings.playOrder = v;
+    saveSettings();
+    bgm.bag = [];
+    /* 순서대로로 바꾸면 지금 곡 위치를 목록 기준으로 다시 매기고, 다음 곡부터 차례대로 이어진다 */
+    if(v === 'order' && bgm.idx >= 0 && onTracks().length){
+      var on = onTracks(), i, pos = 1;
+      for(i = 0; i < on.length; i++){ if(on[i] === bgm.idx){ pos = i + 1; break; } }
+      bgm.pos = pos;
+    }
+    paintSettings();
+    paintNow();
+    toast(v === 'order' ? '이제 목록 순서대로 들려줄게요' : '이제 곡을 섞어서 들려줄게요');
   }
   function openSettings(){
     paintSettings();
@@ -2920,6 +3044,8 @@
   var APP_ASSETS = [
     ['room-night.png', 'image/png'],
     ['room-night-f.png', 'image/png'],
+    ['tree-off.png', 'image/png'],
+    ['tree-on.png', 'image/png'],
     ['room-blur.jpg', 'image/jpeg'],
     ['window-mask.png', 'image/png'],
     ['sky-mask.png', 'image/png'],
@@ -3097,6 +3223,8 @@
     if(w) w.hidden = true;
     var v = $('#setVol');
     if(v && v.closest && v.closest('.set-row')) v.closest('.set-row').hidden = true;
+    var orow = $('#orderRow');
+    if(orow) orow.hidden = true;
     Array.prototype.forEach.call(document.querySelectorAll('#setSheet .set-note'), function(el){ el.hidden = true; });
   }
 
@@ -6074,6 +6202,8 @@
       case 'cancel-records': resetRecordBox(); break;
       case 'close-settings': closeSettings(); break;
       case 'set-cast': setCast(t.dataset.v); break;
+      case 'set-order': setPlayOrder(t.dataset.v); break;
+      case 'set-tree': setXmasTree(!settings.xmasTree); break;
 
       /* 사진첩 */
       case 'album-add': pickAlbumPhotos(); break;
