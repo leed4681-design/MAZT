@@ -2261,28 +2261,29 @@
      소리가 나지만, AudioContext 는 ambient 오디오라 무음이면 OS가 묵음 처리한다.
      AudioContext 가 없거나 디코드가 실패하는 화면에서는 <audio> 로 내려간다.
      어느 경로에서든 '다음 곡'은 반드시 다음 트랙으로 넘어간다. */
+  var BGM_VER = '?v=20261214';
   var TRACKS = [
-    /* DJ Ee — 로파이 6곡 */
-    {src:'bgm/track2.mp3',   title:'Warm Vinyl',      sub:'따뜻한 바이닐',              kind:'lofi'},
-    {src:'bgm/track3.mp3',   title:'Tape Dust',       sub:'낡은 테이프',                kind:'lofi'},
-    {src:'bgm/track5.mp3',   title:'Old Cinema',      sub:'오래된 영화',                kind:'lofi'},
-    {src:'bgm/track_jp.mp3', title:'Tokyo Window',    sub:'도쿄의 창가',                kind:'lofi'},
-    {src:'bgm/quiet1.mp3',   title:'Quiet Hours',     sub:'조용한 시간',                kind:'lofi'},
-    {src:'bgm/hiphop2.mp3',  title:'Late Night Beat', sub:'늦은 밤의 비트',             kind:'lofi'},
+    /* DJ Ee — 로파이 6곡 (한 사람이 만든 것처럼 같은 질감으로 통일) */
+    {src:'bgm/track1.mp3' + BGM_VER, title:'Warm Vinyl',      sub:'따뜻한 바이닐',        kind:'lofi'},
+    {src:'bgm/track2.mp3' + BGM_VER, title:'Tape Dust',       sub:'낡은 테이프',          kind:'lofi'},
+    {src:'bgm/track3.mp3' + BGM_VER, title:'Midnight Walk',   sub:'자정의 산책',          kind:'lofi'},
+    {src:'bgm/track4.mp3' + BGM_VER, title:'Blue Dawn',       sub:'푸른 새벽',            kind:'lofi'},
+    {src:'bgm/track5.mp3' + BGM_VER, title:'Old Cinema',      sub:'오래된 영화',          kind:'lofi'},
+    {src:'bgm/track6.mp3' + BGM_VER, title:'Tokyo Window',    sub:'도쿄의 창가',          kind:'lofi'},
     /* TEXTure — 홍대 인디 6곡 */
-    {src:'bgm/indie1.mp3',   title:'Faint Light',     sub:'희미한 빛',                  kind:'ido'},
-    {src:'bgm/indie2.mp3',   title:'Riverside Drive', sub:'강변 드라이브',              kind:'ido'},
-    {src:'bgm/indie3.mp3',   title:'After the Rain',  sub:'비 그친 골목',               kind:'ido'},
-    {src:'bgm/indie4.mp3',   title:'Empty Platform',  sub:'빈 승강장',                  kind:'ido'},
-    {src:'bgm/indie5.mp3',   title:'Rooftop Wind',    sub:'옥상 바람',                  kind:'ido'},
-    {src:'bgm/indie6.mp3',   title:'Black Tunnel',    sub:'검은 터널',                  kind:'ido'},
+    {src:'bgm/indie1.mp3' + BGM_VER, title:'Faint Light',     sub:'희미한 빛',            kind:'ido'},
+    {src:'bgm/indie2.mp3' + BGM_VER, title:'Riverside Drive', sub:'강변 드라이브',        kind:'ido'},
+    {src:'bgm/indie3.mp3' + BGM_VER, title:'After the Rain',  sub:'비 그친 골목',         kind:'ido'},
+    {src:'bgm/indie4.mp3' + BGM_VER, title:'Empty Platform',  sub:'빈 승강장',            kind:'ido'},
+    {src:'bgm/indie5.mp3' + BGM_VER, title:'Rooftop Wind',    sub:'옥상 바람',            kind:'ido'},
+    {src:'bgm/indie6.mp3' + BGM_VER, title:'Black Tunnel',    sub:'검은 터널',            kind:'ido'},
     /* Boku — 랩 6곡 */
-    {src:'bgm/moro1.mp3',    title:'Maze in the Room',   sub:'방 안의 미로',               kind:'moro'},
-    {src:'bgm/moro2.mp3',    title:'Nothing Wrong, Mom', sub:'엄마 전화엔 별일 없다고',    kind:'moro'},
-    {src:'bgm/moro3.mp3',    title:'4 AM Monitor',       sub:'새벽 4시 모니터',            kind:'moro'},
-    {src:'bgm/moro4.mp3',    title:'Hundreds of Names',  sub:'연락처엔 몇 백 명인데',      kind:'moro'},
-    {src:'bgm/moro5.mp3',    title:'To Twenty',          sub:'스무 살의 나한테',           kind:'moro'},
-    {src:'bgm/moro6.mp3',    title:'Blue Dawn',          sub:'파란 새벽이 오고 있어',      kind:'moro'}
+    {src:'bgm/moro1.mp3' + BGM_VER, title:'Maze in the Room',  sub:'방 안의 미로',          kind:'moro'},
+    {src:'bgm/moro2.mp3' + BGM_VER, title:'Nothing Wrong, Mom', sub:'엄마 전화엔 별일 없다고', kind:'moro'},
+    {src:'bgm/moro3.mp3' + BGM_VER, title:'4 AM Monitor',      sub:'새벽 4시 모니터',       kind:'moro'},
+    {src:'bgm/moro4.mp3' + BGM_VER, title:'Cold Hands',        sub:'차가운 손',             kind:'moro'},
+    {src:'bgm/moro5.mp3' + BGM_VER, title:'12 Hours Later',    sub:'반나절 뒤에',           kind:'moro'},
+    {src:'bgm/moro6.mp3' + BGM_VER, title:'Empty Bottle',      sub:'빈 병',                 kind:'moro'}
   ];
   /* 뮤지션(그룹) — 빠른 선택 칩과 목록 머리글이 같은 이름을 쓴다 */
   var TRACK_GROUPS = [
