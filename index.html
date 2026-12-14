@@ -15,6 +15,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <meta name="theme-color" content="#F2E9DA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#100D0A" media="(prefers-color-scheme: dark)">
 <style>
@@ -31,9 +33,11 @@
     --line:rgba(43,35,27,.13);
     --line-2:rgba(43,35,27,.24);
     --accent:#A06A38;
-    --serif:'Hahmlet','Bodoni Moda',Georgia,'Times New Roman',serif;
+    /* 한글 본문·제목·버튼은 모두 Pretendard — 모바일에서 예전 세리프 대체 글꼴이
+       뭉개지고 흐리게 보이던 문제를 없앤다. 영문 로고/숫자(--latin)와 코드(--mono)만 따로 둔다. */
+    --serif:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
     --latin:'Bodoni Moda',Georgia,'Times New Roman',serif;
-    --hand:'Nanum Pen','Hahmlet',cursive;
+    --hand:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
     --sans:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
     --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   }
@@ -278,6 +282,16 @@
   .stage.tree-lit .tree-overlay.t-off{opacity:0}
   .stage.tree-lit .tree-overlay.t-on{opacity:1}
 
+  /* 거실 반려동물 — 방 그림(864x1536)과 같은 좌표계의 투명 PNG 한 장.
+     없음이면 아예 그리지 않고, 고르면 서서히 나타난다. */
+  .pet-overlay{
+    position:absolute;inset:0;width:100%;height:100%;display:block;
+    object-fit:fill;pointer-events:none;
+    -webkit-user-select:none;user-select:none;-webkit-user-drag:none;
+    opacity:0;transition:opacity .45s ease;
+  }
+  .pet-overlay.on{opacity:1}
+
   .hs{
     position:absolute;appearance:none;border:0;background:transparent;
     padding:0;margin:0;cursor:pointer;border-radius:16px;
@@ -369,6 +383,36 @@
     font-family:var(--serif);font-size:13.5px;line-height:1.45;color:var(--ink);
   }
   .cell-s{display:block;margin-top:3px;font-size:11px;color:var(--ink-3);letter-spacing:.01em}
+
+  /* 서랍 위 탭 — 읽은 책 | 읽고 싶은 책, 본 작품 | 보고 싶은 작품 */
+  .coll-tabs{
+    display:flex;gap:6px;margin:-14px 0 22px;
+    border-bottom:1px solid var(--line);padding-bottom:0;
+  }
+  .coll-tabs button{
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    font-family:var(--sans);font-size:12px;letter-spacing:.02em;color:var(--ink-3);
+    padding:9px 3px 10px;margin-right:14px;position:relative;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .coll-tabs button.on{color:var(--ink)}
+  .coll-tabs button.on::after{
+    content:'';position:absolute;left:0;right:0;bottom:-1px;height:1.6px;background:var(--ink);border-radius:2px;
+  }
+  .coll-tabs .ct-n{font-size:10px;color:var(--ink-3);margin-left:5px;letter-spacing:.02em}
+
+  /* 위시리스트 카드 — 표지 아래에 ‘다 읽음 · 삭제’ */
+  .wcell{display:block}
+  .wcell .wacts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .wcell .wacts button{
+    appearance:none;cursor:pointer;font-family:var(--sans);font-size:10.5px;letter-spacing:.02em;
+    border:1px solid var(--line-2);border-radius:999px;background:transparent;color:var(--ink-2);
+    padding:5px 10px;-webkit-tap-highlight-color:transparent;transition:background .2s ease,color .2s ease;
+  }
+  .wcell .wacts button.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .wcell .wacts button.danger{color:var(--ink-3);border-style:dashed}
+  .wcell .wacts button:active{opacity:.6}
+  .wcell .cover{box-shadow:0 14px 26px -18px rgba(58,38,18,.75)}
 
   .empty{padding:26px 0 6px;color:var(--ink-3)}
   .empty h3{font-family:var(--serif);font-size:16px;font-weight:400;color:var(--ink-2);margin-bottom:8px;word-break:keep-all}
@@ -578,6 +622,8 @@
     -webkit-tap-highlight-color:transparent;
   }
   .set-seg button.on{background:var(--ink);color:var(--paper)}
+  #setPet button{padding:7px 12px;font-size:10.5px;letter-spacing:.02em}
+  @media (max-width:360px){ #setPet button{padding:7px 8px;font-size:10px} }
   .set-vol{display:flex;align-items:center;gap:10px;flex:1 1 auto;max-width:180px;min-width:0}
   .set-vol input[type=range]{
     -webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;background:transparent;outline:none;
@@ -1007,6 +1053,7 @@
     <div class="fld" id="itemSpinesWrap"><span id="itemSpinesLabel">책등 컬러</span><div class="swatches" id="itemSpines"></div></div>
 
     <div class="sheet-actions">
+      <button class="btn" id="itemWish" data-act="item-wish">읽고 싶은 책에 담기</button>
       <button class="btn primary" id="itemSave">추가</button>
     </div>
   </div>
@@ -1092,11 +1139,22 @@
       </div>
       <button type="button" class="sw" id="setTree" data-act="set-tree" role="switch" aria-checked="false" aria-label="크리스마스 트리 전구"></button>
     </div>
+    <div class="set-row">
+      <div class="set-label">
+        <span>🐾 거실 반려동물</span>
+        <em>바닥에 한 마리 두고 함께 밤을 보내요. ‘없음’으로 두면 아무것도 보이지 않아요.</em>
+      </div>
+      <div class="set-seg" id="setPet" role="group" aria-label="거실 반려동물">
+        <button type="button" data-act="set-pet" data-v="none" aria-pressed="true">없음</button>
+        <button type="button" data-act="set-pet" data-v="corgi" aria-pressed="false">🐕 산타 코기</button>
+        <button type="button" data-act="set-pet" data-v="cat" aria-pressed="false">🐈 루돌프 코숏</button>
+      </div>
+    </div>
     <div class="set-now" id="setNow">♪ 재생 준비 중</div>
     <div class="set-row col" style="border-top:1px solid var(--line);padding-top:16px">
       <div class="set-label">
         <span>BGM 플레이리스트</span>
-        <em>DJ Ee · TEXTure · Boku · YURI 24곡 중 듣고 싶은 곡만 남겨 두세요. 끈 곡은 다음 곡으로 넘어갈 때 건너뛰어요.</em>
+        <em>DJ Ee 1·2집 · TEXTure · Boku · YURI 30곡 중 듣고 싶은 곡만 남겨 두세요. 뮤지션 버튼은 여러 개를 함께 켜 둘 수 있고, 끈 곡은 다음 곡으로 넘어갈 때 건너뛰어요.</em>
       </div>
       <div class="set-tracks" id="setTracks"></div>
     </div>
@@ -1109,12 +1167,12 @@
         <button class="btn primary" data-act="export-app" data-mode="fresh">내 기록 비우고 원본으로 받기</button>
         <button class="btn" data-act="export-app" data-mode="backup">내 기록 포함해서 받기</button>
       </div>
-      <p class="set-file-note" id="dlNote">거실 그림과 저장한 기록이 파일 안에 함께 담겨요. 음악 24곡은 용량이 커서 빠지고, 받은 파일은 음악 없이 열려요.</p>
+      <p class="set-file-note" id="dlNote">거실 그림과 저장한 기록이 파일 안에 함께 담겨요. 음악 30곡은 용량이 커서 빠지고, 받은 파일은 음악 없이 열려요.</p>
     </div>
     <div class="set-row col" id="recWrap" style="border-top:1px solid var(--line);padding-top:16px">
       <div class="set-label">
         <span>내 기록 백업 · 불러오기 (.json)</span>
-        <em>책 · LP · 영화 · 문구 · 설정만 담아요. 사진첩 사진은 서버에 있어서 파일에 담기지 않아요.</em>
+        <em>책 · LP · 영화 · 문구 · 위시리스트 · 설정만 담아요. 사진첩 사진은 서버에 있어서 파일에 담기지 않아요.</em>
       </div>
       <div class="set-dl" id="recBox">
         <button class="btn" data-act="export-records">내 기록 백업 저장 (.json)</button>
@@ -1245,6 +1303,7 @@
   var state = {
     view:'room',
     coll:null,
+    collTab:'done',
     kind:null,
     id:null,
     addingQuote:false,
@@ -1274,7 +1333,7 @@
 
   /* 설정 — 거실 캐릭터 · 배경음악 볼륨 (localStorage 에 남는다) */
   var SETTINGS_KEY = 'meta:settings';
-  var settings = {cast:'m', vol:0.42, playOrder:'shuffle', xmasTree:false};
+  var settings = {cast:'m', vol:0.42, playOrder:'shuffle', xmasTree:false, pet:'none'};
   function loadSettings(){
     var s = parseJSON(lsGet(SETTINGS_KEY));
     if(s){
@@ -1282,10 +1341,11 @@
       if(typeof s.vol === 'number' && isFinite(s.vol)) settings.vol = Math.min(1, Math.max(0, s.vol));
       if(s.playOrder === 'order' || s.playOrder === 'shuffle') settings.playOrder = s.playOrder;
       if(s.xmasTree === true || s.xmasTree === '1') settings.xmasTree = true;
+      if(s.pet === 'corgi' || s.pet === 'cat') settings.pet = s.pet;
     }
   }
   function saveSettings(){
-    lsSet(SETTINGS_KEY, JSON.stringify({cast:settings.cast, vol:settings.vol, playOrder:settings.playOrder, xmasTree:!!settings.xmasTree}));
+    lsSet(SETTINGS_KEY, JSON.stringify({cast:settings.cast, vol:settings.vol, playOrder:settings.playOrder, xmasTree:!!settings.xmasTree, pet:settings.pet || 'none'}));
   }
   /* ------------------------------------------------------------------
      거실 그림 — 성별(남자방/여자방) × 지금 소파에 앉아 있는 뮤지션.
@@ -1317,6 +1377,41 @@
     paintTree();
     toast(settings.xmasTree ? '🎄 트리 전구를 켰어요' : '트리 전구를 껐어요');
   }
+  /* 거실 반려동물 — 방 그림(864x1536)과 같은 좌표계의 투명 PNG 한 장을 방 위에 얹는다.
+     없음이면 그림을 아예 불러오지 않고, 고르면 서서히 나타난다. */
+  var PET_VER = '?v=20261214e';
+  var PET_IMG = {corgi:'pet-corgi.png', cat:'pet-cat.png'};
+  function petKind(){
+    return (settings.pet === 'corgi' || settings.pet === 'cat') ? settings.pet : '';
+  }
+  function petSrc(kind){
+    var f = PET_IMG[kind] || '';
+    if(!f) return '';
+    return (window.__MAZT_FILE__ || f.indexOf('data:') === 0) ? f : f + PET_VER;
+  }
+  function paintPet(){
+    var st = $('#stage');
+    if(!st) return;
+    var el = st.querySelector('.pet-overlay');
+    if(!el) return;
+    var kind = petKind();
+    if(!kind){
+      el.classList.remove('on');
+      el.removeAttribute('src');
+      return;
+    }
+    var want = petSrc(kind);
+    if(el.getAttribute('src') !== want) el.setAttribute('src', want);
+    el.classList.add('on');
+  }
+  function setPet(v){
+    settings.pet = (v === 'corgi' || v === 'cat') ? v : 'none';
+    saveSettings();
+    paintSettings();
+    paintPet();
+    toast(settings.pet === 'corgi' ? '🐕 산타 코기를 불러왔어요'
+        : (settings.pet === 'cat' ? '🐈 루돌프 코숏을 불러왔어요' : '반려동물을 치웠어요'));
+  }
   var roomPreloaded = {};
   /* 아직 재생 전(아이폰 자동재생 차단으로 bgm.playing 이 false 인 첫 화면)에도
      지금 걸려 있는 곡의 뮤지션이 소파에 앉아 있도록 — 대기 중인 곡의 아티스트 */
@@ -1326,11 +1421,11 @@
     if(!on.length) return '';
     if(bgm.idx >= 0 && trackOn(bgm.idx)){
       c = TRACKS[bgm.idx];
-      if(c && ROOM_IMG[c.kind]) return c.kind;
+      if(c && ROOM_IMG[c.room || c.kind]) return c.room || c.kind;
     }
     for(i = 0; i < on.length; i++){
       c = TRACKS[on[i]];
-      if(c && ROOM_IMG[c.kind]) return c.kind;
+      if(c && ROOM_IMG[c.room || c.kind]) return c.room || c.kind;
     }
     return '';
   }
@@ -1422,6 +1517,14 @@
     });
   }
   function nowISO(){ return new Date().toISOString(); }
+  /* 받침에 따라 조사를 고른다 — ‘헤일메리’+를, ‘미생’+을 */
+  function josa(word, withBatchim, withoutBatchim){
+    var s = String(word == null ? '' : word).replace(/\s+$/, '');
+    if(!s) return withoutBatchim;
+    var c = s.charCodeAt(s.length - 1);
+    if(c < 0xAC00 || c > 0xD7A3) return withoutBatchim;
+    return ((c - 0xAC00) % 28) ? withBatchim : withoutBatchim;
+  }
   function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
   function fmtDate(iso){
@@ -1486,6 +1589,69 @@
     return lsSet(KINDS[kind].store + item.id, JSON.stringify(item));
   }
   function removeItem(kind, id){ lsDel(KINDS[kind].store + id); }
+
+  /* ================= 위시리스트 =================
+     읽고 싶은 책 · 보고 싶은 작품은 감상 기록(book:/movie:)과 다른 칸에 담는다.
+     기존 기록은 건드리지 않아서, 담아 두었다가 ‘다 읽음/다 봤음’을 눌렀을 때만 기록으로 옮겨진다. */
+  var WISH_STORE = 'wish:';
+  function wishKey(kind, id){ return WISH_STORE + kind + ':' + id; }
+  function wishList(kind){
+    var out = [];
+    allKeys().forEach(function(k){
+      if(k.indexOf(WISH_STORE + kind + ':') !== 0) return;
+      var it = parseJSON(lsGet(k));
+      if(it && it.id) out.push(it);
+    });
+    out.sort(function(a,b){ return String(b.createdAt||'') > String(a.createdAt||'') ? 1 : -1; });
+    return out;
+  }
+  function getWish(kind, id){
+    var it = parseJSON(lsGet(wishKey(kind, id)));
+    return (it && it.id) ? it : null;
+  }
+  function saveWish(kind, item){
+    item.kind = kind;
+    return lsSet(wishKey(kind, item.id), JSON.stringify(item));
+  }
+  function removeWish(kind, id){ lsDel(wishKey(kind, id)); }
+  function wishKnown(kind, title){
+    var t = String(title || '').replace(/\s+/g, '').toLowerCase();
+    if(!t) return null;
+    var list = wishList(kind), i;
+    for(i = 0; i < list.length; i++){
+      if(String(list[i].title || '').replace(/\s+/g, '').toLowerCase() === t) return list[i];
+    }
+    return null;
+  }
+  /* 위시 항목을 실제 감상 기록으로 옮긴다 (같은 제목이 이미 있으면 그 기록을 쓴다) */
+  function wishFinish(kind, id){
+    var w = getWish(kind, id);
+    if(!w){ toast('목록에서 찾지 못했어요'); return; }
+    var same = null;
+    listOf(kind).forEach(function(it){
+      if(!same && String(it.title || '').replace(/\s+/g, '') === String(w.title || '').replace(/\s+/g, '')) same = it;
+    });
+    var item = same;
+    if(!item){
+      item = {
+        id: uid(kind === 'book' ? 'b_' : 'm_'),
+        title: w.title || '제목 없음',
+        note: '',
+        spine: w.spine || (kind === 'movie' ? 'navy' : 'forest'),
+        createdAt: nowISO(),
+        updatedAt: nowISO()
+      };
+      item[KINDS[kind].subKey] = w[KINDS[kind].subKey] || '';
+      if(kind === 'movie' && w.year) item.year = w.year;
+      if(w.cover) item.cover = w.cover;
+      saveItem(kind, item);
+    }
+    removeWish(kind, id);
+    state.collTab = 'done';
+    toast(kind === 'book' ? '‘' + (item.title || '') + '’' + josa(item.title, '을', '를') + ' 읽은 책으로 옮겼어요'
+                        : '‘' + (item.title || '') + '’' + josa(item.title, '을', '를') + ' 본 작품으로 옮겼어요');
+    openDetail(kind, item.id);
+  }
 
   function getQuotes(){
     var out = [];
@@ -2005,6 +2171,8 @@
           '<img class="rimg" src="' + roomSrc() + '" alt="">' +
           '<img class="tree-overlay t-off" src="' + treeSrc('off') + '" alt="" aria-hidden="true">' +
           '<img class="tree-overlay t-on" src="' + treeSrc('on') + '" alt="" aria-hidden="true">' +
+          '<img class="pet-overlay' + (petKind() ? ' on' : '') + '"' +
+            (petKind() ? ' src="' + petSrc(petKind()) + '"' : '') + ' alt="" aria-hidden="true">' +
           '<canvas class="weather" id="weather" aria-hidden="true"></canvas>' +
           '<canvas class="meteor" id="meteor" aria-hidden="true"></canvas>' +
           '<div class="tv-breathe" aria-hidden="true"></div>' +
@@ -2164,12 +2332,13 @@
     try{ window.scrollTo(0, 0); }catch(e){}
   }
 
-  function openCollection(coll, originEl){
+  function openCollection(coll, originEl, tab){
     flushPending();
     if(coll === 'photos'){ openAlbum(); return; }
     leaveRoom(function(keepRoom){
       state.view = 'collection';
       state.coll = coll;
+      state.collTab = (tab === 'wish') ? 'wish' : 'done';
       state.kind = null; state.id = null;
       state.confirm = null;
       renderCollection();
@@ -2419,7 +2588,7 @@
      소리가 나지만, AudioContext 는 ambient 오디오라 무음이면 OS가 묵음 처리한다.
      AudioContext 가 없거나 디코드가 실패하는 화면에서는 <audio> 로 내려간다.
      어느 경로에서든 '다음 곡'은 반드시 다음 트랙으로 넘어간다. */
-  var BGM_VER = '?v=20261214c';
+  var BGM_VER = '?v=20261214e';
   var TRACKS = [
     /* DJ Ee — 로파이 6곡 (한 사람이 만든 것처럼 같은 질감으로 통일) */
     {src:'bgm/track1.mp3' + BGM_VER, title:'Warm Vinyl',      sub:'따뜻한 바이닐',        kind:'lofi'},
@@ -2428,6 +2597,13 @@
     {src:'bgm/track4.mp3' + BGM_VER, title:'Blue Dawn',       sub:'푸른 새벽',            kind:'lofi'},
     {src:'bgm/track5.mp3' + BGM_VER, title:'Old Cinema',      sub:'오래된 영화',          kind:'lofi'},
     {src:'bgm/track6.mp3' + BGM_VER, title:'Tokyo Window',    sub:'도쿄의 창가',          kind:'lofi'},
+    /* DJ Ee — 2집 로파이 6곡 (Nujabes가 믹싱·마스터를 봤다는 설정) */
+    {src:'bgm/djee2_1.mp3' + BGM_VER, title:'Shibuya Rain',       sub:'시부야의 비',     kind:'djee2', room:'lofi'},
+    {src:'bgm/djee2_2.mp3' + BGM_VER, title:'Subway Nostalgia',   sub:'막차의 온기',     kind:'djee2', room:'lofi'},
+    {src:'bgm/djee2_3.mp3' + BGM_VER, title:'Vinyl Crate',        sub:'오래된 바이닐',   kind:'djee2', room:'lofi'},
+    {src:'bgm/djee2_4.mp3' + BGM_VER, title:'Smoke & Black Coffee', sub:'식은 커피',     kind:'djee2', room:'lofi'},
+    {src:'bgm/djee2_5.mp3' + BGM_VER, title:'No Regrets',         sub:'미련의 끝',       kind:'djee2', room:'lofi'},
+    {src:'bgm/djee2_6.mp3' + BGM_VER, title:'Dawn Over Tokyo',    sub:'푸른 새벽빛',     kind:'djee2', room:'lofi'},
     /* TEXTure — 홍대 인디 6곡 */
     {src:'bgm/indie1.mp3' + BGM_VER, title:'Faint Light',     sub:'희미한 빛',            kind:'ido'},
     {src:'bgm/indie2.mp3' + BGM_VER, title:'Riverside Drive', sub:'강변 드라이브',        kind:'ido'},
@@ -2452,12 +2628,14 @@
   ];
   /* 뮤지션(그룹) — 빠른 선택 칩과 목록 머리글이 같은 이름을 쓴다 */
   var TRACK_GROUPS = [
-    {kind:'lofi', name:'DJ Ee',   ko:'로파이',   pick:'DJ Ee'},
-    {kind:'ido',  name:'TEXTure', ko:'홍대 인디', pick:'TEXTure'},
-    {kind:'moro', name:'Boku',    ko:'래퍼',     pick:'Boku'},
-    {kind:'yuri', name:'YURI',    ko:'시티팝',   pick:'YURI'}
+    {kind:'lofi',  name:'DJ Ee',   ko:'1집 로파이', pick:'DJ Ee 1집'},
+    {kind:'djee2', name:'DJ Ee',   ko:'2집 로파이', pick:'DJ Ee 2집'},
+    {kind:'ido',   name:'TEXTure', ko:'홍대 인디',  pick:'TEXTure'},
+    {kind:'moro',  name:'Boku',    ko:'래퍼',      pick:'Boku'},
+    {kind:'yuri',  name:'YURI',    ko:'시티팝',    pick:'YURI'}
   ];
   var BGM_OFF_KEY = 'bgm:off';
+  var BGM_SHIFT_KEY = 'bgm:idx2';      /* 2집 6곱을 6번 뒤에 넣을 때 곱 번호를 한 번만 밀어 준다 */
   var BGM_FIRST_KEY = 'mazt:lastFirstTrack';
   var BGM_SKIP_KEY = 'bgm:skip:';
   var BGM_CUSTOM_KEY = 'bgm:customized';
@@ -2473,6 +2651,22 @@
 
   /* 사용자가 곡이나 뮤지션을 한 번이라도 바꿨는가 — 바꾼 적이 없으면 '첫 상태'로 본다 */
   var bgmCustomCache = -1;        /* -1 모름 · 0 첫 상태 · 1 사용자가 정한 상태 */
+  /* 예전에 끈 곱(bgm:skip:6~23)은 2집 6곱이 중간에 들어오면서 번호가 밀렸다.
+     한 번만 +6 로 옮겨, 예전에 꺼 둔 곱과 처음 시작곱이 그대로 이어지게 한다. */
+  function migrateBgmIndices(){
+    if(lsGet(BGM_SHIFT_KEY) === '1') return;
+    var i, old;
+    for(i = 23; i >= 6; i--){
+      old = lsGet(BGM_SKIP_KEY + i);
+      if(old !== null){ lsSet(BGM_SKIP_KEY + (i + 6), old); lsDel(BGM_SKIP_KEY + i); }
+    }
+    var first = lsGet(BGM_FIRST_KEY);
+    if(first !== null){
+      var n = parseInt(first, 10);
+      if(!isNaN(n) && n >= 6 && n + 6 < TRACKS.length) lsSet(BGM_FIRST_KEY, String(n + 6));
+    }
+    lsSet(BGM_SHIFT_KEY, '1');
+  }
   function bgmCustomized(){
     if(bgmCustomCache < 0){
       var ks = allKeys(), i, hit = 0;
@@ -2623,19 +2817,8 @@
       '<span class="tk-now" aria-hidden="true"><i></i><i></i><i></i></span>' +
     '</label>';
   }
-  /* 지금 켜 둔 곡의 모양 — 빠른 선택 버튼 중 어느 것이 켜져 있는지 */
-  function trackPreset(){
-    var on = onTracks(), i, k;
-    if(!on.length) return '';
-    if(on.length === TRACKS.length) return 'all';
-    for(k = 0; k < TRACK_GROUPS.length; k++){
-      var g = TRACK_GROUPS[k], total = 0, got = 0;
-      for(i = 0; i < TRACKS.length; i++){ if(TRACKS[i].kind === g.kind) total++; }
-      for(i = 0; i < on.length; i++){ if(TRACKS[on[i]].kind === g.kind) got++; }
-      if(total && got === total && on.length === total) return g.kind;
-    }
-    return '';
-  }
+  /* 지금 켜 둔 곡의 모양 — 개별 토글만으로 정했을 때 어느 뮤지션 버튼이 하이라이트될지
+     paintTracks 가 곡별로 직접 판단한다. (예전 단독 선택 함수는 없앴다.) */
   function paintTracks(){
     var box = $('#setTracks');
     if(!box) return;
@@ -2643,12 +2826,22 @@
       box.innerHTML = '<p class="set-note" style="margin:0">이 파일에는 음악 파일이 함께 담기지 않았어요. 앱에서 음악을 듣고 싶다면 MAZT 앱을 그대로 쓰세요.</p>';
       return;
     }
-    var cur = trackPreset();
+    var on = onTracks(), onSet = {}, i;
+    for(i = 0; i < on.length; i++) onSet[on[i]] = 1;
     var picks = [{v:'all', label:'전체'}].concat(TRACK_GROUPS.map(function(g){ return {v:g.kind, label:g.pick}; }));
+    /* 뮤지션 버튼은 여러 개를 함께 켜 둘 수 있다 — 그 뮤지션의 곡이 하나라도 켜져 있으면 하이라이트 */
     var html = '<div class="tk-presets"><div class="set-seg" role="group" aria-label="플레이리스트 빠른 선택">' +
       picks.map(function(p){
-        return '<button type="button"' + (cur === p.v ? ' class="on"' : '') +
-          ' data-act="bgm-preset" data-v="' + p.v + '" aria-pressed="' + (cur === p.v ? 'true' : 'false') + '">' + p.label + '</button>';
+        var active = false;
+        if(p.v === 'all'){
+          active = (on.length === TRACKS.length);
+        } else {
+          for(var j = 0; j < TRACKS.length; j++){
+            if(TRACKS[j].kind === p.v && onSet[j]){ active = true; break; }
+          }
+        }
+        return '<button type="button"' + (active ? ' class="on"' : '') +
+          ' data-act="bgm-preset" data-v="' + p.v + '" aria-pressed="' + (active ? 'true' : 'false') + '">' + p.label + '</button>';
       }).join('') + '</div></div>';
     TRACK_GROUPS.forEach(function(g){
       var idx = [], i;
@@ -2664,13 +2857,26 @@
     });
     box.innerHTML = html;
   }
-  /* 빠른 선택 — 켜고 끈 것을 한 번에 정리하고, 듣던 곡이 꺼졌으면 다음 곡으로 넘긴다 */
+  /* 빠른 선택 — 뮤지션 버튼은 토글로 여러 개를 함께 켜 둘 수 있고, ‘전체’는 전곡을 켠다.
+     처음 상태(1집만 켜짐)에서 다른 뮤지션을 더할 때 나머지가 저절로 켜지지 않도록
+     누르기 전의 곡별 상태를 먼저 기억해 두고 그대로 옮긴다. */
   function bgmPreset(v){
-    var i, t, keep;
+    var i, idx = [], onN = 0, gname = '', turnOn = true, before = [];
+    for(i = 0; i < TRACKS.length; i++) before.push(trackOn(i));
+    if(v === 'all'){
+      turnOn = true;
+    } else {
+      for(i = 0; i < TRACKS.length; i++){ if(TRACKS[i].kind === v) idx.push(i); }
+      for(i = 0; i < idx.length; i++){ if(before[idx[i]]) onN++; }
+      /* 그 뮤지션 곡이 이미 다 켜져 있으면 통째로 끄고, 아니면 다 켠다 */
+      turnOn = !idx.length ? false : (onN < idx.length);
+      TRACK_GROUPS.forEach(function(g){ if(g.kind === v) gname = g.pick; });
+    }
     bgmMarkCustom();
     for(i = 0; i < TRACKS.length; i++){
-      t = TRACKS[i];
-      keep = (v === 'all') || t.kind === v;
+      var keep = before[i];
+      if(v === 'all') keep = true;
+      else if(TRACKS[i].kind === v) keep = turnOn;
       if(keep) lsDel(BGM_SKIP_KEY + i); else lsSet(BGM_SKIP_KEY + i, '1');
     }
     bgm.bag = [];
@@ -2678,11 +2884,9 @@
     paintTracks();
     paintNow();
     if(!onTracks().length){ bgmStop(true); toast('듣던 곡을 모두 껐어요'); return; }
-    var gname = '';
-    TRACK_GROUPS.forEach(function(g){ if(g.kind === v) gname = g.name; });
-    /* 고른 앨범으로 바로 넘긴다 — 듣던 곡이 그 앨범 밖이면 즉시 새 곡, 멈춰 있었어도 바로 재생 */
     var keepCur = bgm.idx >= 0 && trackOn(bgm.idx) && bgm.want;
-    toast(v === 'all' ? '음악 ' + onTracks().length + '곡을 모두 켰어요' : gname + '만 켰어요');
+    toast(v === 'all' ? '음악 ' + onTracks().length + '곡을 모두 켰어요'
+        : (turnOn ? gname + ' 곡을 함께 켰어요' : gname + ' 곡을 껐어요'));
     if(!keepCur){
       var nx = bgmPull();
       if(nx != null) playTrack(nx, true, true);
@@ -2691,8 +2895,14 @@
     }
   }
   function setTrackOn(i, on){
+    /* 첫 상태에서 한 곡만 끄더라도 나머지 뮤지션 곡이 저절로 켜지지 않게, 지금 상태를 그대로 옮겨 적는다 */
+    var before = [], j;
+    for(j = 0; j < TRACKS.length; j++) before.push(trackOn(j));
+    before[i] = !!on;
     bgmMarkCustom();
-    if(on) lsDel(BGM_SKIP_KEY + i); else lsSet(BGM_SKIP_KEY + i, '1');
+    for(j = 0; j < TRACKS.length; j++){
+      if(before[j]) lsDel(BGM_SKIP_KEY + j); else lsSet(BGM_SKIP_KEY + j, '1');
+    }
     bgm.bag = [];
     paintTracks();
     if(on) return;
@@ -2991,6 +3201,14 @@
     }
     var tr = $('#setTree');
     if(tr) tr.setAttribute('aria-checked', String(!!settings.xmasTree));
+    var petSeg = $('#setPet');
+    if(petSeg){
+      $$('button', petSeg).forEach(function(b){
+        var on = (b.dataset.v || 'none') === (settings.pet || 'none');
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
   }
   /* 재생 방식 — 랜덤(섞어서) / 순서대로(목록 차례대로). 다음 곡부터 바로 적용된다 */
   function setPlayOrder(v){
@@ -3046,6 +3264,8 @@
     ['room-night-f.png', 'image/png'],
     ['tree-off.png', 'image/png'],
     ['tree-on.png', 'image/png'],
+    ['pet-corgi.png', 'image/png'],
+    ['pet-cat.png', 'image/png'],
     ['room-blur.jpg', 'image/jpeg'],
     ['window-mask.png', 'image/png'],
     ['sky-mask.png', 'image/png'],
@@ -3232,7 +3452,7 @@
      사진첩 사진은 서버(data/photos)에 있어 기기마다 다르다. 그래서 백업 파일에는
      책·LP·영화·문구·설정만 담고, 사진첩이 엉키지 않게 불러오기도 사진은 건드리지 않는다.
      (그림 자체를 들고 온 photo 항목은 그림만 있으면 보이므로 그대로 받는다.) */
-  var REC_ALLOW = ['book:', 'lp:', 'movie:', 'quote:', 'folder:', 'photo:', 'meta:', 'mazt:'];
+  var REC_ALLOW = ['book:', 'lp:', 'movie:', 'quote:', 'folder:', 'photo:', 'meta:', 'mazt:', 'wish:'];
   var REC_BOX_DEFAULT =
     '<button class="btn" data-act="export-records">내 기록 백업 저장 (.json)</button>' +
     '<button class="btn primary" data-act="import-records">내 기록 불러오기 (.json)</button>';
@@ -3247,7 +3467,7 @@
     return false;
   }
   function recCounts(data){
-    var c = {book:0, lp:0, movie:0, quote:0};
+    var c = {book:0, lp:0, movie:0, quote:0, wish:0};
     Object.keys(data).forEach(function(k){
       var p = k.split(':')[0];
       if(c[p] != null) c[p]++;
@@ -3260,6 +3480,7 @@
     if(c.lp) parts.push('LP ' + c.lp);
     if(c.movie) parts.push('영화 ' + c.movie);
     if(c.quote) parts.push('문구 ' + c.quote);
+    if(c.wish) parts.push('위시리스트 ' + c.wish);
     return parts.length ? parts.join(' · ') : '설정만';
   }
   function buildRecordBackup(){
@@ -3354,7 +3575,7 @@
         if(!p || !p.id || !p.data || String(p.data).indexOf('data:') !== 0){ delete data[k]; skipped++; }
       });
       var c = recCounts(data);
-      if(!c.book && !c.lp && !c.movie && !c.quote && !data['meta:settings'] && !data['mazt:lastFirstTrack']){
+      if(!c.book && !c.lp && !c.movie && !c.quote && !c.wish && !data['meta:settings'] && !data['mazt:lastFirstTrack']){
         toast('이 파일에 담긴 기록이 없어요');
         return;
       }
@@ -3371,7 +3592,8 @@
       var drop = [];
       allKeys().forEach(function(k){
         if(k.indexOf('book:') === 0 || k.indexOf('lp:') === 0 || k.indexOf('movie:') === 0 ||
-           k.indexOf('quote:') === 0 || k.indexOf('meta:seeded') === 0 || k === 'meta:seed'){
+           k.indexOf('quote:') === 0 || k.indexOf('wish:') === 0 ||
+           k.indexOf('meta:seeded') === 0 || k === 'meta:seed'){
           drop.push(k);
         }
       });
@@ -3920,7 +4142,10 @@
   function renderCollection(){
     var kind = kindOfColl(state.coll);
     var meta = KINDS[kind];
-    var items = listOf(kind);
+    /* 책·영상 서랍은 ‘이미 본 것’과 ‘담아 둔 것’ 두 탭으로 나뉜다 (LP는 위시리스트 없음) */
+    var wishable = (kind === 'book' || kind === 'movie');
+    var tab = (wishable && state.collTab === 'wish') ? 'wish' : 'done';
+    var items = tab === 'wish' ? wishList(kind) : listOf(kind);
 
     var headings = {
       books:{t:'책', lat:'Bookshelf'},
@@ -3929,13 +4154,50 @@
     };
     var head = headings[state.coll];
 
+    var tabsHTML = '';
+    if(wishable){
+      var doneN = tab === 'done' ? items.length : listOf(kind).length;
+      var wishN = tab === 'wish' ? items.length : wishList(kind).length;
+      tabsHTML = '<div class="coll-tabs" role="tablist" aria-label="' + (kind === 'book' ? '책 서랍' : '영상 서랍') + '">' +
+        '<button type="button" role="tab" aria-selected="' + (tab === 'done' ? 'true' : 'false') + '"' +
+          (tab === 'done' ? ' class="on"' : '') + ' data-act="coll-tab" data-v="done">' +
+          (kind === 'book' ? '읽은 책' : '본 작품') + '<span class="ct-n">' + doneN + '</span></button>' +
+        '<button type="button" role="tab" aria-selected="' + (tab === 'wish' ? 'true' : 'false') + '"' +
+          (tab === 'wish' ? ' class="on"' : '') + ' data-act="coll-tab" data-v="wish">' +
+          (kind === 'book' ? '읽고 싶은 책' : '보고 싶은 작품') + '<span class="ct-n">' + wishN + '</span></button>' +
+      '</div>';
+    }
+
     var body;
     if(!items.length){
-      body = '<div class="empty">' +
-        '<h3>' + esc(meta.emptyTitle) + '</h3>' +
-        '<p>' + esc(meta.emptyDesc) + '</p>' +
-        '<button class="btn primary" data-act="add-' + kind + '">＋ ' + esc(meta.addLabel) + '</button>' +
-      '</div>';
+      if(tab === 'wish'){
+        body = '<div class="empty">' +
+          '<h3>' + (kind === 'book' ? '아직 읽고 싶은 책을 담지 않았어요' : '아직 보고 싶은 작품을 담지 않았어요') + '</h3>' +
+          '<p>' + (kind === 'book' ? '담아 두었다가 다 읽은 날, 그때 감상 기록으로 옮기면 돼요.' : '담아 두었다가 다 본 날, 그때 감상 기록으로 옮기면 돼요.') + '</p>' +
+          '<button class="btn primary" data-act="add-' + kind + '">＋ ' + (kind === 'book' ? '책' : '영상') + ' 담아 두기</button>' +
+        '</div>';
+      } else {
+        body = '<div class="empty">' +
+          '<h3>' + esc(meta.emptyTitle) + '</h3>' +
+          '<p>' + esc(meta.emptyDesc) + '</p>' +
+          '<button class="btn primary" data-act="add-' + kind + '">＋ ' + esc(meta.addLabel) + '</button>' +
+        '</div>';
+      }
+    } else if(tab === 'wish'){
+      body = '<div class="grid">' + items.map(function(it){
+        return '<div class="wcell">' +
+          '<div class="cell">' +
+            coverMarkup(it, {kind:kind}) +
+            '<span class="cell-t">' + esc(it.title || '제목 없음') + '</span>' +
+            (subOf(kind, it) ? '<span class="cell-s">' + esc(subOf(kind, it)) + '</span>' : '') +
+          '</div>' +
+          '<div class="wacts">' +
+            '<button type="button" class="primary" data-act="wish-finish" data-kind="' + kind + '" data-id="' + esc(it.id) + '">' +
+              (kind === 'book' ? '다 읽음' : '다 봤음') + '</button>' +
+            '<button type="button" class="danger" data-act="wish-del" data-kind="' + kind + '" data-id="' + esc(it.id) + '">삭제</button>' +
+          '</div>' +
+        '</div>';
+      }).join('') + '</div>';
     } else {
       body = '<div class="grid">' + items.map(function(it){
         return '<button class="cell" data-act="open-item" data-kind="' + kind + '" data-id="' + esc(it.id) + '">' +
@@ -3953,6 +4215,7 @@
           '<h1>' + esc(head.t) + '</h1>' +
           '<button class="add-min" data-act="add-' + kind + '">＋ ' + esc(meta.addLabel) + '</button>' +
         '</div>' +
+        tabsHTML +
         body +
       '</div>';
     setBrand(head.t, true);
@@ -6049,6 +6312,11 @@
     $('#itemYearWrap').hidden = (kind !== 'movie');
     $('#itemSpinesLabel').textContent = kind === 'lp' ? '재킷 컬러' : (kind === 'movie' ? '포스터 컬러' : '책등 컬러');
     $('#itemSave').textContent = meta.saveLabel;
+    var wb = $('#itemWish');
+    if(wb){
+      wb.textContent = kind === 'movie' ? '보고 싶은 작품에 담기' : '읽고 싶은 책에 담기';
+      wb.hidden = (kind !== 'book' && kind !== 'movie');
+    }
 
     var panel = $('#itemSearch');
     panel.dataset.kind = kind;
@@ -6074,6 +6342,47 @@
     var wrap = $('#itemSheet');
     wrap.classList.remove('open');
     setTimeout(function(){ wrap.hidden = true; state.draft = null; }, 300);
+  }
+
+  /* 입력한(또는 검색으로 고른) 책·영상을 감상 기록 대신 위시리스트에 담는다.
+     같은 제목이 이미 담겨 있으면 새로 만들지 않고 그 항목만 새로 고친다. */
+  function saveDraftToWish(){
+    var d = state.draft;
+    if(!d) return;
+    var kind = d.kind;
+    if(kind !== 'book' && kind !== 'movie') return;
+    var title = $('#itemTitle').value.trim();
+    if(!title){ toast('제목을 적어 주세요'); $('#itemTitle').focus(); return; }
+    var sub = $('#itemSub').value.trim();
+    var old = wishKnown(kind, title);
+    var item = old || {
+      id: uid(kind === 'book' ? 'w_b_' : 'w_m_'),
+      title: title,
+      spine: d.spine,
+      createdAt: nowISO()
+    };
+    item.title = title;
+    item.spine = d.spine || item.spine;
+    item.updatedAt = nowISO();
+    item[KINDS[kind].subKey] = sub;
+    if(kind === 'movie'){
+      var y = ($('#itemYear').value || '').replace(/\D/g, '').slice(0, 4);
+      if(y) item.year = y; else delete item.year;
+    }
+    if(d.cover) item.cover = d.cover;
+    saveWish(kind, item);
+    closeItemSheet();
+    toast(old ? '이미 담아 둔 ' + (kind === 'book' ? '책' : '작품') + '이에요 — 새로 고쳤어요'
+              : (kind === 'book' ? '‘' + title + '’' + josa(title, '을', '를') + ' 읽고 싶은 책에 담았어요'
+                                 : '‘' + title + '’' + josa(title, '을', '를') + ' 보고 싶은 작품에 담았어요'));
+    var coll = collOfKind(kind);
+    state.collTab = 'wish';
+    if(state.view === 'collection' && state.coll === coll){
+      renderCollection();
+      try{ window.scrollTo(0, 0); }catch(e){}
+    } else {
+      openCollection(coll, null, 'wish');
+    }
   }
 
   function refreshItemShot(){
@@ -6204,6 +6513,7 @@
       case 'set-cast': setCast(t.dataset.v); break;
       case 'set-order': setPlayOrder(t.dataset.v); break;
       case 'set-tree': setXmasTree(!settings.xmasTree); break;
+      case 'set-pet': setPet(t.dataset.v); break;
 
       /* 사진첩 */
       case 'album-add': pickAlbumPhotos(); break;
@@ -6270,6 +6580,22 @@
       }
 
       /* 컬렉션 */
+      case 'coll-tab': {
+        state.collTab = (t.dataset.v === 'wish') ? 'wish' : 'done';
+        renderCollection();
+        try{ window.scrollTo(0, 0); }catch(err){}
+        break;
+      }
+      case 'wish-finish': wishFinish(t.dataset.kind, t.dataset.id); break;
+      case 'wish-del': {
+        var wk = t.dataset.kind, wi = t.dataset.id;
+        var ww = getWish(wk, wi);
+        removeWish(wk, wi);
+        renderCollection();
+        toast(ww ? '‘' + (ww.title || '') + '’' + josa(ww.title, '을', '를') + ' 목록에서 지웠어요' : '지웠어요');
+        break;
+      }
+      case 'item-wish': saveDraftToWish(); break;
       case 'open-item': openDetail(t.dataset.kind, t.dataset.id); break;
       case 'back-collection': {
         flushPending();
@@ -6745,6 +7071,7 @@
     seedMovieIfNeeded();
     albumSeed();
     loadSettings();
+    migrateBgmIndices();
     bgmBind();
     state.view = 'room';
     renderRoom(false);

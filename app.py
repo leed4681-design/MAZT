@@ -4,7 +4,7 @@
 - GET /api/load                  : 정적 응답(열릴 때마다 같은 값)
 - GET /api/search-books?q=...    : 알라딘 검색에서 제목/저자/출판사/표지 URL
 - GET /api/search-songs?q=...    : Apple iTunes Search에서 곡/가수/앨범/재킷
-- GET /api/search-movies?q=...   : 알라딘 DVD(한국 영화·감독·포스터) + IMDb(연도·영문 포스터)
+- GET /api/search-movies?q=...   : 알라딘 DVD + IMDb + 다음 검색(방송·영화 카드)에서 제목·연도·포스터
 - GET /api/cover-proxy?url=...   : 표지·포스터 이미지 바이너리(허용 호스트만, 썸네일용)
 - GET /api/cover-data?url=...    : 표지를 서버에서 직접 받아 360px JPEG dataUrl(JSON)로 반환
                                   iOS WebView에서 canvas 없이도 표지가 100% 저장되게 하는 경로.
@@ -21,7 +21,7 @@ import os
 import re
 import tempfile
 import time
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, unquote, urlparse
 
 import requests
 from flask import Flask, Response, abort, jsonify, request, send_file, send_from_directory
@@ -49,8 +49,17 @@ MAX_BOOKS = 6
 MAX_SONGS = 6
 MAX_MOVIES = 6
 
+# IMDb 제안 API 의 작품 종류(q) — 영화·드라마를 모두 받는다
+IMDB_OK_KINDS = {
+    "feature", "tvmovie", "video", "short",
+    "tvseries", "tvminiseries", "tvspecial", "tvshort",
+}
+
 ITUNES_SEARCH = "https://itunes.apple.com/search"
 IMDB_SUGGEST = "https://v2.sg.media-imdb.com/suggestion/x/"
+# Daum 통합검색 — 한국 드라마·OTT 작품은 알라딘 DVD에도 IMDb 한글 검색에도 없어서
+# 방송(tv-main)/영화(movie-main) 카드의 공식 포스터와 제목·연도를 여기서 가져온다.
+DAUM_SEARCH = "https://search.daum.net/search?w=tot&q="
 ALADIN_SEARCH = (
     "https://www.aladin.co.kr/search/wsearchresult.aspx"
     "?SearchTarget={target}&SearchWord="
@@ -64,6 +73,7 @@ ALLOWED_HOSTS = {
     "upload.wikimedia.org",
     "thumb.wikimedia.org",
     "image.tmdb.org",
+    "search1.kakaocdn.net",
 }
 
 TAG_RE = re.compile(r"<[^>]+>")
@@ -141,7 +151,10 @@ def _host_allowed(host):
     if host in ALLOWED_HOSTS:
         return True
     # Apple 이 미리듣기/재킷을 내려주는 CDN (is1-ssl.mzstatic.com 등)
-    return host == "mzstatic.com" or host.endswith(".mzstatic.com")
+    if host == "mzstatic.com" or host.endswith(".mzstatic.com"):
+        return True
+    # Daum/카카오 검색 썸네일 CDN (search1.kakaocdn.net)
+    return host == "kakaocdn.net" or host.endswith(".kakaocdn.net")
 
 
 def _fetch_image(url, max_bytes=MAX_SOURCE, referer="https://www.aladin.co.kr/"):
@@ -414,12 +427,16 @@ def _search_imdb(q):
 
     rows = []
     for item in data.get("d", []):
-        if item.get("q") not in ("feature", "TV movie", "video", "tvMovie"):
+        # 영화뿐 아니라 드라마(TV series / mini-series / special)도 받는다.
+        # 예전에는 feature·TV movie·video 만 통과시켜 ‘무브 투 헤븐’ 같은 작품이 모두 버려졌다.
+        kind = re.sub(r"[^a-z]", "", (item.get("q") or "").lower())
+        if kind not in IMDB_OK_KINDS:
             continue
         img = (item.get("i") or {}).get("imageUrl") or ""
         if img:
             # 원본 포스터는 수백 KB → 400px 변형으로 받는다
             img = img.replace("._V1_.jpg", "._V1_SX400_.jpg").replace("._V1_.png", "._V1_SX400_.png")
+        is_tv = kind.startswith("tv") and kind != "tvmovie"
         rows.append({
             "title": item.get("l") or "",
             "year": str(item.get("y") or ""),
@@ -427,7 +444,96 @@ def _search_imdb(q):
             "coverUrl": img,
             "link": ("https://www.imdb.com/title/" + item["id"] + "/") if item.get("id") else "",
             "source": "imdb",
-            "label": "영화",
+            "label": "드라마" if is_tv else "영화",
+        })
+        if len(rows) >= MAX_MOVIES:
+            break
+    return rows
+
+
+DAUM_TITLE_RE = re.compile(
+    r'<strong class="tit-g clamp-g">\s*<a\s+href="([^"]*coll=(tv-main|movie-main)[^"]*)"[^>]*>\s*(.*?)\s*</a>',
+    re.S)
+DAUM_SRC_RE = re.compile(r'data-original-src="([^"]+)"')
+DAUM_SPLIT_RE = re.compile(r'<span class="txt[-_]split">([^<]*)</span>')
+DAUM_DIR_RE = re.compile(
+    r"<dt>\s*(?:연출|감독)\s*</dt>\s*<dd>\s*<a[^>]*>\s*([^<]{1,40}?)\s*</a>", re.S)
+
+
+def _daum_poster(block):
+    """방송/영화 카드의 공식 포스터 — 작은 썸네일 주소를 400x560 으로 키워 쓴다."""
+    for m in DAUM_SRC_RE.finditer(block):
+        url = html_lib.unescape(m.group(1))
+        if "kakaocdn.net/thumb/" not in url:
+            continue
+        plain = unquote(url)
+        if "contentshub" not in plain and "/movie/" not in plain:
+            continue
+        if "ottContents" in plain:      # 넷플릭스·티빙 같은 OTT 로고 아이콘
+            continue
+        return re.sub(r"/thumb/C\d+x\d+\.q\d+/", "/thumb/C400x560.q85/", url)
+    return ""
+
+
+def _search_daum_media(q):
+    """다음 통합검색의 방송(tv-main)·영화(movie-main) 카드에서 제목·연도·포스터를 가져온다.
+    한국 드라마·OTT 작품은 알라딘 DVD에도 IMDb 한글 검색에도 없어서 이 길이 필요하다."""
+    try:
+        resp = requests.get(
+            DAUM_SEARCH + quote(q),
+            headers={
+                "User-Agent": DESKTOP_UA,
+                "Accept-Language": "ko-KR,ko;q=0.9",
+                "Accept": "text/html,application/xhtml+xml",
+            },
+            timeout=TIMEOUT,
+        )
+        if resp.status_code != 200:
+            return []
+        resp.encoding = "utf-8"
+        html = resp.text
+    except requests.RequestException:
+        return []
+
+    rows = []
+    for block in re.split(r'<div class="c-tit-exact">', html)[1:]:
+        block = block[:16000]           # 카드 하나(정보 패널·포스터 포함) 범위
+        m = DAUM_TITLE_RE.search(block)
+        if not m:
+            continue
+        title = _clean(m.group(3))
+        if not title:
+            continue
+        is_tv = m.group(2) == "tv-main"
+        parts = [_clean(x) for x in DAUM_SPLIT_RE.findall(block)]
+        year = ""
+        for p in parts:                  # 방송 기간 ‘14.10.17. ~ 12.20.’
+            ym = re.match(r"(\d{2})\.\d{2}\.\d{2}\.", p)
+            if ym:
+                year = "20" + ym.group(1)
+                break
+        if not year:
+            for p in parts:              # 영화 카드 ‘PARASITE, 2019’
+                ym = re.search(r"(?:19|20)\d{2}", p)
+                if ym:
+                    year = ym.group(0)
+                    break
+        if not year:
+            ym = re.search(r"<dt>\s*개봉\s*</dt>\s*<dd>\s*<span>\s*((?:19|20)\d{2})", block)
+            if ym:
+                year = ym.group(1)
+        director = ""
+        dm = DAUM_DIR_RE.search(block)
+        if dm:
+            director = _clean(dm.group(1))
+        rows.append({
+            "title": title,
+            "year": year,
+            "director": director,
+            "coverUrl": _daum_poster(block),
+            "link": "https://search.daum.net/search?w=tot&q=" + quote(title),
+            "source": "daum",
+            "label": "드라마" if is_tv else "영화",
         })
         if len(rows) >= MAX_MOVIES:
             break
@@ -440,7 +546,7 @@ def search_movies():
     if not q:
         return jsonify(movies=[], error="empty query"), 400
 
-    key = _key("search", "movie3", q.lower())
+    key = _key("search", "movie4", q.lower())
     payload = _cache_read("search", key, SEARCH_TTL)
     if payload:
         return jsonify(movies=payload.get("movies", []), query=q, cached=True)
@@ -463,10 +569,15 @@ def search_movies():
         aladin = []
 
     imdb = _search_imdb(q)
+    daum = _search_daum_media(q)
 
-    # 한글 질의는 알라딘(한국 제목·감독) 먼저, 영문 질의는 IMDb 먼저
+    # 한글 질의는 다음(방송·영화 카드) → 알라딘 DVD 순으로 쓰고, 둘 다 비었을 때만 IMDb(영문 제목)로 보충한다.
+    # (알라딘만 ‘나의 아저씨’ 같은 동명 DVD를 먼저 물고 와서 드라마 카드를 가리는 경우가 있었다)
     hangul = bool(re.search(r"[가-힣]", q))
-    merged = (aladin + imdb) if hangul else (imdb + aladin)
+    if hangul:
+        merged = daum + aladin + ([] if (aladin or daum) else imdb)
+    else:
+        merged = imdb + daum + aladin
 
     rows = []
     seen = set()
@@ -481,17 +592,37 @@ def search_movies():
         seen.add(dkey)
         rows.append(row)
 
-    # 검색어와 제목이 똑같은 작품을 맨 앞으로, 그다음 검색어를 포함한 작품
+    # 검색어와 제목이 똑같은 작품을 맨 앞으로, 그다음 검색어를 포함한 작품.
+    # 같은 단계에서는 다음 검색(방송·영화 카드) → 알라딘 DVD → IMDb 순으로 둔다.
     def _rank(row):
         t = re.sub(r"[^0-9a-z가-힣]", "", (row.get("title") or "").lower())
         if qkey and t == qkey:
-            return 0
-        if qkey and qkey in t:
-            return 1
-        return 2
+            tier = 0
+        elif qkey and qkey in t:
+            tier = 1
+        else:
+            tier = 2
+        src = row.get("source")
+        src_rank = 0 if src == "daum" else (2 if src == "aladin" else 1)
+        tv_rank = 0 if row.get("label") == "드라마" else 1
+        # 제목에 검색어가 들어 있는 방송(드라마) 카드는 한 단계 위로 — ‘카지노’를 찾을 때
+        # 1996년 영화보다 드라마 ‘카지노 시즌2’를 먼저 보여 주기 위해서
+        if tv_rank == 0 and tier > 0:
+            tier -= 1
+        return (tier, src_rank, tv_rank)
 
     rows.sort(key=_rank)
-    rows = rows[:MAX_MOVIES]
+    total = rows[:MAX_MOVIES]
+    # 드라마 카드가 목록 밖으로 밀렸으면 마지막 한 칸을 그 카드로 바꿔 드라마가 늘 보이게 한다
+    tv_rows = [r for r in rows if r.get("label") == "드라마"]
+    if tv_rows and not any(r.get("label") == "드라마" for r in total):
+        if total:
+            total[-1] = tv_rows[0]
+        else:
+            total = tv_rows[:1]
+    for r in total:
+        r.pop("_tv", None)
+    rows = total
 
     if not rows:
         stale = _cache_read("search", key, None)

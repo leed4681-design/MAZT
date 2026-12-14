@@ -8,13 +8,14 @@
 | 파일 | 설명 |
 |---|---|
 | `index.html` | 앱 화면 전체 (한 파일, 외부 라이브러리 없음) |
-| `app.py` | Flask 백엔드 — 화면 서빙 + 알라딘/iTunes/IMDb 검색 + 표지·사진 |
+| `app.py` | Flask 백엔드 — 화면 서빙 + 알라딘/iTunes/IMDb/다음 검색 + 표지·사진 |
 | `requirements.txt` | flask, requests, gunicorn, pillow |
 | `Procfile` | Render/Heroku 실행 명령 (`gunicorn app:app --bind 0.0.0.0:$PORT`) |
 | `manifest.webmanifest` | 홈 화면 앱(PWA) 정보 |
 | `apple-touch-icon.png` (180×180) | 아이폰 홈 화면 아이콘 |
 | `icon-192.png` / `icon-512.png` / `icon-512-maskable.png` | 안드로이드·PWA 아이콘 |
-| `bgm/` | 배경음악 18곡 (IDO 6곡은 원본 192k) |
+| `bgm/` | 배경음악 30곡 (DJ Ee 1·2집 · TEXTure · Boku · YURI, 모두 192k) |
+| `pet-corgi.png` / `pet-cat.png` | 거실 바닥 반려동물 오버레이 (864×1536 투명 PNG) |
 | `grain.png`, `room-night.png`, `room-night-f.png`, `room-blur.jpg`, `window-mask.png`, `sky-mask.png` | 화면 재질·거실 배경 |
 | `icon.png` | 원본 앱 아이콘(1254×1254, 위 아이콘들의 원본) |
 
