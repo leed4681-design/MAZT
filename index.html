@@ -127,6 +127,24 @@
   body.on-room .mp-btn.on{color:#F3D4A0}
   @media (hover:hover){ body.on-room .mp-btn:hover{color:#FFF9EE} }
   body.on-room .brand.sec{color:#FFF9EE;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+
+  /* ---- 재생 밑에 한 줄 : 지금 곡 (아티스트 · 곡 제목) ---- */
+  .mus-pill{position:relative}
+  .now-title{
+    position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);
+    display:block;max-width:72vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.07em;line-height:1.25;
+    text-align:center;color:rgba(43,35,27,.42);
+    pointer-events:none;-webkit-tap-highlight-color:transparent;
+    opacity:0;transition:opacity .45s ease, color .35s ease;
+  }
+  .now-title.on{opacity:1}
+  .now-title.paused{opacity:.62}
+  @media (prefers-color-scheme:dark){ .now-title{color:rgba(239,229,211,.42)} }
+  body.on-room .now-title{color:rgba(255,247,232,.58);text-shadow:0 1px 9px rgba(0,0,0,.55)}
+  body.on-room .now-title.on{opacity:1}
+  body.on-room .now-title.paused{opacity:.62}
+
   .topbar .tb{
     pointer-events:auto;appearance:none;border:0;background:transparent;
     font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.2em;
@@ -860,7 +878,7 @@
   .tk-now i:nth-child(2){height:7px;animation-delay:.2s}
   .tk-now i:nth-child(3){height:5px;animation-delay:.4s}
 
-  /* BGM 플레이리스트 — 앨범 칩(Lo-Fi / IDO / MORO)과 앨범 묶음 */
+  /* BGM 플레이리스트 — 뮤지션 칩(DJ Ee / TEXTure / Boku)과 묶음 */
   .tk-presets{display:flex;margin:1px 0 15px}
   .tk-presets .set-seg{width:100%}
   .tk-presets .set-seg{background:rgba(120,96,64,.05)}
@@ -868,7 +886,7 @@
   .tk-group{padding-top:1px}
   .tk-group + .tk-group{margin-top:15px}
   .tk-gh{display:flex;align-items:baseline;gap:8px;padding:0 0 5px}
-  .tk-gn{font-family:var(--latin);font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2)}
+  .tk-gn{font-family:var(--latin);font-size:11.5px;font-weight:600;letter-spacing:.11em;color:var(--ink-2)}
   .tk-gl{font-family:var(--serif);font-size:11px;letter-spacing:.06em;color:var(--ink-3)}
   .tk-gc{margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--ink-3)}
 
@@ -912,6 +930,7 @@
       <button class="mp-btn" data-act="open-settings" aria-label="설정">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4.1 8.5h8.2M17.9 8.5h2M4.1 15.5h2M11.7 15.5h8.2"/><circle cx="15.1" cy="8.5" r="1.9"/><circle cx="8.9" cy="15.5" r="1.9"/></svg>
       </button>
+      <span class="now-title" id="nowTitle"></span>
     </span>
     <span class="tb-sep" aria-hidden="true"></span>
     <button class="tb" data-tab="room" aria-current="true">거실</button>
@@ -1034,7 +1053,7 @@
     <div class="set-row col" style="border-top:1px solid var(--line);padding-top:16px">
       <div class="set-label">
         <span>BGM 플레이리스트</span>
-        <em>Lo-Fi · IDO · MORO 18곡 중 듣고 싶은 곡만 남겨 두세요. 끈 곡은 다음 곡으로 넘어갈 때 건너뛰어요.</em>
+        <em>DJ Ee · TEXTure · Boku 18곡 중 듣고 싶은 곡만 남겨 두세요. 끈 곡은 다음 곡으로 넘어갈 때 건너뛰어요.</em>
       </div>
       <div class="set-tracks" id="setTracks"></div>
     </div>
@@ -2243,21 +2262,21 @@
      AudioContext 가 없거나 디코드가 실패하는 화면에서는 <audio> 로 내려간다.
      어느 경로에서든 '다음 곡'은 반드시 다음 트랙으로 넘어간다. */
   var TRACKS = [
-    /* 로파이 6곡 */
+    /* DJ Ee — 로파이 6곡 */
     {src:'bgm/track2.mp3',   title:'Warm Vinyl',      sub:'따뜻한 바이닐',              kind:'lofi'},
     {src:'bgm/track3.mp3',   title:'Tape Dust',       sub:'낡은 테이프',                kind:'lofi'},
     {src:'bgm/track5.mp3',   title:'Old Cinema',      sub:'오래된 영화',                kind:'lofi'},
     {src:'bgm/track_jp.mp3', title:'Tokyo Window',    sub:'도쿄의 창가',                kind:'lofi'},
     {src:'bgm/quiet1.mp3',   title:'Quiet Hours',     sub:'조용한 시간',                kind:'lofi'},
     {src:'bgm/hiphop2.mp3',  title:'Late Night Beat', sub:'늦은 밤의 비트',             kind:'lofi'},
-    /* IDO 인디 6곡 */
+    /* TEXTure — 홍대 인디 6곡 */
     {src:'bgm/indie1.mp3',   title:'Faint Light',     sub:'희미한 빛',                  kind:'ido'},
     {src:'bgm/indie2.mp3',   title:'Riverside Drive', sub:'강변 드라이브',              kind:'ido'},
     {src:'bgm/indie3.mp3',   title:'After the Rain',  sub:'비 그친 골목',               kind:'ido'},
     {src:'bgm/indie4.mp3',   title:'Empty Platform',  sub:'빈 승강장',                  kind:'ido'},
     {src:'bgm/indie5.mp3',   title:'Rooftop Wind',    sub:'옥상 바람',                  kind:'ido'},
     {src:'bgm/indie6.mp3',   title:'Black Tunnel',    sub:'검은 터널',                  kind:'ido'},
-    /* MORO 6곡 — 랩 데모 */
+    /* Boku — 랩 6곡 */
     {src:'bgm/moro1.mp3',    title:'Maze in the Room',   sub:'방 안의 미로',               kind:'moro'},
     {src:'bgm/moro2.mp3',    title:'Nothing Wrong, Mom', sub:'엄마 전화엔 별일 없다고',    kind:'moro'},
     {src:'bgm/moro3.mp3',    title:'4 AM Monitor',       sub:'새벽 4시 모니터',            kind:'moro'},
@@ -2265,15 +2284,18 @@
     {src:'bgm/moro5.mp3',    title:'To Twenty',          sub:'스무 살의 나한테',           kind:'moro'},
     {src:'bgm/moro6.mp3',    title:'Blue Dawn',          sub:'파란 새벽이 오고 있어',      kind:'moro'}
   ];
-  /* 앨범(그룹) — 빠른 선택 칩과 목록 머리글이 같은 이름을 쓴다 */
+  /* 뮤지션(그룹) — 빠른 선택 칩과 목록 머리글이 같은 이름을 쓴다 */
   var TRACK_GROUPS = [
-    {kind:'lofi', name:'Lo-Fi', ko:'로파이',  pick:'Lo-Fi'},
-    {kind:'ido',  name:'IDO',   ko:'인디',    pick:'IDO'},
-    {kind:'moro', name:'MORO',  ko:'랩 데모', pick:'MORO'}
+    {kind:'lofi', name:'DJ Ee',   ko:'로파이',   pick:'DJ Ee'},
+    {kind:'ido',  name:'TEXTure', ko:'홍대 인디', pick:'TEXTure'},
+    {kind:'moro', name:'Boku',    ko:'래퍼',     pick:'Boku'}
   ];
   var BGM_OFF_KEY = 'bgm:off';
   var BGM_FIRST_KEY = 'mazt:lastFirstTrack';
   var BGM_SKIP_KEY = 'bgm:skip:';
+  var BGM_CUSTOM_KEY = 'bgm:customized';
+  /* 아무것도 건드리지 않은 첫 상태에서 혼자 켜 두는 뮤지션 — DJ Ee(로파이) 6곡 */
+  var BGM_DEFAULT_KIND = 'lofi';
   var bgm = {
     idx:-1, playing:false, want:false, pos:0,
     ctx:null, gain:null, analyser:null, src:null, token:0,
@@ -2282,7 +2304,28 @@
     armed:false, onGesture:null, lastErr:''
   };
 
-  function trackOn(i){ return lsGet(BGM_SKIP_KEY + i) !== '1'; }
+  /* 사용자가 곡이나 뮤지션을 한 번이라도 바꿨는가 — 바꾼 적이 없으면 '첫 상태'로 본다 */
+  var bgmCustomCache = -1;        /* -1 모름 · 0 첫 상태 · 1 사용자가 정한 상태 */
+  function bgmCustomized(){
+    if(bgmCustomCache < 0){
+      var ks = allKeys(), i, hit = 0;
+      if(lsGet(BGM_CUSTOM_KEY) === '1'){ hit = 1; }
+      else {
+        for(i = 0; i < ks.length; i++){ if(ks[i].indexOf(BGM_SKIP_KEY) === 0){ hit = 1; break; } }
+      }
+      bgmCustomCache = hit;
+    }
+    return bgmCustomCache === 1;
+  }
+  function bgmMarkCustom(){
+    bgmCustomCache = 1;
+    lsSet(BGM_CUSTOM_KEY, '1');
+  }
+  /* 첫 상태에서는 DJ Ee 그룹만 켜 두고, 한 번이라도 고쳤으면 그 설정을 그대로 따른다 */
+  function trackOn(i){
+    if(!bgmCustomized()) return !!(TRACKS[i] && TRACKS[i].kind === BGM_DEFAULT_KIND);
+    return lsGet(BGM_SKIP_KEY + i) !== '1';
+  }
   function onTracks(){
     var out = [], i;
     for(i = 0; i < TRACKS.length; i++){ if(trackOn(i)) out.push(i); }
@@ -2304,6 +2347,7 @@
     }
     paintNow();
     paintTracks();
+    paintTitle();
   }
   function bgmSync(){
     if(bgm.usingEl){
@@ -2357,6 +2401,26 @@
     if(!el) return;
     el.textContent = bgmNowText();
     el.classList.toggle('off', !bgm.playing);
+  }
+  function trackArtist(kind){
+    var i;
+    for(i = 0; i < TRACK_GROUPS.length; i++){
+      if(TRACK_GROUPS[i].kind === kind) return TRACK_GROUPS[i].name;
+    }
+    return '';
+  }
+  /* 재생 캡슐 바로 밑 한 줄 — 지금 곡을 '아티스트 · 곡 제목'으로 은은하게 */
+  function paintTitle(){
+    var el = $('#nowTitle');
+    if(!el) return;
+    var t = TRACKS[bgm.idx], txt = '';
+    if(t && !window.__MAZT_FILE__ && onTracks().length){
+      var who = trackArtist(t.kind);
+      txt = (who ? who + ' · ' : '') + t.title;
+    }
+    if(el.textContent !== txt) el.textContent = txt;
+    el.classList.toggle('on', !!txt);
+    el.classList.toggle('paused', !!txt && !bgm.playing);
   }
   function trackRow(i){
     var t = TRACKS[i];
@@ -2414,6 +2478,7 @@
   /* 빠른 선택 — 켜고 끈 것을 한 번에 정리하고, 듣던 곡이 꺼졌으면 다음 곡으로 넘긴다 */
   function bgmPreset(v){
     var i, t, keep;
+    bgmMarkCustom();
     for(i = 0; i < TRACKS.length; i++){
       t = TRACKS[i];
       keep = (v === 'all') || t.kind === v;
@@ -2435,6 +2500,7 @@
     }
   }
   function setTrackOn(i, on){
+    bgmMarkCustom();
     if(on) lsDel(BGM_SKIP_KEY + i); else lsSet(BGM_SKIP_KEY + i, '1');
     bgm.bag = [];
     paintTracks();
@@ -2573,7 +2639,7 @@
   function playTrack(i, forceStart, auto){
     if(i == null) i = bgmPull();
     if(i == null){ bgmStop(true); return; }
-    if(!forceStart && !bgm.want){ bgm.idx = i; paintNow(); paintTracks(); return; }
+    if(!forceStart && !bgm.want){ bgm.idx = i; bgmPaint(); return; }
     bgm.want = true;
     lsDel(BGM_OFF_KEY);
     bgm.idx = i;
