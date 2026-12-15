@@ -74,6 +74,9 @@ ALLOWED_HOSTS = {
     "thumb.wikimedia.org",
     "image.tmdb.org",
     "search1.kakaocdn.net",
+    # 옷장 제품 검색 — 무신사 · 다음 쇼핑 썸네일
+    "image.msscdn.net",
+    "search1.daumcdn.net",
 }
 
 TAG_RE = re.compile(r"<[^>]+>")
@@ -154,7 +157,14 @@ def _host_allowed(host):
     if host == "mzstatic.com" or host.endswith(".mzstatic.com"):
         return True
     # Daum/카카오 검색 썸네일 CDN (search1.kakaocdn.net)
-    return host == "kakaocdn.net" or host.endswith(".kakaocdn.net")
+    if host == "kakaocdn.net" or host.endswith(".kakaocdn.net"):
+        return True
+    # 무신사 상품 이미지 · 다음 썸네일 CDN
+    if host.endswith(".msscdn.net"):
+        return True
+    if host.endswith(".daumcdn.net"):
+        return True
+    return False
 
 
 def _fetch_image(url, max_bytes=MAX_SOURCE, referer="https://www.aladin.co.kr/"):
@@ -862,6 +872,327 @@ def photo_delete(pid):
 @app.get("/api/load")
 def load():
     return jsonify(ready=True)
+
+
+# ---------------------------------------------------------------- clothes
+# 옷장 제품 검색 — 국내(무신사 · 다음 쇼핑)와 글로벌 웹(Bing)을 함께 뒤져
+# 제품명 · 브랜드 · 가격 · 썸네일을 돌려준다. 썸네일은 cover-proxy 로 한 번 받아 두고
+# 있는 옷에 담을 때는 cover-data 로 dataURL 로 바꿔 iOS 에서도 깨지지 않게 한다.
+MUSINSA_SEARCH = "https://www.musinsa.com/search/goods?keyword="
+DAUM_TOT = "https://search.daum.net/search?w=tot&q="
+BING_SEARCH = "https://www.bing.com/search?q="
+CLOTHES_MAX = 8
+
+# 제품 이름·카테고리에서 옷의 종류를 짐작한다
+CLOTH_CAT_WORDS = [
+    ("outer", ("아우터", "재킷", "자켓", "코트", "패딩", "다운", "점퍼", "가디건", "집업",
+               "무스탕", "블루종", "베스트", "야상", "후리스", "플리스")),
+    ("top", ("상의", "티셔츠", "티셔", "셔츠", "니트", "스웨트", "맨투맨", "후디", "후드",
+             "탑", "블라우스", "폴로", "카라", "슬리브리스", "나시", "저지")),
+    ("bottom", ("하의", "팬츠", "바지", "조거", "슬랙스", "데님", "청바지", "진", "스커트",
+                "레깅스", "숏츠", "숏팬츠", "카고", "트레이닝")),
+    ("shoes", ("신발", "스니커즈", "운동화", "부츠", "로퍼", "구두", "슬리퍼", "샌들", "플랫",
+               "힐", "뮬", "더비", "모카신", "워커", "블로퍼")),
+]
+BEAUTY_WORDS = ("크림", "세럼", "로션", "토너", "앰플", "마스크", "립", "향수", "샴푸", "패치", "클렌징")
+
+
+def _cloth_cat(*texts):
+    hay = " ".join([t for t in texts if t]).lower()
+    best, best_n = "etc", 0
+    for key, words in CLOTH_CAT_WORDS:
+        n = sum(1 for w in words if w in hay)
+        if n > best_n:
+            best, best_n = key, n
+    return best
+
+
+def _price_text(price):
+    try:
+        n = int(price)
+    except (TypeError, ValueError):
+        return ""
+    if n <= 0:
+        return ""
+    return format(n, ",") + "원"
+
+
+def _cloth_row(title, brand, price, thumb, link, cat, source, label):
+    title = _clean(title or "")[:90]
+    if not title:
+        return None
+    return {
+        "title": title,
+        "brand": _clean(brand or "")[:40],
+        "price": int(price) if str(price).isdigit() else 0,
+        "priceText": _price_text(price),
+        "thumb": thumb or "",
+        "link": link or "",
+        "cat": cat,
+        "source": source,
+        "label": label,
+    }
+
+
+def _musinsa_clothes(q):
+    """무신사 검색 결과(__NEXT_DATA__) — 국내·글로벌 패션 브랜드가 함께 들어 있다."""
+    try:
+        resp = requests.get(
+            MUSINSA_SEARCH + quote(q),
+            headers={
+                "User-Agent": DESKTOP_UA,
+                "Accept-Language": "ko-KR,ko;q=0.9",
+                "Accept": "text/html,application/xhtml+xml",
+            },
+            timeout=TIMEOUT,
+        )
+        if resp.status_code != 200:
+            return []
+        m = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', resp.text, re.S)
+        if not m:
+            return []
+        data = json.loads(m.group(1))
+    except (requests.RequestException, ValueError):
+        return []
+
+    items = []
+    try:
+        queries = data["props"]["pageProps"]["dehydratedState"]["queries"]
+        for qu in queries:
+            pages = ((qu.get("state") or {}).get("data") or {}).get("pages") or []
+            if pages:
+                items = pages[0].get("items") or []
+                break
+    except (KeyError, TypeError, AttributeError):
+        return []
+
+    beauty_query = any(w in q for w in BEAUTY_WORDS)
+    rows = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        cat1 = it.get("displayCategoryDepth1Name") or ""
+        if "뷰티" in cat1 and not beauty_query:
+            continue
+        title = it.get("goodsName") or ""
+        brand = it.get("brandName") or it.get("brand") or ""
+        price = it.get("finalPrice") or it.get("price") or it.get("normalPrice") or 0
+        thumb = it.get("thumbnail") or ""
+        link = it.get("goodsLinkUrl") or ""
+        if not thumb:
+            continue
+        cat = _cloth_cat(cat1, it.get("displayCategoryDepth2Name"),
+                         it.get("displayCategoryDepth3Name"),
+                         it.get("displayCategoryDepth4Name"), title)
+        row = _cloth_row(title, brand, price, thumb, link, cat, "musinsa", "무신사")
+        if row:
+            rows.append(row)
+    return rows
+
+
+DAUM_ITEM_SPLIT = re.compile(r'class="c-item-content"')
+DAUM_TIT_RE = re.compile(r'<strong class="tit-g clamp-g">(.*?)</strong>', re.S)
+DAUM_PRICE_RE = re.compile(r'class="txt_price">\s*([\d,]+)')
+DAUM_MALL_RE = re.compile(r'class="txt_mallname">([^<]*)<')
+DAUM_THUMB_RE = re.compile(r'data-original-src="([^"]+)"')
+
+
+def _daum_clothes(q):
+    """다음 통합검색의 쇼핑 카드 — 여러 쇼핑몰(글로벌 브랜드 포함)의 상품이 섞여 나온다."""
+    try:
+        resp = requests.get(
+            DAUM_TOT + quote(q),
+            headers={
+                "User-Agent": DESKTOP_UA,
+                "Accept-Language": "ko-KR,ko;q=0.9",
+                "Accept": "text/html,application/xhtml+xml",
+            },
+            timeout=TIMEOUT,
+        )
+        if resp.status_code != 200:
+            return []
+        resp.encoding = "utf-8"
+        html = resp.text
+    except requests.RequestException:
+        return []
+
+    rows = []
+    for block in DAUM_ITEM_SPLIT.split(html)[1:]:
+        block = block[:9000]
+        m = DAUM_TIT_RE.search(block)
+        if not m:
+            continue
+        title = _clean(m.group(1))
+        if not title or len(title) < 2:
+            continue
+        pm = DAUM_PRICE_RE.search(block)
+        price = pm.group(1).replace(",", "") if pm else "0"
+        mm = DAUM_MALL_RE.search(block)
+        mall = _clean(mm.group(1)) if mm else ""
+        tm = DAUM_THUMB_RE.search(block)
+        thumb = html_lib.unescape(tm.group(1)) if tm else ""
+        if thumb.startswith("data:"):
+            thumb = ""
+        cat = _cloth_cat(title)
+        brand = ""
+        # 제목 앞머리에 브랜드가 대문자로 붙는 경우가 많다 (예: ‘ACNE STUDIOS …’)
+        head = re.match(r"^([A-Z][A-Za-z&'\-\. ]{2,20})\s", title)
+        if head:
+            brand = head.group(1).strip()
+        row = _cloth_row(title, brand, price, thumb,
+                         "https://search.daum.net/search?w=tot&q=" + quote(title),
+                         cat, "daum", "다음쇼핑" + ((" · " + mall) if mall else ""))
+        if row:
+            rows.append(row)
+        if len(rows) >= CLOTHES_MAX:
+            break
+    return rows
+
+
+BING_ITEM_SPLIT = re.compile(r'<li class="b_algo"')
+BING_LINK_RE = re.compile(r'<h2[^>]*>\s*<a[^>]*href="([^"]+)"[^>]*>(.*?)</a>', re.S)
+BING_CITE_RE = re.compile(r'<cite[^>]*>(.*?)</cite>', re.S)
+BING_U_RE = re.compile(r"[?&]u=a1([A-Za-z0-9_\-=%]+)")
+
+
+def _bing_target(href):
+    """bing.com/ck/a?...&u=a1<base64> 리다이렉트에서 진짜 주소를 꺼낸다."""
+    if not href:
+        return ""
+    m = BING_U_RE.search(href)
+    if not m:
+        return ""
+    raw = unquote(m.group(1))
+    try:
+        pad = "=" * (-len(raw) % 4)
+        return base64.urlsafe_b64decode(raw + pad).decode("utf-8", "ignore")
+    except Exception:
+        return ""
+
+
+def _cite_url(cite):
+    """‘www.acnestudios.com › us › en › scarves’ → https://www.acnestudios.com/us/en/scarves"""
+    if not cite:
+        return ""
+    t = _clean(cite).replace(" › ", "/").replace("›", "/").replace(" ", "")
+    if not t:
+        return ""
+    if not t.startswith("http"):
+        t = "https://" + t
+    return t
+
+
+def _bing_web(q):
+    """글로벌 브랜드가 국내 검색에 없을 때 — 웹 검색 결과의 제목·사이트를 담는다(가격 없음)."""
+    try:
+        resp = requests.get(
+            BING_SEARCH + quote(q),
+            headers={
+                "User-Agent": DESKTOP_UA,
+                "Accept-Language": "ko-KR,ko;q=0.9",
+                "Accept": "text/html,application/xhtml+xml",
+            },
+            timeout=TIMEOUT,
+        )
+        if resp.status_code != 200:
+            return []
+        html = resp.text
+    except requests.RequestException:
+        return []
+
+    rows = []
+    for block in BING_ITEM_SPLIT.split(html)[1:]:
+        block = block[:6000]
+        m = BING_LINK_RE.search(block)
+        if not m:
+            continue
+        href = html_lib.unescape(m.group(1))
+        title = _clean(m.group(2))[:90]
+        if not title:
+            continue
+        cm = BING_CITE_RE.search(block)
+        cite = _clean(cm.group(1)) if cm else ""
+        link = _bing_target(href) or _cite_url(cite)
+        if not link or "bing.com" in link:
+            continue
+        site = re.sub(r"^https?://", "", link).split("/")[0].replace("www.", "")
+        row = _cloth_row(title, "", 0, "", link, _cloth_cat(title), "web", site or "웹 검색")
+        if row:
+            rows.append(row)
+        if len(rows) >= CLOTHES_MAX:
+            break
+    return rows
+
+
+def _cloth_key(text):
+    return re.sub(r"[^0-9a-z가-힣]", "", (text or "").lower())
+
+
+def _cloth_rank(row, q):
+    qk = _cloth_key(q)
+    tk = _cloth_key(row.get("title"))
+    bk = _cloth_key(row.get("brand"))
+    toks = [t for t in re.split(r"\s+", q.lower()) if t]
+    hit = sum(1 for t in toks if t in (row.get("title") or "").lower() or t in (row.get("brand") or "").lower())
+    if qk and qk in bk:
+        tier = 0
+    elif qk and qk in tk:
+        tier = 1
+    elif bk and toks and hit * 2 >= len(toks):
+        tier = 1
+    elif toks and hit * 2 >= len(toks):
+        tier = 2
+    else:
+        tier = 3
+    src = {"musinsa": 0, "daum": 1, "web": 2}.get(row.get("source"), 3)
+    return (tier, 0 if row.get("thumb") else 1, src)
+
+
+@app.get("/api/search-clothes")
+def search_clothes():
+    q = (request.args.get("q") or "").strip()[:60]
+    if not q:
+        return jsonify(clothes=[], error="empty query"), 400
+
+    key = _key("search", "clothes2", q.lower())
+    payload = _cache_read("search", key, SEARCH_TTL)
+    if payload:
+        return jsonify(clothes=payload.get("clothes", []), query=q, cached=True)
+
+    rows = []
+    for fn in (_musinsa_clothes, _daum_clothes):
+        try:
+            rows.extend(fn(q))
+        except Exception:      # 한 곳이 막혀도 나머지 결과로 답한다
+            pass
+
+    # 국내 검색이 빈약하면 글로벌 웹으로 한 번 더 넓힌다
+    if len([r for r in rows if r.get("thumb")]) < 3:
+        try:
+            rows.extend(_bing_web(q))
+        except Exception:
+            pass
+
+    seen = set()
+    uniq = []
+    for row in rows:
+        k = _cloth_key(row.get("title")) + "|" + _cloth_key(row.get("brand"))
+        if not k.strip("|") or k in seen:
+            continue
+        seen.add(k)
+        uniq.append(row)
+
+    uniq.sort(key=lambda r: _cloth_rank(r, q))
+    top = uniq[:CLOTHES_MAX]
+    if top:
+        _cache_write("search", key, "clothes", top)
+        return jsonify(clothes=top, query=q)
+
+    stale = _cache_read("search", key, None)
+    if stale:
+        return jsonify(clothes=stale.get("clothes", []), query=q, cached=True, stale=True)
+    return jsonify(clothes=[], query=q,
+                   note="검색 결과가 없어요. 브랜드 이름이나 영어 이름으로 다시 찾아보세요.")
 
 
 # ---------------------------------------------------------------- static files

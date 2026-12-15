@@ -8,14 +8,16 @@
 | 파일 | 설명 |
 |---|---|
 | `index.html` | 앱 화면 전체 (한 파일, 외부 라이브러리 없음) |
-| `app.py` | Flask 백엔드 — 화면 서빙 + 알라딘/iTunes/IMDb/다음 검색 + 표지·사진 |
+| `app.py` | Flask 백엔드 — 화면 서빙 + 알라딘/iTunes/IMDb/다음/무신사 검색 + 표지·사진 |
 | `requirements.txt` | flask, requests, gunicorn, pillow |
 | `Procfile` | Render/Heroku 실행 명령 (`gunicorn app:app --bind 0.0.0.0:$PORT`) |
 | `manifest.webmanifest` | 홈 화면 앱(PWA) 정보 |
 | `apple-touch-icon.png` (180×180) | 아이폰 홈 화면 아이콘 |
 | `icon-192.png` / `icon-512.png` / `icon-512-maskable.png` | 안드로이드·PWA 아이콘 |
-| `bgm/` | 배경음악 42곡 (DJ Ee 1·2집 · TEXTure · Boku · YURI · BLUR · 재석, 모두 192k) |
+| `bgm/` | 배경음악 48곡 (DJ Ee 1·2집 · TEXTure 1·2집 · Boku · YURI · BLUR · 재석) |
 | `pet-corgi.png` / `pet-cat.png` | 거실 바닥 반려동물 오버레이 (864×1536 투명 PNG) |
+| `entrance.png` | 현관문 — 앱을 열면 처음 보이는 화면 (864×1536) |
+| `bedroom.png` / `kitchen.png` | 침실·주방 — 거실과 좌우로 넘겨 보는 두 방 (864×1536) |
 | `grain.png`, `room-night.png`, `room-night-f.png`, `room-blur.jpg`, `window-mask.png`, `sky-mask.png` | 화면 재질·거실 배경 |
 | `icon.png` | 원본 앱 아이콘(1254×1254, 위 아이콘들의 원본) |
 
@@ -47,7 +49,7 @@ Safari로 사이트를 연 뒤 **공유 → 홈 화면에 추가**. 아이콘과
   기기에도 같이 두세요. `data/` 는 `.gitignore` 에 있어 저장소에는 안 올라갑니다.
 - **무료 플랜은 15분쯤 안 쓰면 잠듭니다.** 그 뒤 첫 접속은 30~60초 걸릴 수 있고, 그다음부터는
   정상 속도입니다.
-- 검색(책·LP·영화)은 서버가 알라딘·iTunes·IMDb를 대신 조회합니다. 해외 IP에서 알라딘 응답이
+- 검색(책·LP·영화·옷)은 서버가 알라딘·iTunes·IMDb·다음·무신사를 대신 조회합니다. 해외 IP에서 알라딘 응답이
   느리거나 막히면 잠시 뒤 다시 시도하면 됩니다(같은 검색어는 사흘 캐시).
 
 ## 로컬에서 확인하기
