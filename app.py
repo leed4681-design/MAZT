@@ -45,9 +45,10 @@ COVER_TTL = 60 * 60 * 24 * 60          # 표지 캐시는 두 달
 MAX_COVER = 180 * 1024                 # cover-proxy 응답 상한(192KB) 안쪽
 MAX_SOURCE = 4 * 1024 * 1024           # cover-data가 받아 볼 원본 상한
 FALLBACK_MAX = 100 * 1024              # PIL 없이 원본을 그대로 쓸 때의 상한(base64 팽창 고려)
-MAX_BOOKS = 6
-MAX_SONGS = 6
-MAX_MOVIES = 6
+# 검색 결과 — 시트 안에서 손가락으로 쓸어 내려 볼 수 있게 넉넉히 담는다
+MAX_BOOKS = 20
+MAX_SONGS = 20
+MAX_MOVIES = 20
 
 # IMDb 제안 API 의 작품 종류(q) — 영화·드라마를 모두 받는다
 IMDB_OK_KINDS = {
@@ -273,7 +274,7 @@ def search_books():
     if not q:
         return jsonify(books=[], error="empty query"), 400
 
-    key = _key("search", "book", q.lower())
+    key = _key("search", "book2", q.lower())
     payload = _cache_read("search", key, SEARCH_TTL)
     if payload:
         return jsonify(books=payload.get("books", []), query=q, cached=True)
@@ -308,7 +309,7 @@ def search_songs():
     if not q:
         return jsonify(songs=[], error="empty query"), 400
 
-    key = _key("search", "song", q.lower())
+    key = _key("search", "song2", q.lower())
     payload = _cache_read("search", key, SEARCH_TTL)
     if payload:
         return jsonify(songs=payload.get("songs", []), query=q, cached=True)
@@ -316,7 +317,7 @@ def search_songs():
     try:
         resp = requests.get(
             ITUNES_SEARCH,
-            params={"term": q, "entity": "song", "country": "us", "limit": 8},
+            params={"term": q, "entity": "song", "country": "us", "limit": 30},
             headers={"User-Agent": UA, "Accept": "application/json"},
             timeout=TIMEOUT,
         )
@@ -556,7 +557,7 @@ def search_movies():
     if not q:
         return jsonify(movies=[], error="empty query"), 400
 
-    key = _key("search", "movie4", q.lower())
+    key = _key("search", "movie5", q.lower())
     payload = _cache_read("search", key, SEARCH_TTL)
     if payload:
         return jsonify(movies=payload.get("movies", []), query=q, cached=True)
@@ -881,7 +882,7 @@ def load():
 MUSINSA_SEARCH = "https://www.musinsa.com/search/goods?keyword="
 DAUM_TOT = "https://search.daum.net/search?w=tot&q="
 BING_SEARCH = "https://www.bing.com/search?q="
-CLOTHES_MAX = 8
+CLOTHES_MAX = 20
 
 # 제품 이름·카테고리에서 옷의 종류를 짐작한다
 CLOTH_CAT_WORDS = [
@@ -1218,7 +1219,7 @@ def search_clothes():
     if not q:
         return jsonify(clothes=[], error="empty query"), 400
 
-    key = _key("search", "clothes2", q.lower())
+    key = _key("search", "clothes3", q.lower())
     payload = _cache_read("search", key, SEARCH_TTL)
     if payload:
         return jsonify(clothes=payload.get("clothes", []), query=q, cached=True)

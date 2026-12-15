@@ -91,9 +91,11 @@
   .brand{
     font-family:var(--latin);font-size:11.5px;font-weight:500;
     letter-spacing:.38em;text-indent:.3em;
-    color:var(--ink-2);pointer-events:none;line-height:1;
+    color:var(--ink-2);pointer-events:auto;cursor:pointer;line-height:1;
+    -webkit-tap-highlight-color:transparent;
     transition:color .3s ease;
   }
+  .brand:active{opacity:.6}
   .brand.sec{
     font-family:var(--serif);font-size:14.5px;font-weight:500;
     letter-spacing:.04em;text-indent:0;color:var(--ink);
@@ -187,7 +189,7 @@
   .view{display:block}
   .fade-up{animation:fadeUp .28s ease-out both}
   @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-  #view-room{position:fixed;inset:0;z-index:2;transition:opacity .26s ease;overflow:hidden;background:#0A0908}
+  #view-room{position:fixed;inset:0;z-index:2;transition:opacity .26s ease;overflow:hidden;background:#0A0908;touch-action:manipulation}
   #view-room.room-out{opacity:0;pointer-events:none}
   .page{
     max-width:660px;margin:0 auto;
@@ -327,12 +329,13 @@
   .hs-lp{--glow-1:rgba(255,214,158,.40);--glow-2:rgba(255,168,92,.09);--glow-k:.92}
 
   /* 도트 거실 그림 기준 — 책장(0~22%) / 사진첩 액자(84~98%, 21~36%) /
-     TV(76~100%, 40~61%) / 턴테이블·LP(50~99%, 65~89%)
-     사진첩 아래끝 36% 와 TV 위 40% 사이 4%, TV 아래끝 61% 와 LP 위 65% 사이 4% 간격. */
+     TV(79~100%, 42~61%) / 턴테이블·LP(50~99%, 64~89%)
+     TV 아래끝 61% 와 LP 위 64% 사이에 3% 빈틈을 두어, LP(턴테이블)를 누를 때
+     TV 영상이 열리는 일이 없도록 경계를 나눈다. */
   .hs-shelf{left:0%;top:8%;width:22%;height:55%}
   .hs-photo{left:84%;top:21%;width:14%;height:15%}
-  .hs-tv{left:76%;top:40%;width:24%;height:21%}
-  .hs-lp{left:50%;top:65%;width:49%;height:24%}
+  .hs-tv{left:79%;top:42%;width:21%;height:19%}
+  .hs-lp{left:50%;top:64%;width:49%;height:25%}
   /* 액자와 LP는 누르는 자리만 남기고, 빛은 아래 .lights 층이 그린다 */
   .hs-photo::after,.hs-lp::after{opacity:0}
   .hs-photo:active::after,.hs-lp:active::after{opacity:.14}
@@ -384,7 +387,7 @@
 
   /* 문구 — 통창 밤하늘 위, 흰 박스 없이 글자만. 가독성은 아주 옅은 어둠으로만 보정한다. */
   .bed-quote{
-    position:absolute;left:8%;right:8%;top:17%;z-index:3;
+    position:absolute;left:8%;right:8%;top:22.5%;z-index:3;
     pointer-events:none;text-align:center;
     opacity:0;transition:opacity 1.05s ease .18s;
   }
@@ -417,7 +420,7 @@
 
   /* 문구 아래 조작 — 방 인디케이터 자리에 같은 결의 유리 알약 하나 */
   .bed-bar{
-    position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
+    position:absolute;left:50%;bottom:calc(50px + env(safe-area-inset-bottom));transform:translate(-50%,10px);
     z-index:7;display:flex;align-items:center;gap:2px;
     width:max-content;max-width:calc(100% - 32px);
     padding:7px 8px 6px;border-radius:999px;
@@ -607,11 +610,60 @@
   .det-note{
     font-family:var(--hand);font-size:15px;line-height:1.5;color:var(--ink-2);
     margin-top:8px;
+    white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
   }
   .det-note-edit{
     display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;
     font-family:var(--hand);font-size:15px;color:var(--ink-2);padding:4px 0;margin-top:8px;outline:none;
   }
+
+  /* ---------------- 상세 메모 — 표지·제목 아래 전체 너비, 여러 개 ----------------
+     좁은 표지 옆 칸에 밀어 넣지 않고 페이지 폭을 다 쓰고, 긴 메모는 줄바꿈해서
+     옆으로 밀리지 않게 보여 준다. */
+  .det-notes{margin:-4px 0 26px;padding-top:2px}
+  .dn-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .dn-k{
+    font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ink-3);
+  }
+  .dn-add{
+    appearance:none;border:0;background:transparent;cursor:pointer;padding:2px 0;
+    font-family:var(--sans);font-size:11px;letter-spacing:.04em;color:var(--ink-2);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .dn-add:active{opacity:.5}
+  .dn-empty{
+    margin:6px 0 0;font-family:var(--sans);font-size:11.5px;line-height:1.7;color:var(--ink-3);
+    padding:12px 14px;border:1px dashed var(--line-2);border-radius:12px;cursor:pointer;
+  }
+  .dn-list{display:flex;flex-direction:column;gap:9px;margin-top:8px}
+  .dn-item{
+    padding:12px 14px 9px;border:1px solid var(--line);border-radius:13px;background:var(--card);
+  }
+  .dn-tx{
+    margin:0;font-family:var(--hand);font-size:14.5px;line-height:1.7;color:var(--ink-2);
+    white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+  }
+  .dn-foot{display:flex;align-items:center;gap:14px;margin-top:8px}
+  .dn-date{
+    flex:1;min-width:0;font-family:var(--latin);font-size:9.5px;letter-spacing:.12em;color:var(--ink-3);
+  }
+  .dn-foot button{
+    appearance:none;border:0;background:transparent;cursor:pointer;padding:2px 0;
+    font-family:var(--sans);font-size:10.5px;letter-spacing:.05em;color:var(--ink-3);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .dn-foot button.danger{color:#A6493C}
+  @media (prefers-color-scheme:dark){ .dn-foot button.danger{color:#D3837A} }
+  .dn-form{margin-top:10px}
+  .dn-form textarea{
+    display:block;width:100%;box-sizing:border-box;border:1px solid var(--line-2);border-radius:12px;
+    background:var(--card);color:var(--ink);outline:none;resize:none;overflow:hidden;
+    font-family:var(--hand);font-size:14.5px;line-height:1.7;padding:12px 14px;
+    -webkit-appearance:none;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
+  }
+  .dn-form textarea::placeholder{color:var(--ink-3)}
+  .dn-form-act{display:flex;justify-content:flex-end;align-items:center;gap:18px;margin-top:8px}
 
   /* ---------------- quote card ---------------- */
   .q{padding:24px 0 16px;border-top:1px solid var(--line)}
@@ -630,7 +682,7 @@
   .qtext.wrapped .ln{white-space:pre-wrap;overflow-wrap:break-word}
   .qmemo{
     margin-top:12px;font-family:var(--hand);font-size:14.5px;line-height:1.62;color:var(--ink-2);
-    white-space:pre-wrap;word-break:keep-all;
+    white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;
   }
 
   /* 대사 모드 — 각본처럼 */
@@ -830,7 +882,12 @@
     appearance:none;border:0;background:transparent;cursor:pointer;
     font-size:11px;letter-spacing:.08em;color:var(--ink-2);padding:6px 0;
   }
-  .bs-results{max-height:236px;overflow-y:auto}
+  /* 검색 결과 — 20개 안팎이 들어와도 시트 안에서 손가락으로 부드럽게 쓸어 내려 본다 */
+  .bs-results{
+    max-height:min(48svh, 380px);max-height:min(48vh, 380px);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    scrollbar-width:thin;
+  }
   .bs-results:empty{display:none}
   .bs-item{
     display:flex;align-items:center;gap:11px;width:100%;text-align:left;
@@ -1186,7 +1243,11 @@
   .wd-empty{padding:22px 0 6px;color:var(--ink-3);font-size:12.5px;line-height:1.75}
   .wd-empty .btn{margin-top:14px}
   .wd-more{display:flex;justify-content:center;margin:6px 0 2px}
-  .cl-res{max-height:290px;overflow-y:auto;margin:-4px 0 12px}
+  .cl-res{
+    max-height:min(46svh, 360px);max-height:min(46vh, 360px);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    margin:-4px 0 12px;scrollbar-width:thin;
+  }
   .cl-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
   .cl-row:last-child{border-bottom:0}
   .cl-row .bs-thumb{width:42px;height:52px;flex:0 0 42px}
@@ -1281,7 +1342,7 @@
 <body>
 
 <div class="topbar" aria-label="보기 전환">
-  <span class="brand" data-brand>MAZT</span>
+  <span class="brand" data-brand data-act="go-room" role="button" tabindex="0" aria-label="거실로">MAZT</span>
   <span class="tb-group">
     <span class="mus-pill" role="group" aria-label="음악과 설정">
       <button class="mp-btn" id="bgmToggle" data-act="bgm-toggle" aria-label="배경음악 켜기" aria-pressed="false">
@@ -1297,10 +1358,6 @@
       </button>
       <span class="now-title" id="nowTitle"></span>
     </span>
-    <span class="tb-sep" aria-hidden="true"></span>
-    <button class="tb" data-tab="room" aria-current="true">거실</button>
-    <span class="tb-sep" aria-hidden="true"></span>
-    <button class="tb" data-tab="quotes" aria-current="false">문구 모음</button>
   </span>
 </div>
 
@@ -1528,7 +1585,7 @@
     <div class="al-stage"><img id="alImg" alt="" decoding="async"></div>
     <div class="al-meta"><span id="alDate"></span><span id="alSize"></span></div>
     <label class="fld"><span>제목</span><input id="alTitle" type="text" maxlength="40" placeholder="사진 제목 (선택)" autocomplete="off"></label>
-    <label class="fld"><span>메모</span><textarea id="alCap" rows="2" maxlength="300" placeholder="이 사진에 대한 메모 (선택)"></textarea></label>
+    <label class="fld"><span>메모</span><textarea id="alCap" rows="2" placeholder="이 사진에 대한 메모 (선택)"></textarea></label>
     <div class="al-folders" id="alFolders"></div>
     <div class="sheet-actions al-acts" id="alActs" style="justify-content:space-between">
       <button class="btn link danger" data-act="album-del-photo">삭제</button>
@@ -1581,7 +1638,7 @@
     <label class="fld"><span>가격</span><input id="wearPrice" type="text" inputmode="numeric" maxlength="14" placeholder="가격 (선택)"></label>
     <label class="fld"><span>링크</span><input id="wearUrl" type="text" maxlength="400" placeholder="제품 주소 (선택)" autocomplete="off"></label>
     <div class="fld"><span>카테고리</span><div class="wd-cats" id="wearCats"></div></div>
-    <label class="fld"><span>메모</span><textarea id="wearMemo" rows="2" maxlength="300" placeholder="사이즈 · 색 · 언제 입는지 (선택)"></textarea></label>
+    <label class="fld"><span>메모</span><textarea id="wearMemo" rows="2" placeholder="사이즈 · 색 · 언제 입는지 (선택)"></textarea></label>
     <div class="sheet-actions" style="justify-content:space-between">
       <button class="btn link danger" data-act="wear-del" id="wearDel" hidden>삭제</button>
       <span style="display:flex;align-items:center;gap:16px">
@@ -1604,7 +1661,7 @@
     <label class="fld"><span>코디 이름</span><input id="ofTitle" type="text" maxlength="50" placeholder="예: 검정 팬츠 + 니트" autocomplete="off"></label>
     <label class="fld"><span>상황</span><input id="ofWhen" type="text" maxlength="40" placeholder="예: 회사 · 주말 외출 · 비 오는 날" autocomplete="off"></label>
     <div class="fld"><span>옷 고르기</span><div id="ofPick"></div></div>
-    <label class="fld"><span>한 줄 메모</span><textarea id="ofMemo" rows="2" maxlength="300" placeholder="왜 이 조합인지, 신발은 뭘 신는지 (선택)"></textarea></label>
+    <label class="fld"><span>한 줄 메모</span><textarea id="ofMemo" rows="2" placeholder="왜 이 조합인지, 신발은 뭘 신는지 (선택)"></textarea></label>
     <div class="sheet-actions" style="justify-content:space-between">
       <button class="btn link danger" data-act="outfit-del" id="ofDel" hidden>삭제</button>
       <button class="btn primary" data-act="outfit-save">저장</button>
@@ -1645,7 +1702,7 @@
     <label class="fld"><span>재료 · 계량</span><textarea id="rfIng" rows="5" placeholder="한 줄에 하나씩&#10;간장 1T&#10;돼지고기 200g&#10;마늘 3쪽"></textarea></label>
     <label class="fld"><span>조리 순서</span><textarea id="rfSteps" rows="5" placeholder="한 줄에 하나씩&#10;팬에 기름을 두르고 마늘을 볶는다&#10;물을 넣고 면을 삶는다"></textarea></label>
     <label class="fld"><span>사진 주소 (선택)</span><input id="rfPhotoUrl" type="text" maxlength="400" placeholder="https://…" autocomplete="off"></label>
-    <label class="fld"><span>메모</span><textarea id="rfMemo" rows="2" maxlength="300" placeholder="다음엔 이렇게 (선택)"></textarea></label>
+    <label class="fld"><span>메모</span><textarea id="rfMemo" rows="2" placeholder="다음엔 이렇게 (선택)"></textarea></label>
     <div class="sheet-actions" style="justify-content:space-between">
       <button class="btn link danger" data-act="recipe-del" id="rfDel" hidden>삭제</button>
       <button class="btn primary" data-act="recipe-save">저장</button>
@@ -1718,6 +1775,10 @@
     addingQuote:false,
     editingQuoteId:null,
     memoOpen:false,
+    noteOpen:false,
+    noteEditId:null,
+    noteDraft:'',
+    noteDelId:null,
     previewOpen:false,
     dailyId:null,
     draft:null,
@@ -2019,6 +2080,50 @@
   function saveItem(kind, item){
     item.kind = kind;
     return lsSet(KINDS[kind].store + item.id, JSON.stringify(item));
+  }
+
+  /* ================= 작품 메모 — 한 작품에 여러 개 =================
+     예전에는 item.note 한 줄짜리 문자열이었다. 지금은 item.notes 배열에
+     {id, text, createdAt} 로 담고, 첫 메모 내용을 item.note 에도 그대로 비춰 둔다.
+     그래서 예전 기록과 예전 .json 백업을 불러와도 메모가 사라지지 않는다. */
+  function noteNewId(){
+    return 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  }
+  function notesOf(item){
+    var out = [], seen = {};
+    var raw = item && item.notes;
+    if(Object.prototype.toString.call(raw) === '[object Array]'){
+      raw.forEach(function(n){
+        var text = (n && typeof n === 'object') ? n.text : n;
+        text = String(text == null ? '' : text).replace(/\r\n?/g, '\n').replace(/^\s+|\s+$/g, '');
+        if(!text) return;
+        var id = (n && typeof n === 'object' && n.id) ? String(n.id) : '';
+        if(!id || seen[id]) id = noteNewId();
+        seen[id] = 1;
+        out.push({
+          id: id,
+          text: text,
+          createdAt: (n && typeof n === 'object' && n.createdAt) ? String(n.createdAt) : ''
+        });
+      });
+      return out;
+    }
+    /* 예전 한 줄 메모 */
+    if(item && typeof item.note === 'string' && item.note.replace(/\s/g, '').length){
+      out.push({
+        id: 'n_legacy',
+        text: item.note.replace(/\r\n?/g, '\n').replace(/^\s+|\s+$/g, ''),
+        createdAt: item.updatedAt || item.createdAt || ''
+      });
+    }
+    return out;
+  }
+  function writeNotes(item, notes){
+    item.notes = notes.map(function(n){
+      return {id: n.id || noteNewId(), text: n.text, createdAt: n.createdAt || nowISO()};
+    });
+    item.note = item.notes.length ? item.notes[0].text : '';
+    item.updatedAt = nowISO();
   }
   function removeItem(kind, id){ lsDel(KINDS[kind].store + id); }
 
@@ -2654,9 +2759,11 @@
         '<button class="hs hs-closet" data-act="open-closet" data-glow="closet" aria-label="옷장 열기"></button>' +
       '</div>' +
       '<div class="bed-bar" id="bedBar">' +
-        '<button type="button" data-act="bed-next">다른 문구</button>' +
+        '<button type="button" data-act="bed-prev">이전 문구</button>' +
         '<i class="bq-dot" aria-hidden="true"></i>' +
         '<button type="button" data-act="bed-quotes">문구 모음</button>' +
+        '<i class="bq-dot" aria-hidden="true"></i>' +
+        '<button type="button" data-act="bed-capture">캡처</button>' +
         '<i class="bq-dot" aria-hidden="true"></i>' +
         '<button type="button" data-act="bed-close">일어나기</button>' +
       '</div>' + footHTML('bedroom') +
@@ -2960,6 +3067,8 @@
   /* 거실 → 다른 화면: 방은 부드럽게 사라지고 새 화면은 살짝 떠오른다 */
   function enterPage(el){
     if(!el) return;
+    /* 화면이 바뀌는 순간의 둘째 탭(고스트 클릭)이 새 화면의 다른 요소를 눌러 버리지 않게 */
+    suppressTapUntil = Date.now() + 320;
     el.classList.remove('fade-up');
     void el.offsetWidth;
     el.classList.add('fade-up');
@@ -2986,6 +3095,7 @@
     state.coll = null; state.kind = null; state.id = null;
     state.addingQuote = false; state.editingQuoteId = null;
     state.confirm = null; state.memoOpen = false; state.previewOpen = false;
+    state.noteOpen = false; state.noteEditId = null; state.noteDraft = ''; state.noteDelId = null;
     state.view = 'room';
     var room = $('#view-room');
     if(room){ room.classList.remove('room-out'); }
@@ -2996,6 +3106,8 @@
   }
 
   function openCollection(coll, originEl, tab){
+    /* 방을 막 떠나는 동안 들어오는 고스트 클릭은 무시한다 */
+    if(navGuard()) return;
     flushPending();
     if(coll === 'photos'){ openAlbum(); return; }
     leaveRoom(function(keepRoom){
@@ -3020,6 +3132,7 @@
     state.kind = kind; state.id = id;
     state.addingQuote = false; state.editingQuoteId = null;
     state.confirm = null; state.memoOpen = false; state.previewOpen = false;
+    state.noteOpen = false; state.noteEditId = null; state.noteDraft = ''; state.noteDelId = null;
     renderDetail();
     showOnly('view-detail');
     setTab('room');
@@ -3028,6 +3141,7 @@
   }
 
   function openQuotes(){
+    if(navGuard()) return;
     flushPending();
     state.view = 'quotes';
     state.editingQuoteId = null; state.confirm = null;
@@ -4951,6 +5065,33 @@
   }
 
   /* ================= detail ================= */
+  /* 대사 모드 — 화자가 한 말은 큰따음표로 감싼다.
+     이미 앞뒤에 따옴표를 직접 적어 둔 줄은 그대로 둔다. */
+  function quotedLine(text){
+    var tx = String(text == null ? '' : text).replace(/\r/g, '').replace(/^\s+|\s+$/g, '');
+    if(!tx) return '';
+    var first = tx.charAt(0), last = tx.charAt(tx.length - 1);
+    var isQ = function(ch){ return ch === '"' || ch === '“' || ch === '”'; };
+    if(tx.length > 1 && isQ(first) && isQ(last)) return tx;
+    return '"' + tx + '"';
+  }
+  function dialogueText(q){
+    if(!q || q.mode !== 'dialogue' || !q.lines || !q.lines.length) return null;
+    var out = [];
+    q.lines.forEach(function(l){
+      var sp = String((l && l.speaker) || '').replace(/^\s+|\s+$/g, '');
+      var tx = quotedLine(l && l.text);
+      if(!tx) return;
+      out.push(sp ? (sp + ': ' + tx) : tx);
+    });
+    return out.join('\n');
+  }
+  /* 화면·침대·캐처 어디서든 같은 모양으로 보이도록 글자를 한 군데서 만든다 */
+  function quoteDisplayText(q){
+    var d = dialogueText(q);
+    return d == null ? String((q && q.text) || '') : d;
+  }
+
   function quoteCardHTML(q, opts){
     opts = opts || {};
     var src = quoteSource(q);
@@ -4977,7 +5118,7 @@
           var tx = String((l && l.text) || '').replace(/\r/g, '');
           return '<div class="sc-line">' +
             '<span class="sc-sp' + (sp ? '' : ' none') + '">' + (sp ? esc(sp) : '—') + '</span>' +
-            '<span class="sc-tx">' + esc(tx).replace(/\n/g, '<br>') + '</span>' +
+            '<span class="sc-tx">' + esc(quotedLine(tx)).replace(/\n/g, '<br>') + '</span>' +
           '</div>';
         }).join('') + '</div>'
       : '<div class="qtext" data-max="19" data-min="11">' +
@@ -5039,7 +5180,7 @@
 
     return '<form class="qform" data-form="quote" data-id="' + (isEdit ? esc(q.id) : '') + '">' +
       modeChips + editor +
-      '<textarea name="memo" class="memo" rows="1" maxlength="400" placeholder="그날의 공기, 짧은 생각 (선택)">' +
+      '<textarea name="memo" class="memo" rows="1" placeholder="그날의 공기, 짧은 생각 (선택)">' +
         esc(q && q.memo ? q.memo : '') +
       '</textarea>' +
       '<div class="qform-act">' +
@@ -5047,6 +5188,112 @@
         '<button type="submit" class="btn primary">' + (isEdit ? '저장' : '남기기') + '</button>' +
       '</div>' +
     '</form>';
+  }
+
+  /* 메모 저장소 — 상세 화면의 표지·제목 아래에 페이지 폭 전체로 놓인다.
+     저장된 메모는 모두 줄바꿈해서 보여 주고, 필요하면 여러 개를 더 적는다. */
+  function notesPanelHTML(notes){
+    var editing = !!state.noteOpen;
+    var list = notes.map(function(n){
+      var confirming = state.noteDelId === n.id;
+      return '<article class="dn-item" data-nid="' + esc(n.id) + '">' +
+        '<p class="dn-tx">' + esc(n.text) + '</p>' +
+        '<div class="dn-foot">' +
+          '<span class="dn-date">' + (n.createdAt ? fmtDate(n.createdAt) : '') + '</span>' +
+          (confirming
+            ? '<button class="danger" data-act="note-del" data-nid="' + esc(n.id) + '">지울까요?</button>' +
+              '<button data-act="note-cancel-del">취소</button>'
+            : '<button data-act="note-edit" data-nid="' + esc(n.id) + '">수정</button>' +
+              '<button data-act="note-del" data-nid="' + esc(n.id) + '">삭제</button>') +
+        '</div></article>';
+    }).join('');
+
+    var form = '';
+    if(editing){
+      form = '<div class="dn-form">' +
+        '<textarea id="dNote" rows="3" aria-label="메모" placeholder="이 작품에 남길 메모 — 여러 개 적어 둘 수 있어요">' +
+          esc(state.noteDraft || '') +
+        '</textarea>' +
+        '<div class="dn-form-act">' +
+          '<button class="btn" data-act="note-cancel">취소</button>' +
+          '<button class="btn primary" data-act="note-save">' + (state.noteEditId ? '저장' : '남기기') + '</button>' +
+        '</div></div>';
+    }
+
+    return '<section class="det-notes" id="detNotes">' +
+      '<div class="dn-head">' +
+        '<span class="dn-k">메모' + (notes.length ? ' · ' + notes.length : '') + '</span>' +
+        '<button class="dn-add" data-act="note-add">＋ 메모</button>' +
+      '</div>' +
+      (notes.length ? '<div class="dn-list">' + list + '</div>' : '') +
+      form +
+      (!notes.length && !editing
+        ? '<p class="dn-empty" data-act="note-add">이 작품에 남기고 싶은 메모를 적어 두세요. 여러 개 적을 수 있어요.</p>'
+        : '') +
+    '</section>';
+  }
+
+  function noteAutosize(el){
+    if(!el) return;
+    el.style.height = 'auto';
+    el.style.height = (el.scrollHeight + 2) + 'px';
+  }
+
+  function noteStart(editId){
+    flushPending();
+    var item = getItem(state.kind, state.id);
+    if(!item) return;
+    var list = notesOf(item);
+    state.noteOpen = true;
+    state.noteDelId = null;
+    if(editId){
+      var hit = null;
+      list.forEach(function(n){ if(n.id === editId) hit = n; });
+      state.noteEditId = hit ? hit.id : null;
+      state.noteDraft = hit ? hit.text : '';
+    } else {
+      state.noteEditId = null;
+      state.noteDraft = '';
+    }
+    renderDetail();
+    setTimeout(function(){
+      var n = $('#dNote');
+      if(n){ noteAutosize(n); try{ n.focus(); var L = n.value.length; n.setSelectionRange(L, L); }catch(e){} }
+    }, 70);
+  }
+
+  function noteSave(){
+    var item = getItem(state.kind, state.id);
+    if(!item) return;
+    var el = $('#dNote');
+    var text = String((el ? el.value : state.noteDraft) || '').replace(/\r\n?/g, '\n').replace(/^\s+|\s+$/g, '');
+    if(!text){ toast('메모를 적어 주세요'); return; }
+    var notes = notesOf(item);
+    if(state.noteEditId){
+      var found = false;
+      notes.forEach(function(n){ if(n.id === state.noteEditId){ n.text = text; n.createdAt = n.createdAt || nowISO(); found = true; } });
+      if(!found) notes.push({id: noteNewId(), text: text, createdAt: nowISO()});
+    } else {
+      notes.push({id: noteNewId(), text: text, createdAt: nowISO()});
+    }
+    writeNotes(item, notes);
+    saveItem(state.kind, item);
+    state.noteOpen = false; state.noteEditId = null; state.noteDraft = ''; state.noteDelId = null;
+    renderDetail();
+    toast('메모를 남겼어요');
+  }
+
+  function noteAskDelete(nid){
+    var item = getItem(state.kind, state.id);
+    if(!item) return;
+    if(state.noteDelId !== nid){ state.noteDelId = nid; renderDetail(); return; }
+    var notes = notesOf(item).filter(function(n){ return n.id !== nid; });
+    writeNotes(item, notes);
+    saveItem(state.kind, item);
+    if(state.noteEditId === nid){ state.noteOpen = false; state.noteEditId = null; state.noteDraft = ''; }
+    state.noteDelId = null;
+    renderDetail();
+    toast('메모를 지웠어요');
   }
 
   function renderDetail(){
@@ -5080,9 +5327,7 @@
           '</div></div>'
       : '';
 
-    var memoHTML = state.memoOpen
-      ? '<input class="det-note-edit" id="dNote" type="text" maxlength="160" value="' + esc(item.note || '') + '" placeholder="이 작품에 남길 짧은 메모">'
-      : (item.note ? '<p class="det-note">' + esc(item.note) + '</p>' : '');
+    var notesHTML = notesPanelHTML(notesOf(item));
 
     var audioHTML = '';
     if(kind === 'lp' && item.trackId){
@@ -5111,9 +5356,10 @@
             '<input class="det-title" id="dTitle" value="' + esc(item.title || '') + '" maxlength="60" aria-label="제목" placeholder="제목 없음">' +
             '<input class="det-sub" id="dSub" value="' + esc(subValue) + '" maxlength="40" aria-label="' + esc(meta.subLabel) + '" placeholder="' + esc(meta.subPlace) + '">' +
             '<span class="det-date">' + fmtDate(item.createdAt) + '</span>' +
-            memoHTML +
           '</div>' +
         '</header>' +
+
+        notesHTML +
 
         audioHTML +
 
@@ -5128,7 +5374,7 @@
 
         '<div class="det-foot">' +
           '<button class="btn" data-act="open-cover-sheet">표지 바꾸기</button>' +
-          '<button class="btn" data-act="toggle-memo">메모</button>' +
+          '<button class="btn" data-act="note-add">메모</button>' +
           (kind === 'lp' && item.trackId ? '<button class="btn" data-act="toggle-preview">미리듣기</button>' : '') +
           '<button class="btn danger" data-act="delete-item">삭제</button>' +
         '</div>' +
@@ -5157,7 +5403,6 @@
   function bindDetail(item, kind){
     var title = $('#dTitle'), sub = $('#dSub'), note = $('#dNote');
     var subKey = KINDS[kind].subKey;
-
     function apply(key, value){
       var cur = getItem(kind, item.id);
       if(!cur) return;
@@ -5173,7 +5418,14 @@
 
     bind(title, function(){ var v = $('#dTitle'); if(v) apply('title', v.value); });
     bind(sub, function(){ var v = $('#dSub'); if(v) apply(subKey, v.value); });
-    bind(note, function(){ var v = $('#dNote'); if(v) apply('note', v.value); });
+    /* 메모 입력란 — 적는 동안에는 화면을 다시 그리지 않고 초안만 들고 있다가 ‘남기기’에 저장 */
+    if(note){
+      noteAutosize(note);
+      note.addEventListener('input', function(){
+        state.noteDraft = note.value;
+        noteAutosize(note);
+      });
+    }
   }
 
   /* ================= quotes feed ================= */
@@ -5182,7 +5434,7 @@
     if(!dq) return '';
     var src = quoteSource(dq);
     /* 문장은 자르지 않는다 — 줄바꿈은 그대로 살리고, 넘치면 글씨를 줄여 끝까지 보여 준다 */
-    var lines = String(dq.text || '').split(/\r?\n/)
+    var lines = String(quoteDisplayText(dq)).split(/\r?\n/)
       .map(function(l){ return l.trim(); })
       .filter(function(l){ return l.length; });
     if(!lines.length) lines = [''];
@@ -5318,7 +5570,7 @@
 
   /* 사용자가 엔터로 끊은 줄을 그대로 살린다 */
   function cardLines(q){
-    var s = String((q && q.text) || '').replace(/\r\n/g, '\n');
+    var s = String(quoteDisplayText(q)).replace(/\r\n/g, '\n');
     var lines = s.split('\n');
     while(lines.length && !lines[lines.length-1].trim()) lines.pop();
     while(lines.length && !lines[0].trim()) lines.shift();
@@ -7395,6 +7647,7 @@
     paintClosetRes();
   }
   function openCloset(tab){
+    if(navGuard()) return;
     state.closetTab = (tab === 'wish' || tab === 'outfit') ? tab : 'wear';
     state.closetCat = 'all';
     state.closetRows = null;
@@ -7650,6 +7903,7 @@
       : '<div class="wd-empty">‘' + esc(q) + '’로 찾은 레시피가 없어요.</div>';
   }
   function openRecipes(){
+    if(navGuard()) return;
     state.recipeQ = '';
     var box = $('#recipeBody');
     if(box){
@@ -7791,7 +8045,7 @@
       return;
     }
     /* 줄바꿈은 살리고, 하늘 폭을 넘는 긴 문장은 4줄 안에서 자연스럽게 접는다 */
-    var sn = dailySnippet(q.text, 5, 19);
+    var sn = dailySnippet(quoteDisplayText(q), 5, 19);
     var lines = String(sn.text || '').split('\n');
     if(!lines.length || (lines.length === 1 && !lines[0])) lines = [''];
     tx.innerHTML = lines.map(function(l){ return '<span class="ln">' + esc(l) + '</span>'; }).join('');
@@ -7802,6 +8056,8 @@
 
   /* 화면에 이미 뜬 상태에서 문구만 조용히 갈아 끼운다 */
   var bedQuoteToken = 0;
+  /* 넘겨 본 문구의 자리 — ‘이전 문구’로 한 칸씩 돌아간다 */
+  var bedHistory = [];
   function bedSwapQuote(){
     var box = $('#bedQuote');
     if(!box) return;
@@ -7830,6 +8086,7 @@
     if(state.room !== 'bedroom') roomGo('bedroom', true);
     state.bedPhone = true;
     state.bedQuoteId = null;
+    bedHistory = [];
     var st = $('#stageBed'), bar = $('#bedBar'), box = $('#bedQuote');
     if(!st){ return; }
     st.classList.add('bed-phone');
@@ -7852,14 +8109,50 @@
     if(!state.bedPhone) return;
     var q = bedPickQuote(state.bedQuoteId);
     if(!q){ toast('아직 모은 문장이 없어요'); return; }
+    if(state.bedQuoteId && state.bedQuoteId !== q.id){
+      bedHistory.push(state.bedQuoteId);
+      if(bedHistory.length > 30) bedHistory.shift();
+    }
     state.bedQuoteId = q.id;
     bedSwapQuote();
   }
 
+  /* 이전 문구 — 방금 보던 문장으로 한 칸씩 돌아간다 */
+  function bedPrev(){
+    if(!state.bedPhone) return;
+    while(bedHistory.length){
+      var id = bedHistory.pop();
+      var q = id ? getQuote(id) : null;
+      if(q){
+        state.bedQuoteId = q.id;
+        bedSwapQuote();
+        return;
+      }
+    }
+    toast('이전 문구가 없어요');
+  }
+
+  /* 화면 한 번 탭 = 다음 문구, 두 번 빠르게 탭 = 일어나기 */
+  var bedTapTimer = 0;
+  function bedTap(){
+    if(bedTapTimer){
+      clearTimeout(bedTapTimer);
+      bedTapTimer = 0;
+      bedClose();
+      return;
+    }
+    bedTapTimer = setTimeout(function(){
+      bedTapTimer = 0;
+      bedNext();
+    }, 280);
+  }
+
   function bedClose(){
     if(!state.bedPhone) return;
+    if(bedTapTimer){ clearTimeout(bedTapTimer); bedTapTimer = 0; }
     state.bedPhone = false;
     state.bedQuoteId = null;
+    bedHistory = [];
     bedQuoteToken++;
     var box = $('#bedQuote'); if(box) box.classList.remove('on', 'bq-out');
     var bar = $('#bedBar'); if(bar) bar.classList.remove('on');
@@ -7868,7 +8161,253 @@
     paintBedImage(false);
   }
 
+  /* ================= 침실 화면 캐처 =================
+     상단바·날짜 푸터·조작 바를 빼고, 누운 방 그림·인물·밤하늘 위 문구만 864×1536 한 장으로
+     그려서 저장한다. 기울기와 줌, 문구 글씨·색·출처까지 화면과 같은 값으로 맞춘다. */
+  var BED_SHOT_W = 864, BED_SHOT_H = 1536;
+  var bedShotBusy = false;
+  function loadShotImage(src){
+    return new Promise(function(res){
+      if(!src){ res(null); return; }
+      var im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = function(){ res(im); };
+      im.onerror = function(){ res(null); };
+      im.src = src;
+    });
+  }
+
+  function shotFileName(){
+    var d = new Date();
+    return 'MAZT-침실-' + d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) + '-' +
+      pad2(d.getHours()) + pad2(d.getMinutes()) + '.png';
+  }
+
+  function saveShotBlob(blob){
+    var name = shotFileName();
+    /* 사진처럼 저장 — 공유 시트가 안 열리거나 실패하면 바로 내려받기로 넘어간다 */
+    function download(){
+      var url = null;
+      try{ url = URL.createObjectURL(blob); }catch(e){ url = null; }
+      if(!url){ toast('그림을 저장하지 못했어요'); return; }
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.rel = 'noopener';
+      a.style.position = 'fixed'; a.style.left = '-9999px';
+      document.body.appendChild(a);
+      var ok = false;
+      try{ a.click(); ok = true; }catch(e){ ok = false; }
+      setTimeout(function(){
+        if(a.parentNode) a.parentNode.removeChild(a);
+        try{ URL.revokeObjectURL(url); }catch(e){}
+      }, 60000);
+      if(ok){ toast('침실 화면을 사진으로 저장했어요'); }
+      else { toast('새 탭에서 길게 눌러 저장해 주세요'); try{ window.open(url, '_blank'); }catch(e){} }
+    }
+    var file = null;
+    try{ file = new File([blob], name, {type:'image/png'}); }catch(e){ file = null; }
+    if(file && navigator.canShare && navigator.share){
+      try{
+        if(navigator.canShare({files:[file]})){
+          navigator.share({files:[file], title:'MAZT'}).then(
+            function(){ toast('침실 화면을 저장했어요'); },
+            function(err){ if(err && err.name === 'AbortError') return; download(); }
+          );
+          return;
+        }
+      }catch(e){}
+    }
+    download();
+  }
+
+  function paintQuoteShadow(ctx, box, k){
+    /* 문구 뒤 아주 옅은 어둠 — 밤하늘 위에서도 글이 읽히게 */
+    if(!box) return;
+    var cx = (box.offsetLeft + box.offsetWidth / 2) * k;
+    var cy = (box.offsetTop + box.offsetHeight / 2) * k;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(1, Math.max(0.3, (box.offsetHeight * k) / (box.offsetWidth * k * 1.15)));
+    var r = box.offsetWidth * k * 0.62;
+    var g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+    g.addColorStop(0, 'rgba(4,6,15,0.56)');
+    g.addColorStop(0.54, 'rgba(4,6,15,0.28)');
+    g.addColorStop(1, 'rgba(4,6,15,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-r * 1.6, -r * 1.6, r * 3.2, r * 3.2);
+    ctx.restore();
+  }
+
+  function captureBedShot(){
+    if(!state.bedPhone){ toast('침대에 누워 있을 때 캡처할 수 있어요'); return; }
+    if(bedShotBusy) return;
+    var st = $('#stageBed'), box = $('#bedQuote'), txEl = $('#bedQuoteText'), srcEl = $('#bedQuoteSrc');
+    if(!st || !box || !txEl){ toast('지금은 캡처할 수 없어요'); return; }
+    bedShotBusy = true;
+    setTimeout(function(){ bedShotBusy = false; }, 1200);
+    toast('침실 화면을 담는 중이에요…');
+
+    /* 화면 좌표(방 그림 좌표) → 864×1536 촬영본 좌표 */
+    var k = BED_SHOT_H / (st.offsetHeight || 1);
+    var boxTop = box.offsetTop, boxLeft = box.offsetLeft, boxW = box.offsetWidth;
+    var cs = window.getComputedStyle(txEl);
+    var fs = parseFloat(cs.fontSize) || 15.5;
+    var family = cs.fontFamily || 'Pretendard, sans-serif';
+    var weight = cs.fontWeight || '400';
+    var letter = cs.letterSpacing && cs.letterSpacing !== 'normal' ? parseFloat(cs.letterSpacing) : 0;
+    var lines = [];
+    var spans = box.querySelectorAll('.bq-text .ln');
+    for(var i = 0; i < spans.length; i++){
+      var sp = spans[i];
+      lines.push({
+        text: sp.textContent || '',
+        y: boxTop + sp.offsetTop + sp.offsetHeight / 2
+      });
+    }
+    var srcLine = null;
+    if(srcEl && srcEl.textContent){
+      var scs = window.getComputedStyle(srcEl);
+      srcLine = {
+        text: srcEl.textContent,
+        y: boxTop + srcEl.offsetTop + srcEl.offsetHeight / 2,
+        size: parseFloat(scs.fontSize) || 9.5,
+        color: scs.color,
+        family: scs.fontFamily,
+        weight: scs.fontWeight
+      };
+    }
+
+    Promise.all([
+      loadShotImage(asset('bedroom.png')),
+      loadShotImage(asset(bedCastFile())),
+      loadShotImage(asset('grain.png')),
+      (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve()
+    ]).then(function(res){
+      var room = res[0], top = res[1], grain = res[2];
+      if(!room){ toast('그림을 불러오지 못했어요'); return; }
+      var W = BED_SHOT_W, H = BED_SHOT_H;
+      var cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      var ctx = cv.getContext('2d');
+      ctx.fillStyle = '#0A0908';
+      ctx.fillRect(0, 0, W, H);
+
+      /* 누우며 다가가는 구도 — 거실 화면과 같은 scale 1.09 · -1.8° */
+      ctx.save();
+      ctx.translate(W / 2, H / 2);
+      ctx.scale(1.09, 1.09);
+      ctx.translate(W * 0.018, H * -0.008);
+      ctx.rotate(-1.8 * Math.PI / 180);
+      ctx.translate(-W / 2, -H / 2);
+      ctx.drawImage(room, 0, 0, W, H);
+      if(top) ctx.drawImage(top, 0, 0, W, H);
+      ctx.restore();
+
+      /* 방 가장자리 어둡게 (room::after) */
+      ctx.save();
+      ctx.translate(W * 0.5, H * 0.44);
+      ctx.scale(1.18, 0.74);
+      var vg = ctx.createRadialGradient(0, 0, 0, 0, 0, W * 0.5);
+      vg.addColorStop(0, 'rgba(0,0,0,0)');
+      vg.addColorStop(0.4, 'rgba(0,0,0,0)');
+      vg.addColorStop(1, 'rgba(0,0,0,0.62)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(-W, -H, W * 2, H * 2);
+      ctx.restore();
+
+      /* 로파이 틴트 */
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      var t1 = ctx.createRadialGradient(W * 0.20, H * 0.41, 0, W * 0.20, H * 0.41, W * 0.42);
+      t1.addColorStop(0, 'rgba(255,152,74,0.13)');
+      t1.addColorStop(1, 'rgba(255,152,74,0)');
+      ctx.fillStyle = t1; ctx.fillRect(0, 0, W, H);
+      var t2 = ctx.createRadialGradient(W * 0.55, H * 0.30, 0, W * 0.55, H * 0.30, W * 0.50);
+      t2.addColorStop(0, 'rgba(108,86,180,0.10)');
+      t2.addColorStop(1, 'rgba(108,86,180,0)');
+      ctx.fillStyle = t2; ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+
+      /* 필름 그레인 */
+      if(grain){
+        try{
+          var pat = ctx.createPattern(grain, 'repeat');
+          if(pat){
+            ctx.save();
+            ctx.globalAlpha = 0.34;
+            ctx.globalCompositeOperation = 'overlay';
+            ctx.scale(2.1, 2.1);
+            ctx.fillStyle = pat;
+            ctx.fillRect(0, 0, W / 2.1, H / 2.1);
+            ctx.restore();
+          }
+        }catch(e){}
+      }
+
+      paintQuoteShadow(ctx, box, k);
+
+      /* 문구 — 화면과 같은 줄바꿈 그대로, 가운데 정렬 */
+      var cx = (boxLeft + boxW / 2) * k;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = weight + ' ' + (fs * k) + 'px ' + family;
+      if('letterSpacing' in ctx) ctx.letterSpacing = (letter * k) + 'px';
+      ctx.fillStyle = cs.color;
+      ctx.shadowColor = 'rgba(3,4,11,0.72)';
+      ctx.shadowBlur = 10 * k;
+      ctx.shadowOffsetY = 1 * k;
+      lines.forEach(function(l){
+        if(!l.text) return;
+        ctx.fillText(l.text, cx, l.y * k);
+      });
+
+      /* 출처 */
+      if(srcLine){
+        ctx.font = (srcLine.weight || '400') + ' ' + (srcLine.size * k) + 'px ' + (srcLine.family || family);
+        if('letterSpacing' in ctx) ctx.letterSpacing = (0.12 * srcLine.size * k) + 'px';
+        ctx.fillStyle = srcLine.color;
+        ctx.shadowBlur = 8 * k;
+        ctx.shadowOffsetY = 0;
+        ctx.fillText(srcLine.text, cx, srcLine.y * k);
+      }
+
+      var done = function(blob){
+        if(!blob){ toast('그림을 만들지 못했어요'); return; }
+        saveShotBlob(blob);
+      };
+      if(cv.toBlob){ cv.toBlob(done, 'image/png'); }
+      else { toast('그림을 만들지 못했어요'); }
+    }).catch(function(){ toast('그림을 만들지 못했어요'); });
+  }
+
   /* ================= events ================= */
+  /* 가구·버튼·시트를 두 번 눌렀을 때 중복 실행되지 않도록 짧은 쿨다운 */
+  var navGuardUntil = 0;
+  function navGuard(){
+    var now = Date.now();
+    if(now < navGuardUntil) return true;
+    navGuardUntil = now + 380;
+    return false;
+  }
+
+  /* 두 번 톡톡 누르는 자리에서 빠지는 요소 — 가구 핫스팟·방 인디케이터·상단바 */
+  function isHotTap(el){
+    if(!el || !el.closest) return true;
+    return !!(el.closest('[data-act]') || el.closest('.room-tabs') || el.closest('.bed-bar') ||
+      el.closest('.mus-pill') || el.closest('.brand') || el.closest('.now-title') ||
+      el.closest('.topbar') || el.closest('.sheet-wrap') || el.closest('.sheet'));
+  }
+
+  var roomTapT = 0, roomTapX = 0, roomTapY = 0;
+  function roomDoubleTap(e){
+    var now = Date.now();
+    if(now - roomTapT < 320 && Math.abs(e.clientX - roomTapX) < 40 && Math.abs(e.clientY - roomTapY) < 40){
+      roomTapT = 0;
+      bgmNext();
+      return;
+    }
+    roomTapT = now; roomTapX = e.clientX; roomTapY = e.clientY;
+  }
+
   document.addEventListener('click', function(e){
     /* 방을 좌우로 밀어 넘긴 직후의 클릭은 가구 누름으로 치지 않는다 */
     if(Date.now() < suppressTapUntil) return;
@@ -7879,10 +8418,15 @@
       return;
     }
 
-    /* 침대에 누워 있는 동안 방 그림을 툭 누르면 다음 문구 */
+    /* 침대에 누워 있는 동안 방 그림을 한 번 누르면 다음 문구, 두 번 빠르게 누르면 일어난다 */
     if(state.bedPhone && state.view === 'room' && e.target.closest && e.target.closest('#stageBed')){
-      bedNext();
+      bedTap();
       return;
+    }
+
+    /* 방 화면의 빈 곳(가구·인디케이터·상단바가 아닌 곳)을 두 번 톡톡 누르면 다음 곡 */
+    if(state.view === 'room' && !state.bedPhone && !state.atEntrance && !isHotTap(e.target)){
+      roomDoubleTap(e);
     }
 
     var isp = e.target.closest ? e.target.closest('[data-ispine]') : null;
@@ -7899,7 +8443,7 @@
 
     switch(act){
       /* 거실 */
-      case 'go-room': goRoom(false); break;
+      case 'go-room': if(state.view !== 'room') goRoom(false); break;
       case 'open-books': openCollection('books', t); break;
       case 'open-lps': openCollection('lps', t); break;
       case 'open-movies': openCollection('movies', t); break;
@@ -7910,6 +8454,8 @@
       case 'room-tab': roomGo(t.dataset.v, true); break;
       case 'bed-lie': bedLie(); break;
       case 'bed-next': bedNext(); break;
+      case 'bed-prev': bedPrev(); break;
+      case 'bed-capture': captureBedShot(); break;
       case 'bed-quotes': openQuotes(); break;
       case 'bed-close': bedClose(); break;
       case 'open-closet': openCloset('wear'); break;
@@ -8240,12 +8786,15 @@
         renderPhotoCard();
         break;
       case 'cancel-confirm': state.confirm = null; refresh(); break;
-      case 'toggle-memo':
-        flushPending();
-        state.memoOpen = !state.memoOpen;
+      case 'note-add': noteStart(null); break;
+      case 'note-edit': noteStart(t.dataset.nid); break;
+      case 'note-del': noteAskDelete(t.dataset.nid); break;
+      case 'note-cancel-del': state.noteDelId = null; renderDetail(); break;
+      case 'note-cancel':
+        state.noteOpen = false; state.noteEditId = null; state.noteDraft = ''; state.noteDelId = null;
         renderDetail();
-        if(state.memoOpen) setTimeout(function(){ var n = $('#dNote'); if(n) n.focus(); }, 60);
         break;
+      case 'note-save': noteSave(); break;
       case 'toggle-preview':
         state.previewOpen = !state.previewOpen;
         renderDetail();
