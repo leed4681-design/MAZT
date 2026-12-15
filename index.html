@@ -1133,6 +1133,7 @@
   .cl-min:active{background:var(--paper-2)}
   .cl-min.solid{background:var(--ink);border-color:var(--ink);color:var(--paper)}
   .cl-src{display:block;font-size:9px;letter-spacing:.04em;color:var(--ink-3);margin-top:2px}
+  .cl-hint{font-size:9.5px;line-height:1.5;color:var(--ink-3);margin:-6px 0 10px;letter-spacing:.01em}
   .wd-shot-prev{
     flex:0 0 68px;width:68px;aspect-ratio:3/4;border-radius:9px;overflow:hidden;
     appearance:none;border:0;padding:0;cursor:pointer;background:linear-gradient(160deg,var(--paper-2),var(--field));
@@ -7205,6 +7206,7 @@
           ' aria-label="옷 제품 검색" placeholder="제품 검색 — 룰루레몬 조거, Acne Studios" value="' + esc(state.closetQ) + '">' +
         '<button type="button" class="bs-go" data-act="closet-go">찾기</button>' +
       '</div>' +
+      '<p class="cl-hint">브랜드는 한글 이름으로 찾으면 더 잘 나와요 · 예: 룰루레몬, 아크네 스튜디오</p>' +
       '<div class="cl-res" id="closetRes"></div>' +
     '</div>';
   }
@@ -7273,7 +7275,7 @@
     if(st.loading){ box.innerHTML = '<div class="bs-loading"><span class="spin"></span>찾는 중</div>'; return; }
     var rows = st.rows || [];
     if(!rows.length){
-      box.innerHTML = '<p class="bs-note">' + esc(st.note || '검색 결과가 없어요. 다른 이름으로 찾아보세요.') + '</p>';
+      box.innerHTML = '<p class="bs-note">' + esc(st.note || '검색 결과가 없어요. 브랜드 이름을 한글로 넣어 보세요.') + '</p>';
       return;
     }
     box.innerHTML = rows.map(function(row, i){

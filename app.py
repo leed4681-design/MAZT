@@ -1259,7 +1259,7 @@ def search_clothes():
     if stale:
         return jsonify(clothes=stale.get("clothes", []), query=q, cached=True, stale=True)
     return jsonify(clothes=[], query=q,
-                   note="검색 결과가 없어요. 브랜드 이름이나 영어 이름으로 다시 찾아보세요.")
+                   note="검색 결과가 없어요. 브랜드 이름을 한글로 넣어 보세요 (예: 룰루레몬, 아크네 스튜디오).")
 
 
 # ---------------------------------------------------------------- static files
