@@ -1083,6 +1083,26 @@ def _cite_url(cite):
     return t
 
 
+# 웹 검색 결과에서 빙·마이크로소프트 자기 소개 페이지 같은 잡음을 버린다
+WEB_HOST_BLOCK = (
+    "bing.com", "microsoft.com", "msn.com", "wikipedia.org", "duckduckgo.com",
+    "google.com", "youtube.com", "facebook.com", "instagram.com", "pinterest.com",
+)
+
+
+def _web_ok(row, q):
+    link = (row.get("link") or "").lower()
+    host = re.sub(r"^https?://", "", link).split("/")[0]
+    for bad in WEB_HOST_BLOCK:
+        if host == bad or host.endswith("." + bad):
+            return False
+    toks = [t for t in re.split(r"\s+", q.lower()) if len(t) >= 2]
+    if not toks:
+        return True
+    hay = ((row.get("title") or "") + " " + host).lower()
+    return any(t in hay for t in toks)
+
+
 BING_RSS_ITEM = re.compile(r"<item>(.*?)</item>", re.S)
 BING_RSS_T = re.compile(r"<title>(.*?)</title>", re.S)
 BING_RSS_L = re.compile(r"<link>(.*?)</link>", re.S)
@@ -1119,7 +1139,7 @@ def _bing_rss(q):
             continue
         site = re.sub(r"^https?://", "", link).split("/")[0].replace("www.", "")
         row = _cloth_row(title, "", 0, "", link, _cloth_cat(title), "web", site or "웹 검색")
-        if row:
+        if row and _web_ok(row, q):
             rows.append(row)
         if len(rows) >= CLOTHES_MAX:
             break
@@ -1161,7 +1181,7 @@ def _bing_web(q):
             continue
         site = re.sub(r"^https?://", "", link).split("/")[0].replace("www.", "")
         row = _cloth_row(title, "", 0, "", link, _cloth_cat(title), "web", site or "웹 검색")
-        if row:
+        if row and _web_ok(row, q):
             rows.append(row)
         if len(rows) >= CLOTHES_MAX:
             break
