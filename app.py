@@ -943,6 +943,7 @@ def _musinsa_clothes(q):
                 "User-Agent": DESKTOP_UA,
                 "Accept-Language": "ko-KR,ko;q=0.9",
                 "Accept": "text/html,application/xhtml+xml",
+                "Referer": "https://www.musinsa.com/",
             },
             timeout=TIMEOUT,
         )
@@ -1082,6 +1083,49 @@ def _cite_url(cite):
     return t
 
 
+BING_RSS_ITEM = re.compile(r"<item>(.*?)</item>", re.S)
+BING_RSS_T = re.compile(r"<title>(.*?)</title>", re.S)
+BING_RSS_L = re.compile(r"<link>(.*?)</link>", re.S)
+
+
+def _bing_rss(q):
+    """같은 빙을 RSS( format=rss )로 받는다 — 데이터센터 IP 에서도 HTML 보다 잘 돌아온다."""
+    try:
+        resp = requests.get(
+            BING_SEARCH,
+            params={"q": q, "format": "rss"},
+            headers={
+                "User-Agent": DESKTOP_UA,
+                "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
+                "Accept": "application/rss+xml,application/xml,text/xml,*/*",
+            },
+            timeout=TIMEOUT,
+        )
+        if resp.status_code != 200:
+            return []
+        xml = resp.text
+    except requests.RequestException:
+        return []
+
+    rows = []
+    for item in BING_RSS_ITEM.findall(xml):
+        mt = BING_RSS_T.search(item)
+        ml = BING_RSS_L.search(item)
+        if not mt or not ml:
+            continue
+        title = _clean(mt.group(1))[:90]
+        link = html_lib.unescape(ml.group(1)).strip()
+        if not title or not link.startswith("http") or "bing.com" in link:
+            continue
+        site = re.sub(r"^https?://", "", link).split("/")[0].replace("www.", "")
+        row = _cloth_row(title, "", 0, "", link, _cloth_cat(title), "web", site or "웹 검색")
+        if row:
+            rows.append(row)
+        if len(rows) >= CLOTHES_MAX:
+            break
+    return rows
+
+
 def _bing_web(q):
     """글로벌 브랜드가 국내 검색에 없을 때 — 웹 검색 결과의 제목·사이트를 담는다(가격 없음)."""
     try:
@@ -1166,12 +1210,15 @@ def search_clothes():
         except Exception:      # 한 곳이 막혀도 나머지 결과로 답한다
             pass
 
-    # 국내 검색이 빈약하면 글로벌 웹으로 한 번 더 넓힌다
+    # 국내 검색이 빈약하면 글로벌 웹으로 한 번 더 넓힌다 (RSS → HTML 순)
     if len([r for r in rows if r.get("thumb")]) < 3:
-        try:
-            rows.extend(_bing_web(q))
-        except Exception:
-            pass
+        for fn in (_bing_rss, _bing_web):
+            try:
+                rows.extend(fn(q))
+            except Exception:
+                pass
+            if len(rows) >= 3:
+                break
 
     seen = set()
     uniq = []
