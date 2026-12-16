@@ -2185,7 +2185,7 @@
       var name = roomEl.getAttribute('data-room') || '';
       stage.classList.toggle('lit', on);
       $$('.lights-overlay', stage).forEach(function(el){
-        var want = el.classList.contains('plant-lights') ? asset(PLANT_LIGHTS) : asset(lightSrc(name));
+        var want = el.classList.contains('plant-lights') ? asset(PLANT_LIGHTS) : lightSrc(name);
         if(on && el.getAttribute('src') !== want) el.setAttribute('src', want);
       });
     });
@@ -3108,7 +3108,7 @@
 
   /* 방 공통 — 창틀 꼬마전구 · 반려동물 오버레이 */
   function lightsOverlayHTML(room){
-    return '<img class="lights-overlay"' + (settings.xmasTree ? ' src="' + asset(lightSrc(room)) + '"' : '') +
+    return '<img class="lights-overlay"' + (settings.xmasTree ? ' src="' + lightSrc(room) + '"' : '') +
       ' alt="" aria-hidden="true">';
   }
   function petOverlayHTML(room){
@@ -3123,11 +3123,11 @@
       '<div class="room-bg" aria-hidden="true"></div>' +
       '<div class="stage' + (settings.xmasTree ? ' lit' : '') + '" id="stageBed">' +
         '<img class="rimg" src="' + asset('bedroom.png') + '" alt="">' +
+        '<img class="rimg bed-top" id="bedTop" alt="" aria-hidden="true">' +
         lightsOverlayHTML('bedroom') +
         '<img class="lights-overlay plant-lights"' + (settings.xmasTree ? ' src="' + asset(PLANT_LIGHTS) + '"' : '') +
           ' alt="" aria-hidden="true">' +
         petOverlayHTML('bedroom') +
-        '<img class="rimg bed-top" id="bedTop" alt="" aria-hidden="true">' +
         '<div class="lofi-tint" aria-hidden="true"></div>' +
         '<div class="film" aria-hidden="true"></div>' +
         '<div class="bed-quote" id="bedQuote">' +
