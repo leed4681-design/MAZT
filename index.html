@@ -584,13 +584,15 @@
     transform:translate(-50%,calc(100% + 16px + env(safe-area-inset-bottom))) scale(.985);
     pointer-events:none;
   }
-  /* 폰 위 얇은 손잡이 — 이 패널을 잡아당길 수 있다는 표시 */
+  /* 폰 위 얇은 손잡이 — 잡아당기거나 톡 누르면 폰이 내려간다 */
   .bp-grab{
     position:absolute;left:50%;top:-13px;transform:translateX(-50%);
     width:38px;height:4px;border-radius:99px;
     background:rgba(255,241,222,.24);box-shadow:0 1px 7px rgba(0,0,0,.55);
-    opacity:0;pointer-events:none;transition:opacity .45s ease;
+    opacity:0;pointer-events:none;transition:opacity .45s ease;cursor:pointer;
   }
+  /* 선은 가는 줄만큼 두고, 손가락이 짚을 자리는 널널하게 */
+  .bp-grab::after{content:'';position:absolute;left:-18px;right:-18px;top:-10px;bottom:-12px}
   .bed-phone-ui.on:not(.folded) .bp-grab{opacity:1;pointer-events:auto}
   /* 내려간 폰 자리에 남는 손잡이 — 누르거나 위로 밀면 폰이 다시 올라온다 */
   .bed-handle{
@@ -1636,7 +1638,7 @@
 
 <!-- 침실 폰 모드 — 침대에 누우면 아래에서 올라오는 스마트폰 화면 -->
 <div class="bed-phone-ui" id="bedPhoneUI" aria-hidden="true">
-  <div class="bp-grab" aria-hidden="true"></div>
+  <div class="bp-grab" data-act="bed-fold" aria-label="폰 내리기" aria-hidden="true"></div>
   <div class="bp-frame">
     <div class="bp-screen">
       <div class="bp-notch" aria-hidden="true"></div>
@@ -9275,8 +9277,8 @@
       var max = bedSlide.max || 1;
       var p = bedSlide.shift / max;
       var down = bedSlide.startDown
-        ? !(p < .68 || (v < -.45 && p < .94))
-        :  (p > .32 || (v > .45 && p > .12));
+        ? !(p < .74 || (v < -.4 && p < .96))
+        :  (p > .26 || (v > .4 && p > .1));
       if(bedSlide.moved) bedPhoneTapBlock = Date.now() + 380;
       bedPhoneFold(down);
     }
@@ -9882,6 +9884,7 @@
 
     switch(act){
       case 'bed-unfold': bedPhoneFold(false); break;
+      case 'bed-fold': bedPhoneFold(true); break;
       /* 거실 */
       case 'go-room': if(state.view !== 'room') goRoom(false); break;
       case 'open-books': openCollection('books', t); break;
