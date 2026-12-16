@@ -578,7 +578,39 @@
   .bp-home-bar i{
     display:block;width:62px;height:3px;border-radius:99px;background:rgba(240,234,224,.26);
   }
-  @media (prefers-reduced-motion: reduce){ .bed-phone-ui{transition:none} }
+  /* 폰을 손가락으로 아래로 밀면 스르륵 화면 밖으로 내려가고, 아래 손잡이만 남는다 */
+  .bed-phone-ui.dragging{transition:none}
+  .bed-phone-ui.on.folded{
+    transform:translate(-50%,calc(100% + 16px + env(safe-area-inset-bottom))) scale(.985);
+    pointer-events:none;
+  }
+  /* 폰 위 얇은 손잡이 — 이 패널을 잡아당길 수 있다는 표시 */
+  .bp-grab{
+    position:absolute;left:50%;top:-13px;transform:translateX(-50%);
+    width:38px;height:4px;border-radius:99px;
+    background:rgba(255,241,222,.24);box-shadow:0 1px 7px rgba(0,0,0,.55);
+    opacity:0;pointer-events:none;transition:opacity .45s ease;
+  }
+  .bed-phone-ui.on:not(.folded) .bp-grab{opacity:1;pointer-events:auto}
+  /* 내려간 폰 자리에 남는 손잡이 — 누르거나 위로 밀면 폰이 다시 올라온다 */
+  .bed-handle{
+    position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));
+    transform:translate(-50%,14px);z-index:9;
+    display:flex;align-items:center;gap:6px;
+    padding:7px 13px 7px 11px;border-radius:999px;
+    appearance:none;-webkit-appearance:none;border:1px solid rgba(255,241,222,.14);cursor:pointer;
+    background:rgba(12,9,6,.62);
+    box-shadow:0 14px 28px -20px rgba(0,0,0,.95);
+    color:rgba(255,241,222,.56);
+    opacity:0;pointer-events:none;
+    -webkit-tap-highlight-color:transparent;
+    transition:opacity .4s ease,transform .5s cubic-bezier(.2,.82,.2,1),color .3s ease;
+  }
+  .bed-handle.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+  .bed-handle:active{color:#FFF5E6}
+  .bed-handle svg{display:block;width:9px;height:6px}
+  .bed-handle span{font-family:var(--sans);font-size:9.5px;letter-spacing:.16em}
+  @media (prefers-reduced-motion: reduce){ .bed-phone-ui,.bed-handle{transition:none} }
 
   /* 방 인디케이터 — 하단 가운데, 은은한 유리 알약 */
   .room-tabs{
@@ -1604,6 +1636,7 @@
 
 <!-- 침실 폰 모드 — 침대에 누우면 아래에서 올라오는 스마트폰 화면 -->
 <div class="bed-phone-ui" id="bedPhoneUI" aria-hidden="true">
+  <div class="bp-grab" aria-hidden="true"></div>
   <div class="bp-frame">
     <div class="bp-screen">
       <div class="bp-notch" aria-hidden="true"></div>
@@ -1614,6 +1647,12 @@
     </div>
   </div>
 </div>
+
+<!-- 폰을 내렸을 때 아래에 남는 손잡이 — 누르거나 위로 밀면 폰이 다시 올라온다 -->
+<button type="button" class="bed-handle" id="bedHandle" data-act="bed-unfold" aria-label="폰 다시 올리기" aria-hidden="true">
+  <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span>폰</span>
+</button>
 
 <!-- 새 책 · LP · 영화 -->
 <div class="sheet-wrap" id="itemSheet" hidden>
@@ -2098,6 +2137,7 @@
     atEntrance:true,
     /* 침대에 누워 폰 보는 모드 */
     bedPhone:false,
+    bedPhoneDown:false,
     bedCat:null,
     bedQuoteId:null,
     /* 옷장 */
@@ -3267,6 +3307,8 @@
     startSky();
     glowStart();
     roomBindDrag();
+    bedPhoneBindSlide();
+    bedTapBind();
     roomGo(state.room, false);
     paintTree();
     paintPet();
@@ -8985,11 +9027,18 @@
     if(!wrap) return;
     var body = $('#bpBody'), acts = $('#bpActs'), tm = $('#bpTime');
     if(tm) tm.textContent = bpTimeText();
-    if(!state.bedPhone){ wrap.classList.remove('on'); wrap.setAttribute('aria-hidden', 'true'); return; }
+    if(!state.bedPhone){
+      wrap.classList.remove('on', 'folded', 'dragging');
+      wrap.style.transform = '';
+      wrap.setAttribute('aria-hidden', 'true');
+      var h0 = $('#bedHandle');
+      if(h0){ h0.classList.remove('on'); h0.style.opacity = ''; }
+      return;
+    }
     if(body) body.innerHTML = bedPhoneReadHTML();
     if(acts) acts.innerHTML = bedPhoneActionsHTML();
     wrap.classList.add('on');
-    wrap.setAttribute('aria-hidden', 'false');
+    bedPhoneFold(!!state.bedPhoneDown);
   }
   /* 갈래 고르기 — 하늘 문구도 그 갈래 안에서 골라 띄우고, 폰 화면도 같은 문구로 */
   function bedSetCat(k){
@@ -9041,6 +9090,7 @@
   function bedLie(){
     if(state.room !== 'bedroom') roomGo('bedroom', true);
     state.bedPhone = true;
+    state.bedPhoneDown = false;
     state.bedQuoteId = null;
     state.bedCat = null;
     bedHistory = [];
@@ -9108,13 +9158,14 @@
     bedTapTimer = setTimeout(function(){
       bedTapTimer = 0;
       bedNext();
-    }, 280);
+    }, 330);
   }
 
   function bedClose(){
     if(!state.bedPhone) return;
     if(bedTapTimer){ clearTimeout(bedTapTimer); bedTapTimer = 0; }
     state.bedPhone = false;
+    state.bedPhoneDown = false;
     state.bedQuoteId = null;
     state.bedCat = null;
     bedHistory = [];
@@ -9125,6 +9176,227 @@
     var st = $('#stageBed'); if(st) st.classList.remove('bed-phone');
     paintBedImage(false);
     paintBedPhone();
+  }
+
+  /* ================= 폰 내리기 · 올리기 =================
+     누운 채 폰을 아래로 밀면 스르륵 화면 밖으로 내려가 방과 하늘 문구만 탁 트이고,
+     아래 손잡이를 누르거나 위로 밀면 다시 올라온다. 손가락을 따라 실시간으로 움직인다. */
+  var bedSlide = {active:false, max:0, y0:0, x0:0, dy:0, shift:0, t0:0, axis:'', mode:'', startDown:false, moved:false, scrollTop:0};
+  /* 방금 끌고 난 뒤의 클릭은 카드·버튼 누름으로 치지 않는다 */
+  var bedPhoneTapBlock = 0;
+
+  function bedPhoneMaxDown(){
+    var wrap = $('#bedPhoneUI');
+    if(!wrap) return 0;
+    var b = parseFloat(getComputedStyle(wrap).bottom) || 0;
+    return (wrap.offsetHeight || 0) + b + 10;
+  }
+  function bedPhonePaintShift(v){
+    var wrap = $('#bedPhoneUI'), handle = $('#bedHandle');
+    if(!wrap) return;
+    var max = bedSlide.max || 1;
+    var s = Math.max(-10, Math.min(max + 12, v));
+    bedSlide.shift = s;
+    wrap.style.transform = 'translate(-50%,' + s.toFixed(1) + 'px)';
+    var p = Math.max(0, Math.min(1, s / max));
+    if(handle){
+      var o = p <= .55 ? 0 : Math.min(1, (p - .55) / .3);
+      handle.style.opacity = o ? o.toFixed(2) : '0';
+    }
+  }
+  /* 접힘 상태를 확정 — 트랜지션이 클래스 값으로 스르륵 움직인다 */
+  function bedPhoneFold(down){
+    state.bedPhoneDown = !!down && !!state.bedPhone;
+    var wrap = $('#bedPhoneUI'), handle = $('#bedHandle');
+    if(wrap){
+      wrap.classList.remove('dragging');
+      wrap.style.transform = '';
+      wrap.classList.toggle('folded', !!state.bedPhoneDown);
+      wrap.setAttribute('aria-hidden', state.bedPhone && !state.bedPhoneDown ? 'false' : 'true');
+    }
+    if(handle){
+      handle.style.opacity = '';
+      handle.classList.toggle('on', !!state.bedPhoneDown);
+      handle.setAttribute('aria-hidden', state.bedPhoneDown ? 'false' : 'true');
+    }
+  }
+
+  function bedPhoneBindSlide(){
+    var wrap = $('#bedPhoneUI'), handle = $('#bedHandle');
+    if(!wrap || wrap.dataset.slideBound === '1') return;
+    wrap.dataset.slideBound = '1';
+
+    function start(target, y, x){
+      if(!state.bedPhone) return false;
+      bedSlide.active = true;
+      bedSlide.startDown = !!state.bedPhoneDown;
+      bedSlide.max = bedPhoneMaxDown();
+      bedSlide.y0 = y; bedSlide.x0 = x;
+      bedSlide.dy = 0; bedSlide.shift = bedSlide.startDown ? bedSlide.max : 0;
+      bedSlide.t0 = Date.now();
+      bedSlide.axis = ''; bedSlide.mode = ''; bedSlide.moved = false;
+      var sc = target && target.closest ? target.closest('.bp-q') : null;
+      bedSlide.scrollTop = sc ? sc.scrollTop : 0;
+      return true;
+    }
+    function move(y, x, ev){
+      if(!bedSlide.active) return;
+      var dy = y - bedSlide.y0, dx = x - bedSlide.x0;
+      bedSlide.dy = dy;
+      if(!bedSlide.axis){
+        if(Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+        bedSlide.axis = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x';
+        if(bedSlide.axis !== 'y'){ bedSlide.mode = 'x'; bedSlide.active = false; return; }
+        /* 위로 미는 손짓·이미 내려 둔 문구 스크롤은 안쪽 스크롤에 맡긴다 */
+        if(!bedSlide.startDown && (dy < 0 || bedSlide.scrollTop > 0)){
+          bedSlide.mode = 'scroll'; bedSlide.active = false; return;
+        }
+        bedSlide.mode = 'drag';
+        wrap.classList.add('dragging');
+      }
+      if(bedSlide.mode !== 'drag') return;
+      bedSlide.moved = Math.abs(dy) > 7;
+      if(ev && ev.cancelable) ev.preventDefault();
+      var max = bedSlide.max || 1;
+      var s = bedSlide.startDown ? max + dy : dy;
+      /* 반대 방향은 고무줄처럼 조금만 끌린다 */
+      if(bedSlide.startDown && s > max) s = max + (s - max) * .28;
+      if(!bedSlide.startDown && s < 0) s = s * .28;
+      bedPhonePaintShift(s);
+    }
+    function end(){
+      var wasDrag = bedSlide.mode === 'drag';
+      bedSlide.active = false;
+      wrap.classList.remove('dragging');
+      bedSlide.mode = '';
+      if(!wasDrag) return;
+      var dt = Math.max(1, Date.now() - bedSlide.t0);
+      var v = bedSlide.dy / dt;
+      var max = bedSlide.max || 1;
+      var p = bedSlide.shift / max;
+      var down = bedSlide.startDown
+        ? !(p < .68 || (v < -.45 && p < .94))
+        :  (p > .32 || (v > .45 && p > .12));
+      if(bedSlide.moved) bedPhoneTapBlock = Date.now() + 380;
+      bedPhoneFold(down);
+    }
+
+    /* --- 터치 --- */
+    wrap.addEventListener('touchstart', function(e){
+      var t = e.touches && e.touches[0];
+      if(!t || (e.touches && e.touches.length > 1)){ bedSlide.active = false; return; }
+      start(e.target, t.clientY, t.clientX);
+    }, {passive:true});
+    wrap.addEventListener('touchmove', function(e){
+      if(!bedSlide.active) return;
+      var t = e.touches && e.touches[0];
+      if(t) move(t.clientY, t.clientX, e);
+    }, {passive:false});
+    wrap.addEventListener('touchend', function(e){
+      if(e.touches && e.touches.length) return;
+      end();
+    }, {passive:true});
+    wrap.addEventListener('touchcancel', function(){ bedSlide.active = false; wrap.classList.remove('dragging'); }, {passive:true});
+
+    if(handle){
+      handle.addEventListener('touchstart', function(e){
+        var t = e.touches && e.touches[0];
+        if(!t || (e.touches && e.touches.length > 1)){ bedSlide.active = false; return; }
+        start(e.target, t.clientY, t.clientX);
+      }, {passive:true});
+      handle.addEventListener('touchmove', function(e){
+        if(!bedSlide.active) return;
+        var t = e.touches && e.touches[0];
+        if(t) move(t.clientY, t.clientX, e);
+      }, {passive:false});
+      handle.addEventListener('touchend', function(e){
+        if(e.touches && e.touches.length) return;
+        end();
+      }, {passive:true});
+      handle.addEventListener('touchcancel', function(){ bedSlide.active = false; wrap.classList.remove('dragging'); }, {passive:true});
+    }
+
+    /* --- 마우스(데스크톱 확인용) --- */
+    function mDown(e){
+      if(e.button !== 0) return;
+      start(e.target, e.clientY, e.clientX);
+    }
+    wrap.addEventListener('mousedown', mDown);
+    if(handle) handle.addEventListener('mousedown', mDown);
+    document.addEventListener('mousemove', function(e){
+      if(bedSlide.active) move(e.clientY, e.clientX, e);
+    });
+    document.addEventListener('mouseup', function(){ if(bedSlide.active) end(); });
+  }
+
+  /* 침대 화면 탭 — 한 번 = 다음 문구, 두 번 = 일어나기.
+     iOS 에서 click 이 씹히는 경우가 있어 pointer/터치 좌표로 직접 판정한다.
+     (폰 UI·상단바·음악 알약 같은 조작 요소 위의 탭은 제외) */
+  var bedTouch = {active:false, x0:0, y0:0, t0:0, lastAt:0, moved:false};
+  var bedMouse = null;
+  function bedTapOnControl(el){
+    if(!el || !el.closest) return true;
+    return !!(el.closest('#bedPhoneUI') || el.closest('#bedHandle') || el.closest('.topbar') ||
+      el.closest('.mus-pill') || el.closest('.room-tabs') || el.closest('.bed-bar') ||
+      el.closest('.sheet-wrap') || el.closest('.sheet') || el.closest('.toast') ||
+      el.closest('.entrance'));
+  }
+  function bedTapBind(){
+    var vr = $('#view-room');
+    if(!vr || vr.dataset.bedTapBound === '1') return;
+    vr.dataset.bedTapBound = '1';
+
+    vr.addEventListener('touchstart', function(e){
+      bedTouch.lastAt = Date.now();
+      var t = e.touches && e.touches[0];
+      if(!t || (e.touches && e.touches.length > 1)){ bedTouch.active = false; return; }
+      if(!state.bedPhone || state.view !== 'room' || bedTapOnControl(e.target)){ bedTouch.active = false; return; }
+      bedTouch.active = true;
+      bedTouch.moved = false;
+      bedTouch.x0 = t.clientX; bedTouch.y0 = t.clientY; bedTouch.t0 = Date.now();
+    }, {passive:true});
+
+    vr.addEventListener('touchmove', function(e){
+      if(!bedTouch.active) return;
+      var t = e.touches && e.touches[0];
+      if(!t) return;
+      var dy = t.clientY - bedTouch.y0, dx = t.clientX - bedTouch.x0;
+      if(Math.abs(dy) > 16 || Math.abs(dx) > 16) bedTouch.moved = true;
+      /* 접힌 폰을 화면 아래쪽에서 위로 밀면 다시 올라온다 */
+      if(state.bedPhoneDown && dy < -32 && Math.abs(dy) > Math.abs(dx) * 1.2 && bedTouch.y0 > innerHeight * 0.45){
+        bedTouch.active = false;
+        bedPhoneFold(false);
+      }
+    }, {passive:true});
+
+    vr.addEventListener('touchend', function(e){
+      if(!bedTouch.active) return;
+      bedTouch.active = false;
+      bedTouch.lastAt = Date.now();
+      if(bedTouch.moved) return;
+      if(!state.bedPhone || state.view !== 'room') return;
+      var t = e.changedTouches && e.changedTouches[0];
+      var x = t ? t.clientX : bedTouch.x0, y = t ? t.clientY : bedTouch.y0;
+      if(Math.abs(x - bedTouch.x0) > 16 || Math.abs(y - bedTouch.y0) > 16) return;
+      if(Date.now() - bedTouch.t0 > 800) return;
+      bedTap();
+    }, {passive:true});
+    vr.addEventListener('touchcancel', function(){ bedTouch.active = false; }, {passive:true});
+
+    /* 마우스 — 터치가 이미 처리한 직후의 중복 탭은 무시한다 */
+    vr.addEventListener('mousedown', function(e){
+      if(e.button !== 0) return;
+      if(!state.bedPhone || state.view !== 'room' || bedTapOnControl(e.target)){ bedMouse = null; return; }
+      bedMouse = {x:e.clientX, y:e.clientY, t:Date.now()};
+    });
+    vr.addEventListener('mouseup', function(e){
+      if(!bedMouse) return;
+      var p = bedMouse; bedMouse = null;
+      if(Math.abs(e.clientX - p.x) > 16 || Math.abs(e.clientY - p.y) > 16) return;
+      if(Date.now() - p.t > 800) return;
+      if(Date.now() - bedTouch.lastAt < 900) return;
+      bedTap();
+    });
   }
 
   /* ================= 침실 화면 캐처 =================
@@ -9585,11 +9857,8 @@
       return;
     }
 
-    /* 침대에 누워 있는 동안 방 그림을 한 번 누르면 다음 문구, 두 번 빠르게 누르면 일어난다 */
-    if(state.bedPhone && state.view === 'room' && e.target.closest && e.target.closest('#stageBed')){
-      bedTap();
-      return;
-    }
+    /* 침대에 누워 있는 동안 방 그림을 한 번 누르면 다음 문구, 두 번 빠르게 누르면 일어난다
+       — 탭 판정은 bedTapBind() 가 터치·마우스 좌표로 직접 한다(iOS click 누락 대비). */
 
     /* 방 화면의 빈 곳(가구·인디케이터·상단바가 아닌 곳)을 두 번 톡톡 누르면 다음 곡 */
     if(state.view === 'room' && !state.bedPhone && !state.atEntrance && !isHotTap(e.target)){
@@ -9606,9 +9875,13 @@
 
     var t = e.target.closest ? e.target.closest('[data-act]') : null;
     if(!t) return;
+    /* 방금 폰을 끌어 내리고 난 직후의 클릭은 카드 누름으로 치지 않는다 */
+    if(bedPhoneTapBlock && Date.now() < bedPhoneTapBlock && e.target.closest &&
+       (e.target.closest('#bedPhoneUI') || e.target.closest('#bedHandle'))) return;
     var act = t.dataset.act;
 
     switch(act){
+      case 'bed-unfold': bedPhoneFold(false); break;
       /* 거실 */
       case 'go-room': if(state.view !== 'room') goRoom(false); break;
       case 'open-books': openCollection('books', t); break;
