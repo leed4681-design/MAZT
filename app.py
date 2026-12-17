@@ -165,6 +165,10 @@ def _host_allowed(host):
         return True
     if host.endswith(".daumcdn.net"):
         return True
+    # 옷장 제품 검색 — SSF샵 · 29CM · W컨셉 · 네이버 쇼핑 썸네일
+    for suf in ("ssfshop.com", "29cm.co.kr", "wconcept.co.kr", "pstatic.net"):
+        if host == suf or host.endswith("." + suf):
+            return True
     return False
 
 
@@ -1109,8 +1113,9 @@ BING_RSS_T = re.compile(r"<title>(.*?)</title>", re.S)
 BING_RSS_L = re.compile(r"<link>(.*?)</link>", re.S)
 
 
-def _bing_rss(q):
-    """같은 빙을 RSS( format=rss )로 받는다 — 데이터센터 IP 에서도 HTML 보다 잘 돌아온다."""
+def _bing_rss(q, source="web", label=None):
+    """같은 빙을 RSS( format=rss )로 받는다 — 데이터센터 IP 에서도 HTML 보다 잘 돌아온다.
+    site: 로 좁혀 부르면 그 플랫폼(29CM·W컨셉 등)의 상품 페이지만 모은다."""
     try:
         resp = requests.get(
             BING_SEARCH,
@@ -1139,7 +1144,8 @@ def _bing_rss(q):
         if not title or not link.startswith("http") or "bing.com" in link:
             continue
         site = re.sub(r"^https?://", "", link).split("/")[0].replace("www.", "")
-        row = _cloth_row(title, "", 0, "", link, _cloth_cat(title), "web", site or "웹 검색")
+        row = _cloth_row(title, "", 0, "", link, _cloth_cat(title), source,
+                         label or site or "웹 검색")
         if row and _web_ok(row, q):
             rows.append(row)
         if len(rows) >= CLOTHES_MAX:
@@ -1213,33 +1219,131 @@ def _cloth_rank(row, q):
     return (tier, 0 if row.get("thumb") else 1, src)
 
 
+
+# ---------------------------------------------------------------- SSF샵 · 플랫폼 검색
+SSF_SEARCH = "https://www.ssfshop.com/search?searchWord="
+SSF_SPLIT = re.compile(r'<div class="gods-item"[^>]*view-godno="([^"]+)"')
+SSF_HREF = re.compile(r'<a href="([^"]+)"', re.S)
+SSF_IMG = re.compile(r'<img[^>]+data-src="([^"]+)"', re.S)
+SSF_BRAND = re.compile(r'class="brand">(.*?)</p>', re.S)
+SSF_NAME = re.compile(r'class="name">(.*?)</p>', re.S)
+SSF_PRICE = re.compile(r'class="price">(.*?)</p>', re.S)
+SSF_SALE = re.compile(r'class="sale"[^>]*>(.*?)</em>', re.S)
+DIGITS_RE = re.compile(r'[\d,]{3,}')
+
+
+def _ssf_clothes(q):
+    """SSF샵 검색 — 백화점 브랜드 상품 카드(이름·브랜드·가격·썸네일)를 그대로 읽는다."""
+    try:
+        resp = requests.get(
+            SSF_SEARCH + quote(q),
+            headers={
+                "User-Agent": DESKTOP_UA,
+                "Accept-Language": "ko-KR,ko;q=0.9",
+                "Accept": "text/html,application/xhtml+xml",
+                "Referer": "https://www.ssfshop.com/",
+            },
+            timeout=TIMEOUT,
+        )
+        if resp.status_code != 200:
+            return []
+        resp.encoding = "utf-8"
+        html = resp.text
+    except requests.RequestException:
+        return []
+
+    parts = SSF_SPLIT.split(html)
+    rows = []
+    # split 은 [앞머리, godno1, block1, godno2, block2, ...]
+    for i in range(1, len(parts) - 1, 2):
+        block = parts[i + 1][:6000]
+        m_name = SSF_NAME.search(block)
+        if not m_name:
+            continue
+        title = _clean(m_name.group(1))
+        if not title or len(title) < 2:
+            continue
+        m_brand = SSF_BRAND.search(block)
+        brand = _clean(m_brand.group(1)) if m_brand else ""
+        price = 0
+        m_price = SSF_PRICE.search(block)
+        if m_price:
+            # ‘원가 259,000 / 할인율 5% / 판매가 246,050’ — 맨 끝 숫자가 실제 판매가
+            nums = DIGITS_RE.findall(m_price.group(1))
+            if nums:
+                price = nums[-1].replace(",", "")
+        m_img = SSF_IMG.search(block)
+        thumb = html_lib.unescape(m_img.group(1)) if m_img else ""
+        m_href = SSF_HREF.search(block)
+        link = ""
+        if m_href:
+            href = html_lib.unescape(m_href.group(1))
+            link = href if href.startswith("http") else ("https://www.ssfshop.com" + href)
+        row = _cloth_row(title, brand, price, thumb, link, _cloth_cat(title, brand), "ssf", "SSF샵")
+        if row:
+            rows.append(row)
+        if len(rows) >= CLOTHES_MAX:
+            break
+    return rows
+
+
+# 검색 결과를 넓히는 플랫폼 — 빙에 site: 를 걸어 상품 페이지만 골라 온다.
+PLATFORM_SITES = (
+    ("29cm.co.kr", "29CM"),
+    ("wconcept.co.kr", "W컨셉"),
+    ("naver.com", "네이버"),
+)
+
+
+def _platform_clothes(q):
+    rows = []
+    for site, label in PLATFORM_SITES:
+        try:
+            rows.extend(_bing_rss("site:%s %s" % (site, q), source="platform", label=label))
+        except Exception:
+            pass
+    return rows
+
+
 @app.get("/api/search-clothes")
 def search_clothes():
+    """옷 제품 검색 — 여러 쇼핑 플랫폼을 함께 훑어 최소 5건(최대 CLOTHES_MAX)을 돌려준다.
+
+    무신사(__NEXT_DATA__) · 다음 쇼핑 · SSF샵 → 국내 결과가 빈약하면
+    29CM·W컨셉·네이버(site: 검색)와 글로벌 웹(Bing RSS/HTML)까지 넓히고,
+    그래도 5건이 안 되면 브랜드 이름만으로 한 번 더 찾아 채운다.
+    """
     q = (request.args.get("q") or "").strip()[:60]
     if not q:
         return jsonify(clothes=[], error="empty query"), 400
 
-    key = _key("search", "clothes3", q.lower())
+    key = _key("search", "clothes4", q.lower())
     payload = _cache_read("search", key, SEARCH_TTL)
     if payload:
         return jsonify(clothes=payload.get("clothes", []), query=q, cached=True)
 
-    rows = []
-    for fn in (_musinsa_clothes, _daum_clothes):
+    def collect(rows, fn, *args):
         try:
-            rows.extend(fn(q))
+            rows.extend(fn(*args))
         except Exception:      # 한 곳이 막혀도 나머지 결과로 답한다
             pass
 
-    # 국내 검색이 빈약하면 글로벌 웹으로 한 번 더 넓힌다 (RSS → HTML 순)
-    if len([r for r in rows if r.get("thumb")]) < 3:
-        for fn in (_bing_rss, _bing_web):
-            try:
-                rows.extend(fn(q))
-            except Exception:
-                pass
-            if len(rows) >= 3:
-                break
+    rows = []
+    for fn in (_musinsa_clothes, _daum_clothes, _ssf_clothes):
+        collect(rows, fn, q)
+
+    # 국내 결과가 빈약하면 플랫폼(29CM·W컨셉·네이버)과 글로벌 웹까지 넓힌다
+    if len([r for r in rows if r.get("thumb")]) < 8:
+        collect(rows, _platform_clothes, q)
+    if len([r for r in rows if r.get("thumb")]) < 5:
+        collect(rows, _bing_rss, q)
+        collect(rows, _bing_web, q)
+
+    # 그래도 모자라면 브랜드 이름만으로 한 번 더 (예: ‘룰루레몬 조거’ → ‘룰루레몬’)
+    first_token = q.split()[0] if q.split() else q
+    if first_token and first_token != q and len([r for r in rows if r.get("thumb")]) < 5:
+        for fn in (_musinsa_clothes, _daum_clothes):
+            collect(rows, fn, first_token)
 
     seen = set()
     uniq = []
@@ -1250,17 +1354,393 @@ def search_clothes():
         seen.add(k)
         uniq.append(row)
 
-    uniq.sort(key=lambda r: _cloth_rank(r, q))
-    top = uniq[:CLOTHES_MAX]
+    # 썸네일이 있고 질의와 맞는 것을 먼저, 플랫폼이 한 곳에 몰리지 않게 번갈아 담는다
+    relevant, rest = [], []
+    for row in uniq:
+        rank = _cloth_rank(row, q)
+        if not row.get("thumb"):
+            rest.append((rank, row))
+        elif rank[0] <= 2:
+            relevant.append((rank, row))
+        else:
+            rest.append((rank, row))
+    relevant.sort(key=lambda x: x[0])
+    rest.sort(key=lambda x: x[0])
+
+    order = ["musinsa", "daum", "ssf", "platform", "web"]
+    queues = {}
+    for rank, row in relevant:
+        queues.setdefault(row.get("source") or "web", []).append(row)
+    lanes = [queues[k] for k in order if queues.get(k)]
+    lanes += [queues[k] for k in queues if k not in order]
+
+    top = []
+    while len(top) < CLOTHES_MAX and any(lanes):
+        for lane in lanes:
+            if lane and len(top) < CLOTHES_MAX:
+                top.append(lane.pop(0))
+    if len(top) < CLOTHES_MAX:
+        for rank, row in rest:
+            if len(top) >= CLOTHES_MAX:
+                break
+            top.append(row)
     if top:
         _cache_write("search", key, "clothes", top)
-        return jsonify(clothes=top, query=q)
+        return jsonify(clothes=top, query=q, count=len(top))
 
     stale = _cache_read("search", key, None)
     if stale:
         return jsonify(clothes=stale.get("clothes", []), query=q, cached=True, stale=True)
     return jsonify(clothes=[], query=q,
                    note="검색 결과가 없어요. 브랜드 이름을 한글로 넣어 보세요 (예: 룰루레몬, 아크네 스튜디오).")
+
+
+
+# ---------------------------------------------------------------- 링크에서 읽기 (레시피 · 옷)
+SCRIPT_RE = re.compile(r"<script[^>]*>.*?</script>|<style[^>]*>.*?</style>", re.S | re.I)
+TAG_STRIP = re.compile(r"<[^>]+>")
+LD_RE = re.compile(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', re.S | re.I)
+META_RE = re.compile(r"<meta[^>]+>", re.I)
+META_K = re.compile(r'(?:property|name)\s*=\s*["\']([^"\']+)["\']', re.I)
+META_V = re.compile(r'content\s*=\s*["\']([^"\']*)["\']', re.I)
+YT_DESC = re.compile(r'"shortDescription":"((?:[^"\\]|\\.)*)"')
+ING_LINE = re.compile(
+    r"^(?:[-•·*]\s*\S|\d+(?:\.\d+)?\s*(?:g|kg|ml|mL|L|컵|큰술|작은술|tbsp|tsp|T|t|개|장|쪽|알|인분|스푼|스틱|팩|봉|조각|cm|모|줌|꼬집|개월))"
+)
+STEP_LINE = re.compile(r"^(?:\d{1,2}[.)]\s+\S|STEP\s*\d|step\s*\d)")
+ISO_DUR = re.compile(r"PT(?:(\d+)H)?(?:(\d+)M)?")
+
+
+def _safe_url(raw):
+    """외부 링크를 받을 때 사설망·로컬 주소는 거른다."""
+    u = (raw or "").strip()
+    if not u:
+        return ""
+    if not u.lower().startswith(("http://", "https://")):
+        u = "https://" + u
+    try:
+        p = urlparse(u)
+    except Exception:
+        return ""
+    host = (p.hostname or "").lower()
+    if p.scheme not in ("http", "https") or not host:
+        return ""
+    if host in ("localhost", "0.0.0.0", "::1", "127.0.0.1") or host.endswith((".local", ".internal")):
+        return ""
+    m = re.match(r"^(\d+)\.(\d+)\.(\d+)\.(\d+)$", host)
+    if m:
+        a, b = int(m.group(1)), int(m.group(2))
+        if a in (0, 10, 127) or (a == 192 and b == 168) or (a == 172 and 16 <= b <= 31) \
+                or (a == 169 and b == 254) or (a == 100 and 64 <= b <= 127):
+            return ""
+    return u
+
+
+def _page_get(url):
+    resp = requests.get(
+        url,
+        headers={
+            "User-Agent": DESKTOP_UA,
+            "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
+            "Accept": "text/html,application/xhtml+xml",
+            "Referer": "https://www.google.com/",
+        },
+        timeout=max(TIMEOUT, 8),
+        allow_redirects=True,
+    )
+    if resp.status_code != 200:
+        raise requests.RequestException("http %s" % resp.status_code)
+    if not resp.encoding or resp.encoding.lower() in ("iso-8859-1", "ascii"):
+        resp.encoding = resp.apparent_encoding or "utf-8"
+    return resp.text
+
+
+def _meta_map(html):
+    out = {}
+    for tag in META_RE.findall(html):
+        k = META_K.search(tag)
+        v = META_V.search(tag)
+        if k and v:
+            out.setdefault(k.group(1).lower(), html_lib.unescape(v.group(1)).strip())
+    return out
+
+
+def _ld_nodes(html):
+    out = []
+
+    def walk(o):
+        if isinstance(o, dict):
+            out.append(o)
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    for raw in LD_RE.findall(html):
+        raw = raw.strip()
+        try:
+            walk(json.loads(raw))
+        except Exception:
+            continue
+    return out
+
+
+def _ld_type(node, name):
+    t = node.get("@type") if isinstance(node, dict) else None
+    types = t if isinstance(t, list) else [t]
+    return any(str(x).lower() == name for x in types if x)
+
+
+def _ld_text(v):
+    if isinstance(v, str):
+        return _clean(v)
+    if isinstance(v, list):
+        return " ".join([_ld_text(x) for x in v if x])
+    if isinstance(v, dict):
+        if v.get("text"):
+            return _clean(v.get("text"))
+        if v.get("name"):
+            return _clean(v.get("name"))
+    return ""
+
+
+def _visible_lines(html):
+    body = SCRIPT_RE.sub(" ", html)
+    body = re.sub(r"<(?:br|/p|/div|/li|/h\d)[^>]*>", "\n", body, flags=re.I)
+    body = TAG_STRIP.sub(" ", body)
+    body = html_lib.unescape(body)
+    lines = [re.sub(r"[ \t]+", " ", x).strip() for x in body.replace("\r", "").split("\n")]
+    return [x for x in lines if x and len(x) <= 120]
+
+
+def _lines_to_recipe(lines):
+    """본문 줄에서 재료·순서를 추측한다 (JSON-LD 가 없을 때)."""
+    ings, steps = [], []
+    for ln in lines:
+        if len(ings) < 24 and 2 <= len(ln) <= 40 and ING_LINE.match(ln) and not ln.endswith("다."):
+            ings.append(re.sub(r"^[-•·*]\s*", "", ln))
+        elif len(steps) < 20 and STEP_LINE.match(ln) and len(ln) >= 4:
+            steps.append(re.sub(r"^(?:\d{1,2}[.)]\s+|STEP\s*\d+[.)]?\s*)", "", ln))
+    return ings, steps
+
+
+def _parse_recipe_page(url):
+    html = _page_get(url)
+    meta = _meta_map(html)
+    nodes = _ld_nodes(html)
+
+    rec = None
+    for n in nodes:
+        if _ld_type(n, "recipe"):
+            rec = n
+            break
+
+    title = _clean((rec or {}).get("name") or "") or meta.get("og:title") or meta.get("twitter:title") or ""
+    title = re.sub(r"\s*[-|]\s*YouTube\s*$", "", title).strip()
+    if not title:
+        m = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
+        if m:
+            title = _clean(m.group(1)).split(" : ")[0].strip()
+
+    desc = _clean((rec or {}).get("description") or "") or meta.get("og:description") or ""
+    photo = ""
+    if rec:
+        img = rec.get("image")
+        if isinstance(img, list) and img:
+            img = img[0]
+        if isinstance(img, dict):
+            img = img.get("url")
+        photo = img or ""
+    photo = photo or meta.get("og:image") or meta.get("twitter:image") or ""
+
+    ings = []
+    if rec:
+        ings = [_clean(x) for x in (rec.get("recipeIngredient") or []) if _clean(x)]
+
+    steps = []
+    if rec:
+        ins = rec.get("recipeInstructions")
+        items = ins if isinstance(ins, list) else ([ins] if ins else [])
+        for it in items:
+            txt = _ld_text(it)
+            if txt:
+                steps.append(txt)
+
+    minutes = ""
+    dur = str((rec or {}).get("totalTime") or (rec or {}).get("cookTime") or (rec or {}).get("prepTime") or "")
+    m = ISO_DUR.search(dur)
+    if m and (m.group(1) or m.group(2)):
+        minutes = str(int(m.group(1) or 0) * 60 + int(m.group(2) or 0))
+
+    # 설명·본문에서 재료와 순서를 보강한다 (유튜브 설명란 포함)
+    body_lines = []
+    yt = YT_DESC.search(html)
+    if yt:
+        try:
+            body_lines = [_clean(x) for x in json.loads('"%s"' % yt.group(1)).split("\n")]
+        except Exception:
+            body_lines = []
+    body_lines += _visible_lines(html)
+    guess_ings, guess_steps = _lines_to_recipe([x for x in body_lines if x])
+    if not ings:
+        ings = guess_ings
+    if not steps:
+        steps = guess_steps
+
+    if not minutes:
+        m = re.search(r"(\d{1,3})\s*분", (title + " " + desc))
+        if m:
+            minutes = m.group(1)
+
+    return {
+        "title": title[:80],
+        "sub": desc[:80],
+        "minutes": minutes,
+        "ingredients": "\n".join(ings[:24]),
+        "steps": "\n".join(steps[:20]),
+        "photo": photo,
+        "source": urlparse(url).hostname or "",
+    }
+
+
+def _musinsa_by_goodsno(goods_no):
+    """무신사 상품 페이지가 403 으로 막힐 때 — 상품번호로 검색해 같은 상품을 찾는다."""
+    try:
+        rows = _musinsa_clothes(str(goods_no))
+    except Exception:
+        return None
+    for r in rows:
+        if str(goods_no) in (r.get("link") or ""):
+            return r
+    return rows[0] if rows else None
+
+
+def _parse_cloth_page(url):
+    host = (urlparse(url).hostname or "").lower()
+    try:
+        html = _page_get(url)
+    except Exception:
+        # 무신사 상품 페이지는 서버에서 바로 열리지 않는다(403) — 번호로 다시 찾는다
+        m = re.search(r"/products?/(\d{5,})", url)
+        if m and host.endswith("musinsa.com"):
+            row = _musinsa_by_goodsno(m.group(1))
+            if row:
+                return {
+                    "title": row.get("title", ""),
+                    "brand": row.get("brand", ""),
+                    "price": str(row.get("price") or ""),
+                    "photo": row.get("thumb", ""),
+                    "url": url,
+                    "cat": row.get("cat", "etc"),
+                    "source": host,
+                }
+        raise
+    meta = _meta_map(html)
+    nodes = _ld_nodes(html)
+
+    prod = None
+    for n in nodes:
+        if _ld_type(n, "product"):
+            prod = n
+            break
+
+    title = _clean((prod or {}).get("name") or "") or meta.get("og:title") or ""
+    title = re.sub(r"\s*[-|]\s*[^-|]{2,20}$", "", title).strip() or title
+    if not title:
+        m = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
+        if m:
+            title = _clean(m.group(1))
+
+    brand = ""
+    if prod:
+        b = prod.get("brand")
+        if isinstance(b, dict):
+            brand = _clean(b.get("name") or "")
+        elif isinstance(b, str):
+            brand = _clean(b)
+    brand = brand or meta.get("product:brand") or meta.get("og:site_name") or ""
+
+    photo = ""
+    if prod:
+        img = prod.get("image")
+        if isinstance(img, list) and img:
+            img = img[0]
+        if isinstance(img, dict):
+            img = img.get("url")
+        photo = img or ""
+    photo = photo or meta.get("og:image") or meta.get("twitter:image") or ""
+
+    price = ""
+    if prod:
+        off = prod.get("offers")
+        if isinstance(off, list) and off:
+            off = off[0]
+        if isinstance(off, dict):
+            price = off.get("price") or (off.get("lowPrice") or "")
+    price = str(price or meta.get("product:price:amount") or meta.get("og:price:amount") or "")
+    price = re.sub(r"[^0-9]", "", price)
+
+    return {
+        "title": title[:80],
+        "brand": brand[:40],
+        "price": price,
+        "photo": photo,
+        "url": url,
+        "cat": _cloth_cat(title, brand, meta.get("og:description") or ""),
+        "source": urlparse(url).hostname or "",
+    }
+
+
+
+def _photo_as_data(url, referer=""):
+    """og:image 같은 외부 그림을 서버에서 받아 dataURL 로 바꾼다.
+    (핫링크가 막힌 블로그·쇼핑몰 그림도 화면에 바로 뜨고, 오프라인 파일에도 담긴다)"""
+    if not url or not str(url).lower().startswith("http"):
+        return ""
+    try:
+        blob = _fetch_image(url, max_bytes=MAX_SOURCE, referer=referer or url)
+    except Exception:
+        blob = None
+    if not blob:
+        return ""
+    try:
+        return _encode_cover(blob) or ""
+    except Exception:
+        return ""
+
+
+@app.get("/api/parse-recipe")
+def parse_recipe():
+    url = _safe_url(request.args.get("url"))
+    if not url:
+        return jsonify(ok=False, note="주소를 확인해 주세요 (http/https)"), 400
+    try:
+        data = _parse_recipe_page(url)
+    except Exception:
+        return jsonify(ok=False, note="이 링크는 읽을 수 없어요. 직접 적어 주세요.")
+    if not data.get("title") and not data.get("ingredients") and not data.get("steps"):
+        return jsonify(ok=False, note="이 링크에서는 레시피를 찾지 못했어요.")
+    # 대표 사진은 서버가 미리 받아 dataURL 로 넘긴다 (블로그 핫링크 차단 회피)
+    data["photo"] = _photo_as_data(data.get("photo"), referer=url) or data.get("photo") or ""
+    data["ok"] = True
+    return jsonify(**data)
+
+
+@app.get("/api/parse-cloth-url")
+def parse_cloth_url():
+    url = _safe_url(request.args.get("url"))
+    if not url:
+        return jsonify(ok=False, note="주소를 확인해 주세요 (http/https)"), 400
+    try:
+        data = _parse_cloth_page(url)
+    except Exception:
+        return jsonify(ok=False, note="이 링크는 읽을 수 없어요. 직접 적어 주세요.")
+    if not data.get("title"):
+        return jsonify(ok=False, note="이 링크에서는 상품 정보를 찾지 못했어요.")
+    data["photo"] = _photo_as_data(data.get("photo"), referer=url) or data.get("photo") or ""
+    data["ok"] = True
+    return jsonify(**data)
 
 
 # ---------------------------------------------------------------- static files

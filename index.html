@@ -342,14 +342,14 @@
   .hs-tv{--glow-1:rgba(158,206,255,.58);--glow-2:rgba(74,132,224,.14);--glow-k:1.20}
   .hs-lp{--glow-1:rgba(255,214,158,.40);--glow-2:rgba(255,168,92,.09);--glow-k:.92}
 
-  /* 도트 거실 그림 기준 — 책장(0~22%) / 사진첩 액자(84~98%, 21~36%) /
-     TV(79~100%, 42~61%) / 턴테이블·LP(50~99%, 64~89%)
-     TV 아래끝 61% 와 LP 위 64% 사이에 3% 빈틈을 두어, LP(턴테이블)를 누를 때
-     TV 영상이 열리는 일이 없도록 경계를 나눈다. */
+  /* 도트 거실 그림 기준 — 책장(0~22%) / 앨범 액자(84~98%, 21~36%) /
+     TV(79~100%, 42~61%) / 턴테이블·LP 박스(62~99%, 70.5~91.5%)
+     TV 아래끝 61% 와 LP 위 70.5% 사이에 넓은 빈틈을 두고, 커피 테이블(가운데, ~62~70%)은
+     아예 비켜 둔다 — 탁자를 눌렀는데 음악이 열리지 않도록. */
   .hs-shelf{left:0%;top:8%;width:22%;height:55%}
   .hs-photo{left:84%;top:21%;width:14%;height:15%}
   .hs-tv{left:79%;top:42%;width:21%;height:19%}
-  .hs-lp{left:50%;top:64%;width:49%;height:25%}
+  .hs-lp{left:62%;top:70.5%;width:37%;height:21%}
   /* 액자와 LP는 누르는 자리만 남기고, 빛은 아래 .lights 층이 그린다 */
   .hs-photo::after,.hs-lp::after{opacity:0}
   .hs-photo:active::after,.hs-lp:active::after{opacity:.14}
@@ -974,6 +974,24 @@
   .confirm-box p{font-size:12.5px;line-height:1.65;color:var(--ink-2)}
   .confirm-box-row{display:flex;gap:20px;margin-top:12px}
 
+  /* ---------------- MAZT 인앱 확인 팝업 ----------------
+     브라우저 기본 confirm() 은 앱 결을 깨서 쓰지 않는다. 화면 가운데에 종이 카드 한 장을
+     띄우고, 아래에 취소 / 하기 두 버튼만 둔다. (중복 영화 추가 확인 등) */
+  .mz-dlg{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:28px 22px}
+  .mz-dlg[hidden]{display:none}
+  .mz-dlg-bd{position:absolute;inset:0;background:rgba(10,8,6,.58)}
+  .mz-dlg-card{
+    position:relative;width:100%;max-width:326px;border-radius:16px;
+    background:var(--card);border:1px solid var(--line-2);
+    padding:26px 22px 14px;box-shadow:0 22px 54px rgba(0,0,0,.34);
+    animation:mzDlgIn .22s ease-out both;
+  }
+  @keyframes mzDlgIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+  .mz-dlg-t{margin:0;font-size:13.5px;line-height:1.8;color:var(--ink);white-space:pre-line;text-align:center}
+  .mz-dlg-act{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:22px}
+  .mz-dlg-act .btn{padding:8px 2px}
+  @media (prefers-reduced-motion: reduce){ .mz-dlg-card{animation:none} }
+
   .aud{display:flex;flex-direction:column;gap:9px;margin-top:18px}
   .aud audio{width:100%;height:34px}
   .aud-link{
@@ -1594,6 +1612,111 @@
   .rc-detail-photo{width:100%;aspect-ratio:16/10;border-radius:12px;overflow:hidden;background:var(--paper-2);margin:0 0 16px}
   .rc-detail-photo img{width:100%;height:100%;object-fit:cover;display:block}
 
+  /* ---------------- 레시피 — 링크로 채우기 · 재료 체크 · 인분 · 입맛 팁 ---------------- */
+  .rf-link{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+  .rf-link input{
+    flex:1;min-width:0;appearance:none;border:1px solid var(--line-2);border-radius:10px;
+    background:var(--field);color:var(--ink);font-family:var(--sans);font-size:12px;
+    padding:9px 11px;
+  }
+  .rf-link .btn{white-space:nowrap;font-size:11.5px}
+  .rv-top{display:flex;align-items:flex-start;gap:12px;margin:0 0 4px}
+  .rv-kicker{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase}
+  .rv-title{font-size:21px;line-height:1.35;color:var(--ink);margin:6px 0 2px}
+  .rv-sub{font-size:12px;color:var(--ink-3);margin:0 0 14px}
+  .rv-serv{display:flex;align-items:center;gap:8px;margin:16px 0 10px;flex-wrap:wrap}
+  .rv-serv>em{font-style:normal;font-size:11px;letter-spacing:.06em;color:var(--ink-3);margin-right:2px}
+  .rv-serv button{
+    appearance:none;border:1px solid var(--line-2);background:transparent;border-radius:999px;
+    color:var(--ink-2);font-family:var(--sans);font-size:11px;padding:5px 11px;cursor:pointer;
+  }
+  .rv-serv button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .rv-ings{display:flex;flex-direction:column;gap:2px;margin:0 0 6px}
+  .rv-ing{
+    display:flex;align-items:baseline;justify-content:space-between;gap:12px;width:100%;
+    appearance:none;border:0;background:transparent;cursor:pointer;text-align:left;
+    padding:8px 2px;border-bottom:1px solid var(--line);
+  }
+  .rv-ing:last-child{border-bottom:0}
+  .rv-ing-n{font-size:12.5px;color:var(--ink);line-height:1.5}
+  .rv-ing-a{font-family:var(--mono);font-size:10.5px;color:var(--accent);white-space:nowrap}
+  .rv-ing.on .rv-ing-n,.rv-ing.on .rv-ing-a{text-decoration:line-through;color:var(--ink-3);opacity:.62}
+  .rv-ing.on .rv-ing-n::before{content:'✓ ';text-decoration:none;color:var(--accent);opacity:.9}
+  .rv-steps{margin:6px 0 0;padding:0;list-style:none;counter-reset:rv}
+  .rv-steps li{counter-increment:rv;position:relative;padding-left:20px;margin-top:8px;font-size:12.5px;line-height:1.7;color:var(--ink-2)}
+  .rv-steps li::before{content:counter(rv);position:absolute;left:0;top:0;font-family:var(--mono);font-size:9.5px;color:var(--ink-3);line-height:2.2}
+  .rv-tip{
+    margin:20px 0 4px;padding:14px 15px;border-radius:12px;
+    border:1px dashed var(--line-2);background:linear-gradient(180deg, rgba(160,106,56,.06), rgba(160,106,56,0));
+  }
+  .rv-tip b{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--accent);text-transform:uppercase;margin-bottom:7px}
+  .rv-tip p{margin:0;font-size:12.5px;line-height:1.8;color:var(--ink)}
+  .rv-tip p::before{content:'“'}
+  .rv-tip p::after{content:'”'}
+  .rv-acts{display:flex;justify-content:flex-end;gap:18px;margin-top:18px}
+  .rv-empty{font-size:12px;color:var(--ink-3);padding:8px 0}
+
+  /* ---------------- 운동 기록장 — PR · 복사 · 휴식 타이머 ---------------- */
+  .wo-rest{display:flex;align-items:center;gap:8px;margin:0 0 18px}
+  .wo-rest>em{font-style:normal;font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase;margin-right:2px}
+  .wo-rest button{
+    appearance:none;border:1px solid var(--line-2);background:transparent;border-radius:999px;
+    color:var(--ink-2);font-family:var(--sans);font-size:11px;padding:5px 12px;cursor:pointer;
+  }
+  .wo-rest button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .rest-pill{
+    position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:9500;display:flex;align-items:center;gap:10px;
+    background:rgba(20,16,12,.9);color:#F6EEDF;border:1px solid rgba(246,238,223,.18);
+    border-radius:999px;padding:9px 12px 9px 14px;box-shadow:0 14px 34px rgba(0,0,0,.4);
+    font-family:var(--mono);
+  }
+  .rest-pill[hidden]{display:none}
+  .rest-pill b{font-size:14px;font-weight:500;letter-spacing:.04em;min-width:42px;text-align:center}
+  .rest-pill .rp-dot{width:6px;height:6px;border-radius:50%;background:#FFC078;animation:rpPulse 1.6s ease-in-out infinite}
+  .rest-pill.done .rp-dot{animation:none;background:#8FCF9B}
+  .rest-pill button{appearance:none;border:0;background:transparent;color:rgba(246,238,223,.6);font-size:16px;line-height:1;cursor:pointer;padding:0 2px}
+  @keyframes rpPulse{0%,100%{opacity:.45}50%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){ .rest-pill .rp-dot{animation:none} }
+  .wo-pr-wrap{margin:0 0 20px}
+  .wo-pr-h{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
+  .wo-pr-h em{font-style:normal;font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase}
+  .wo-pr-h span{font-size:10.5px;color:var(--ink-3)}
+  .wo-prlist{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .wo-prlist::-webkit-scrollbar{display:none}
+  .wo-prc{
+    flex:0 0 auto;min-width:152px;max-width:220px;border:1px solid var(--line-2);border-radius:12px;
+    padding:11px 13px;background:linear-gradient(180deg, rgba(160,106,56,.07), rgba(160,106,56,0));
+  }
+  .wo-prc .k{display:block;font-size:9px;letter-spacing:.14em;color:var(--accent);font-family:var(--mono);text-transform:uppercase}
+  .wo-prc .n{display:block;font-size:12px;color:var(--ink);margin:5px 0 3px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .wo-prc .v{display:block;font-family:var(--mono);font-size:11px;color:var(--ink-2);white-space:nowrap}
+  .wo-prc .d{display:block;font-family:var(--mono);font-size:9px;color:var(--ink-3);margin-top:4px;white-space:nowrap}
+  .wo-side{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto}
+  .wo-hint{margin:6px 0 0;font-size:11px;line-height:1.6;color:var(--ink-3)}
+  .wo-hint b{color:var(--accent);font-weight:500;font-family:var(--mono);font-size:10.5px}
+  .wo-copy{
+    appearance:none;border:1px solid var(--line-2);background:transparent;border-radius:999px;
+    color:var(--ink-2);font-family:var(--sans);font-size:10.5px;padding:5px 10px;cursor:pointer;white-space:nowrap;
+  }
+  .wo-side .wo-del{padding:4px 2px}
+  .wo-copy:active{opacity:.55}
+
+  /* ---------------- 옷장 — 코디 태그 · 위시 이동 ---------------- */
+  .of-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .of-tags button{
+    appearance:none;border:1px solid var(--line-2);background:transparent;border-radius:999px;
+    color:var(--ink-2);font-family:var(--sans);font-size:11px;padding:5px 11px;cursor:pointer;
+  }
+  .of-tags button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .wd-cell{display:flex;flex-direction:column;gap:6px}
+  .wd-mini{
+    appearance:none;border:1px solid var(--line-2);background:transparent;border-radius:999px;
+    color:var(--ink-2);font-family:var(--sans);font-size:10.5px;padding:6px 10px;cursor:pointer;
+  }
+  .wd-mini:active{opacity:.55}
+  .of-pick button .badge-w{position:absolute;left:4px;top:4px;font-size:8px;letter-spacing:.06em;color:var(--accent)}
+
 </style>
 </head>
 <body>
@@ -1624,6 +1747,8 @@
   <section class="view" id="view-detail" hidden></section>
   <section class="view" id="view-quotes" hidden></section>
   <section class="view" id="view-album" hidden></section>
+  <section class="view" id="view-recipes" hidden></section>
+  <section class="view" id="view-workouts" hidden></section>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1837,7 +1962,7 @@
     <div class="set-row col" id="recWrap" style="border-top:1px solid var(--line);padding-top:16px">
       <div class="set-label">
         <span>내 기록 백업 · 불러오기 (.json)</span>
-        <em>책 · LP · 영화 · 문구 · 옷장 · 코디 · 레시피 · 운동 기록 · 설정을 담아요. 사진첩 사진은 서버에 있어서 파일에 담기지 않아요.</em>
+        <em>책 · LP · 영화 · 문구 · 옷장 · 코디 · 레시피 · 운동 기록 · 설정을 담아요. 앨범 사진은 서버에 있어서 파일에 담기지 않아요.</em>
       </div>
       <div class="set-dl" id="recBox">
         <button class="btn" data-act="export-records">내 기록 백업 저장 (.json)</button>
@@ -1933,6 +2058,10 @@
       <h2 id="wearHead">옷</h2>
       <button class="btn" data-act="close-wear">닫기</button>
     </div>
+    <div class="rf-link">
+      <input id="wearLink" type="text" maxlength="500" placeholder="상품 링크 붙여넣기 (무신사·브랜드몰)" autocomplete="off" inputmode="url">
+      <button class="btn" type="button" data-act="wear-fetch">불러오기</button>
+    </div>
     <div class="draft">
       <button type="button" class="wd-shot-prev" id="wearShot" data-act="wear-file" aria-label="사진 올리기"><span>사진</span></button>
       <div class="draft-side">
@@ -1966,7 +2095,10 @@
       <button class="btn" data-act="close-outfit">닫기</button>
     </div>
     <label class="fld"><span>코디 이름</span><input id="ofTitle" type="text" maxlength="50" placeholder="예: 검정 팬츠 + 니트" autocomplete="off"></label>
-    <label class="fld"><span>상황</span><input id="ofWhen" type="text" maxlength="40" placeholder="예: 회사 · 주말 외출 · 비 오는 날" autocomplete="off"></label>
+    <div class="fld"><span>상황 · 태그</span>
+      <div class="of-tags" id="ofTags"></div>
+      <input id="ofWhen" type="text" maxlength="40" placeholder="직접 적기 (예: 비 오는 날)" autocomplete="off">
+    </div>
     <div class="fld"><span>옷 고르기</span><div id="ofPick"></div></div>
     <label class="fld"><span>한 줄 메모</span><textarea id="ofMemo" rows="2" placeholder="왜 이 조합인지, 신발은 뭘 신는지 (선택)"></textarea></label>
     <div class="sheet-actions" style="justify-content:space-between">
@@ -1976,20 +2108,20 @@
   </div>
 </div>
 
-<!-- 레시피북 -->
-<div class="sheet-wrap" id="recipeSheet" hidden>
-  <div class="sheet-backdrop" data-act="close-recipes"></div>
-  <div class="sheet wd-sheet" role="dialog" aria-modal="true" aria-labelledby="recipeHead">
+<!-- 레시피 한 장 보기 — 재료 체크 · 인분 · 내 입맛 팁 -->
+<div class="sheet-wrap" id="recipeView" hidden>
+  <div class="sheet-backdrop" data-act="close-recipe-view"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rvHead">
     <div class="grab"></div>
     <div class="sheet-head">
-      <h2 id="recipeHead">레시피북</h2>
-      <button class="btn" data-act="close-recipes">닫기</button>
+      <h2 id="rvHead">레시피</h2>
+      <button class="btn" data-act="close-recipe-view">닫기</button>
     </div>
-    <div id="recipeBody"></div>
+    <div id="rvBody"></div>
   </div>
 </div>
 
-<!-- 레시피 쓰기 · 고치기 -->
+<!-- 레시피북 — 주방에서 독립 페이지로 열린다(시트 아님). 이 시트는 레시피 쓰기·고치기만 맡는다 -->
 <div class="sheet-wrap" id="recipeForm" hidden>
   <div class="sheet-backdrop" data-act="close-recipe-form"></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="rfHead">
@@ -1999,6 +2131,10 @@
       <button class="btn" data-act="close-recipe-form">닫기</button>
     </div>
     <div class="rc-detail-photo" id="rfShotWrap" hidden><img id="rfShot" alt=""></div>
+    <div class="rf-link">
+      <input id="rfLink" type="text" maxlength="500" placeholder="유튜브·블로그 링크 붙여넣기" autocomplete="off" inputmode="url">
+      <button class="btn" type="button" data-act="rf-fetch">자동 채우기</button>
+    </div>
     <div class="sheet-actions" style="justify-content:flex-start;gap:18px;margin:0 0 14px">
       <button class="btn link" data-act="rf-file">사진 올리기</button>
       <button class="btn link danger" data-act="rf-photo-clear" id="rfClear" hidden>사진 지우기</button>
@@ -2010,6 +2146,7 @@
     <label class="fld"><span>조리 순서</span><textarea id="rfSteps" rows="5" placeholder="한 줄에 하나씩&#10;팬에 기름을 두르고 마늘을 볶는다&#10;물을 넣고 면을 삶는다"></textarea></label>
     <label class="fld"><span>사진 주소 (선택)</span><input id="rfPhotoUrl" type="text" maxlength="400" placeholder="https://…" autocomplete="off"></label>
     <label class="fld"><span>메모</span><textarea id="rfMemo" rows="2" placeholder="다음엔 이렇게 (선택)"></textarea></label>
+    <label class="fld"><span>내 입맛 팁</span><textarea id="rfTip" rows="2" placeholder="직접 해 보고 느낀 점 — 불 세기, 간, 대체 재료 (선택)"></textarea></label>
     <div class="sheet-actions" style="justify-content:space-between">
       <button class="btn link danger" data-act="recipe-del" id="rfDel" hidden>삭제</button>
       <button class="btn primary" data-act="recipe-save">저장</button>
@@ -2017,13 +2154,13 @@
   </div>
 </div>
 
-<!-- 홈짐 — 운동 기록장 -->
+<!-- 홈짐 — 운동 기록 쓰기·고치기 (목록은 독립 페이지 view-workouts) -->
 <div class="sheet-wrap" id="workoutSheet" hidden>
   <div class="sheet-backdrop" data-act="close-workouts"></div>
   <div class="sheet wd-sheet" role="dialog" aria-modal="true" aria-labelledby="woHead">
     <div class="grab"></div>
     <div class="sheet-head">
-      <h2 id="woHead">운동 기록장</h2>
+      <h2 id="woHead">운동 기록</h2>
       <button class="btn" data-act="close-workouts">닫기</button>
     </div>
     <div id="woBody"></div>
@@ -2051,6 +2188,25 @@
 <input type="file" id="cardFile" accept="image/*" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
 <input type="file" id="recFile" accept=".json,application/json" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
 <audio id="bgm" preload="none" playsinline aria-hidden="true"></audio>
+
+<!-- 휴식 타이머 — 운동 기록장에서 켜면 시트 위에도 떠 있는다 -->
+<div class="rest-pill" id="restPill" hidden>
+  <span class="rp-dot" aria-hidden="true"></span>
+  <b id="restLeft">1:00</b>
+  <button type="button" data-act="rest-stop" aria-label="타이머 끄기">×</button>
+</div>
+
+<!-- MAZT 인앱 확인 팝업 — 브라우저 confirm() 대신 -->
+<div class="mz-dlg" id="mzDlg" hidden>
+  <div class="mz-dlg-bd" data-act="dlg-cancel"></div>
+  <div class="mz-dlg-card" role="dialog" aria-modal="true" aria-labelledby="mzDlgText">
+    <p class="mz-dlg-t" id="mzDlgText"></p>
+    <div class="mz-dlg-act">
+      <button class="btn" data-act="dlg-cancel" id="mzDlgCancel">취소</button>
+      <button class="btn primary" data-act="dlg-ok" id="mzDlgOk">추가하기</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -2189,7 +2345,18 @@
     blur: {m:'room-night-blur.png',    f:'room-night-f-blur.png'},
     jaeseok: {m:'room-night-jaeseok.png', f:'room-night-f-jaeseok.png'}
   };
-  var ROOM_VER = '?v=20261216b';
+  var ROOM_VER = '?v=20261217a';
+  /* 주방·홈짐 — 설정의 남자방/여자방에 맞춰 바에 앉아 있는 / 벤치프레스 중인 아바타가
+     그려진 방 그림을 쓴다(거실 소파 아바타와 같은 방식). 그림 크기는 864x1536 좌표계 그대로. */
+  var ROOM_AVATAR = {
+    kitchen: {m:'kitchen-m.png', f:'kitchen-f.png'},
+    homegym: {m:'homegym-m.png', f:'homegym-f.png'}
+  };
+  function avatarRoomSrc(room){
+    var set = ROOM_AVATAR[room] || ROOM_AVATAR.kitchen;
+    var f = settings.cast === 'f' ? set.f : set.m;
+    return asset(f);
+  }
   /* 크리스마스 트리 전구 오버레이 — 기본 방 그림(864x1536)과 같은 좌표계의 투명 PNG */
   var TREE_VER = '?v=20261214d';
   var TREE_IMG = {off:'tree-off.png', on:'tree-on.png'};
@@ -2201,7 +2368,7 @@
      불(전구) 스위치가 켜져 있으면 창이 있는 네 방 모두, 그 방 창틀 모양에 맞춰 만든
      투명 PNG 를 방 그림 위에 얹는다. 스타일 1 = 알록달록 작은 전구, 2 = 웜골드 커튼형.
      거실은 트리 전구 오버레이(tree-on/off)도 그대로 함께 켜진다. */
-  var LIGHTS_VER = '?v=20261216b';
+  var LIGHTS_VER = '?v=20261217a';
   var LIGHTS_IMG = {
     living:  {1:'lights1-living.png',  2:'lights2-living.png'},
     bedroom: {1:'lights1-bedroom.png', 2:'lights2-bedroom.png'},
@@ -2297,7 +2464,8 @@
     living:  {x:327, y:1416, s:1.00},
     bedroom: {x:424, y:1382, s:1.02},
     kitchen: {x:296, y:1470, s:0.92},
-    homegym: {x:404, y:1300, s:0.90}
+    /* 홈짐 — 매트 앞이 아니라 하단 앞쪽 마룻바닥. 벤치 앞 빈 바닥에 앉아 있게 */
+    homegym: {x:345, y:1436, s:0.90}
   };
   function petKind(){
     return (settings.pet === 'corgi' || settings.pet === 'cat') ? settings.pet : '';
@@ -2720,6 +2888,32 @@
   }
 
   var svgUid = 0;
+
+  /* ================= 인앱 확인 팝업 =================
+     두 버튼짜리 한 줄 확인은 모두 이걸 쓴다. 무거운 sheet 를 열지 않는다. */
+  var dlgOnOk = null;
+  function askDialog(text, okLabel, onOk){
+    var wrap = $('#mzDlg');
+    if(!wrap) return;
+    var t = $('#mzDlgText');
+    if(t) t.textContent = String(text || '');
+    var ok = $('#mzDlgOk');
+    if(ok) ok.textContent = okLabel || '추가하기';
+    var cc = $('#mzDlgCancel');
+    if(cc) cc.textContent = '취소';
+    dlgOnOk = onOk || null;
+    wrap.hidden = false;
+    if(ok){ try{ ok.focus({preventScroll:true}); }catch(e){} }
+  }
+  function closeDialog(ok){
+    var wrap = $('#mzDlg');
+    if(!wrap || wrap.hidden) return;
+    var fn = dlgOnOk;
+    dlgOnOk = null;
+    wrap.hidden = true;
+    /* 콜백은 화면을 닫은 뒤에 부른다 — 팝업이 남은 채로 다음 시트가 열리지 않게 */
+    if(ok && fn){ try{ fn(); }catch(e){} }
+  }
 
   function splitTitleLines(text, cap, maxLines){
       var words = String(text || '').split(/\s+/).filter(Boolean);
@@ -3172,7 +3366,7 @@
   var ROOM_ORDER = ['bedroom', 'living', 'kitchen', 'homegym'];
   var ROOM_LABEL = {bedroom:'침실', living:'거실', kitchen:'주방', homegym:'홈짐'};
   var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym'};
-  var ASSET_VER = '?v=20261216b';
+  var ASSET_VER = '?v=20261217a';
   function asset(src){
     if(window.__MAZT_FILE__ || String(src).indexOf('data:') === 0) return src;
     return src + ASSET_VER;
@@ -3232,7 +3426,7 @@
     return '<section class="room" id="roomKit" data-room="kitchen">' +
       '<div class="room-bg" aria-hidden="true"></div>' +
       '<div class="stage' + (settings.xmasTree ? ' lit' : '') + '" id="stageKit">' +
-        '<img class="rimg" src="' + asset('kitchen.png') + '" alt="">' +
+        '<img class="rimg" src="' + avatarRoomSrc('kitchen') + '" alt="">' +
         lightsOverlayHTML('kitchen') +
         petOverlayHTML('kitchen') +
         '<div class="lofi-tint" aria-hidden="true"></div>' +
@@ -3247,7 +3441,7 @@
     return '<section class="room" id="roomGym" data-room="homegym">' +
       '<div class="room-bg" aria-hidden="true"></div>' +
       '<div class="stage' + (settings.xmasTree ? ' lit' : '') + '" id="stageGym">' +
-        '<img class="rimg" src="' + asset('homegym.png') + '" alt="">' +
+        '<img class="rimg" src="' + avatarRoomSrc('homegym') + '" alt="">' +
         lightsOverlayHTML('homegym') +
         petOverlayHTML('homegym') +
         '<div class="lofi-tint" aria-hidden="true"></div>' +
@@ -3275,7 +3469,7 @@
         '<div class="film" aria-hidden="true"></div>' +
         '<div class="lights" aria-hidden="true">' + lightsSvg() + '</div>' +
         '<button class="hs hs-shelf" data-act="open-books" data-glow="shelf" aria-label="책"></button>' +
-        '<button class="hs hs-photo" data-act="open-photos" data-glow="frame" aria-label="사진첩"></button>' +
+        '<button class="hs hs-photo" data-act="open-photos" data-glow="frame" aria-label="앨범"></button>' +
         '<button class="hs hs-tv" data-act="open-movies" data-glow="tv" aria-label="영상"></button>' +
         '<button class="hs hs-lp" data-act="open-lps" data-glow="lp" aria-label="음악"></button>' +
       '</div>' + footHTML('living') +
@@ -3585,7 +3779,7 @@
     });
   }
   function showOnly(id, keepRoom){
-    ['view-room','view-collection','view-detail','view-quotes','view-album'].forEach(function(v){
+    ['view-room','view-collection','view-detail','view-quotes','view-album','view-recipes','view-workouts'].forEach(function(v){
       var el = $('#' + v);
       if(!el) return;
       if(v === 'view-room' && keepRoom){ el.hidden = false; return; }
@@ -3688,6 +3882,8 @@
     else if(state.view === 'detail') renderDetail();
     else if(state.view === 'quotes') renderQuotes();
     else if(state.view === 'album') renderAlbum();
+    else if(state.view === 'recipes') renderRecipes();
+    else if(state.view === 'workouts') renderWorkouts();
     else renderRoom();
   }
 
@@ -4831,8 +5027,19 @@
     if(vr) vr.classList.toggle('cast-f', v === 'f');
     roomSync();
     roomPreloadSoon();
+    paintRoomCast();
     /* 침대에 누운 채로 성별을 바꾸면 그 자리에서 남자/여자 그림이 갈아 끼워진다 */
     if(state.bedPhone) paintBedImage(true);
+  }
+
+  /* 주방·홈짐 방 그림 — 성별을 바꾸면 아바타가 그려진 그림으로 갈아 끼운다 */
+  function paintRoomCast(){
+    [['#roomKit', 'kitchen'], ['#roomGym', 'homegym']].forEach(function(pair){
+      var img = $(pair[0] + ' .rimg');
+      if(!img) return;
+      var want = avatarRoomSrc(pair[1]);
+      if(img.getAttribute('src') !== want) img.setAttribute('src', want);
+    });
   }
 
   /* ================= 앱 파일(.html) 내보내기 =================
@@ -4846,8 +5053,11 @@
     ['bedroom.png', 'image/png'],
     ['bedroom-phone-m.png', 'image/png'],
     ['bedroom-phone-f.png', 'image/png'],
-    ['kitchen.png', 'image/png'],
-    ['homegym.png', 'image/png'],
+    /* 주방·홈짐은 남/여 아바타가 들어간 그림을 쓴다 (예전 kitchen.png·homegym.png 는 참고용) */
+    ['kitchen-m.png', 'image/png'],
+    ['kitchen-f.png', 'image/png'],
+    ['homegym-m.png', 'image/png'],
+    ['homegym-f.png', 'image/png'],
     ['lights1-living.png', 'image/png'],
     ['lights2-living.png', 'image/png'],
     ['lights1-living-thumb.png', 'image/png'],
@@ -4875,7 +5085,7 @@
 
   function cleanDocHtml(){
     var doc = document.documentElement.cloneNode(true);
-    ['view-room', 'view-collection', 'view-detail', 'view-quotes', 'view-album'].forEach(function(id){
+    ['view-room', 'view-collection', 'view-detail', 'view-quotes', 'view-album', 'view-recipes', 'view-workouts'].forEach(function(id){
       var el = doc.querySelector('#' + id);
       if(el){
         el.innerHTML = '';
@@ -5011,7 +5221,7 @@
       var note = $('#dlNote');
       if(note){
         note.textContent = mode === 'backup'
-          ? '내 책·LP·영화·문구·사진첩이 파일 안에 함께 담겼어요. 파일을 열면 그대로 이어져요.'
+          ? '내 책·LP·영화·문구·앨범이 파일 안에 함께 담겼어요. 파일을 열면 그대로 이어져요.'
           : '기록은 비우고 깨끗한 원본으로 만들었어요. 파일을 열면 처음 상태에서 시작해요.';
         if(dropped) note.textContent += ' (사진 ' + dropped + '장은 용량이 커서 빠졌어요)';
       }
@@ -5126,7 +5336,7 @@
     setTimeout(function(){ try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(e){} }, 5000);
     if(box){ box.innerHTML = REC_BOX_DEFAULT; }
     if(note){
-      note.textContent = recSummary(c) + '를 담아 저장했어요. 사진첩 사진은 파일에 담기지 않아요.';
+      note.textContent = recSummary(c) + '를 담아 저장했어요. 앨범 사진은 파일에 담기지 않아요.';
     }
     toast('기록 백업 파일을 만들었어요');
   }
@@ -5317,7 +5527,7 @@
 
   function openAlbum(){
     flushPending();
-    state.photoFolder = state.photoFolder || 'all';
+    state.photoFolder = 'all';
     state.photoOrder = false;
     leaveRoom(function(keepRoom){
       state.view = 'album';
@@ -5331,49 +5541,22 @@
     });
   }
 
+  /* 앨범 — 사진첩이 아니라 ‘앨범’ 한 권. 여행·레시피·일상 폴더 구분은 걷어냈고,
+     담은 사진은 한 줄기 목록으로만 보인다. (예전에 저장된 folder: 값은 지우지 않고 그대로 둔다) */
   function renderAlbum(){
     ensurePhotoOrder();
-    var folders = getFolders();
-    var cur = state.photoFolder || 'all';
-    if(!folders.some(function(f){ return f.id === cur; })) cur = 'all';
-    state.photoFolder = cur;
-    var all = getPhotos();
-    var photos = all.filter(function(p){ return cur === 'all' || (p.folder || 'all') === cur; });
+    var photos = getPhotos();
     var ordering = !!state.photoOrder;
-
-    var chips = folders.map(function(f){
-      var chip = '<button class="al-chip' + (f.id === cur ? ' on' : '') + '" data-act="album-folder" data-id="' + esc(f.id) + '">' + esc(f.name) + '</button>';
-      if(!ordering || f.id === 'all') return chip;
-      return '<span class="al-mv-wrap">' + chip +
-        '<button class="mv" data-act="folder-move" data-id="' + esc(f.id) + '" data-dir="-1" aria-label="폴더 앞으로">◀</button>' +
-        '<button class="mv" data-act="folder-move" data-id="' + esc(f.id) + '" data-dir="1" aria-label="폴더 뒤로">▶</button>' +
-      '</span>';
-    }).join('') + '<button class="al-chip ghost" data-act="album-new-folder">＋ 새 폴더</button>';
 
     var tools = '<div class="al-tools"><span>' + photos.length + '장</span>' +
       (photos.length > 1
         ? '<button class="btn' + (ordering ? ' on' : '') + '" data-act="album-order">' + (ordering ? '순서 완료' : '순서 편집') + '</button>'
         : '') +
-      (cur !== 'all'
-        ? (state.folderConfirm
-            ? '<span>‘' + esc(folderName(cur)) + '’ 폴더를 지울까요? 사진은 전체로 옮겨요.</span>' +
-              '<button class="btn danger" data-act="album-confirm-del-folder">지우기</button>' +
-              '<button class="btn" data-act="album-cancel-del-folder">취소</button>'
-            : '<button class="btn" data-act="album-del-folder">폴더 지우기</button>')
-        : '') +
       '</div>';
-
-    var newFolder = state.newFolder
-      ? '<div class="al-new"><input id="folderName" type="text" maxlength="12" placeholder="폴더 이름 (예: 카페)" autocomplete="off"><button class="btn primary" data-act="album-create-folder">만들기</button></div>'
-      : '';
 
     var body;
     if(!photos.length){
-      body = '<div class="al-empty"><p>' +
-        (cur === 'all'
-          ? '아직 담긴 사진이 없어요.<br>여행, 레시피, 일상… 마음에 드는 순간을 모아 보세요.'
-          : '이 폴더는 아직 비어 있어요.') +
-        '</p><button class="btn primary" data-act="album-add">＋ 사진 추가</button></div>';
+      body = '<div class="al-empty"><p>아직 담긴 사진이 없어요.<br>마음에 드는 순간을 한 장씩 모아 보세요.</p></div>';
     } else {
       body = '<div class="al-grid">' + photos.map(function(p, i){
         var ttl = (p.title && String(p.title).trim()) ? String(p.title).trim() : '';
@@ -5397,29 +5580,25 @@
       '<div class="page">' +
         '<div class="page-head">' +
           '<button class="ico" data-act="go-room" aria-label="거실로">←</button>' +
-          '<h1>사진첩</h1>' +
-          '<button class="add-min" data-act="album-add">＋ 사진</button>' +
+          '<h1>앨범</h1>' +
+          '<button class="add-min" data-act="album-add">+ 추가</button>' +
         '</div>' +
-        '<div class="al-chips">' + chips + '</div>' +
-        newFolder + tools + body +
+        tools + body +
       '</div>';
-    setBrand('사진첩', true);
+    setBrand('앨범', true);
   }
 
+  /* 사진 한 장 보기 — 앨범은 폴더를 쓰지 않으므로 폴더 고르는 줄은 숨긴다 */
   function paintAlbumFolders(){
-    var p = getPhoto(state.photoId);
-    var cur = (p && p.folder) || 'all';
     var box = $('#alFolders');
     if(!box) return;
-    box.innerHTML = getFolders().map(function(f){
-      return '<button class="al-chip' + (f.id === cur ? ' on' : '') + '" data-act="album-set-folder" data-id="' + esc(f.id) + '">' + esc(f.name) + '</button>';
-    }).join('');
+    box.innerHTML = '';
+    box.hidden = true;
   }
 
   /* 순서 바꾸기 — 보이는 차례 안에서 이웃과 자리를 맞바꿔요 */
   function movePhoto(id, dir){
-    var cur = state.photoFolder || 'all';
-    var list = getPhotos().filter(function(p){ return cur === 'all' || (p.folder || 'all') === cur; });
+    var list = getPhotos();
     var i = -1, k;
     for(k = 0; k < list.length; k++){ if(list[k].id === id){ i = k; break; } }
     if(i < 0) return;
@@ -5851,7 +6030,7 @@
         '<div class="page-head">' +
           '<button class="ico" data-act="go-room" aria-label="거실로">←</button>' +
           '<h1>' + esc(head.t) + '</h1>' +
-          '<button class="add-min" data-act="add-' + kind + '">＋ ' + esc(meta.addLabel) + '</button>' +
+          '<button class="add-min" data-act="add-' + kind + '">+ 추가</button>' +
         '</div>' +
         tabsHTML +
         (all.length ? collSearchHTML(kind) : '') +
@@ -8445,6 +8624,24 @@
       (it.price ? '<span class="wd-p">' + esc(priceText(it.price)) + '</span>' : '') +
     '</button>';
   }
+  /* 위시리스트 카드는 아래에 ‘구매 완료’ 한 줄을 더 둔다 — 한 번 누르면 있는 옷으로 옮겨진다 */
+  function wearCellHTML(it, wish){
+    if(!wish) return wearCardHTML(it);
+    return '<div class="wd-cell">' + wearCardHTML(it) +
+      '<button type="button" class="wd-mini" data-act="wish-buy" data-id="' + esc(it.id) + '">구매 완료 · 있는 옷으로</button>' +
+    '</div>';
+  }
+  /* 위시리스트 → 있는 옷 */
+  function wishBuy(id){
+    var it = getWear(id);
+    if(!it){ return; }
+    lsDel(WEAR_WISH + id);
+    it.wish = false;
+    it.updatedAt = nowISO();
+    if(!saveWear(it)){ it.wish = true; saveWear(it); toast('저장 공간이 모자라요'); return; }
+    paintCloset();
+    toast('‘' + (it.title || '옷') + '’을 있는 옷으로 옮겼어요');
+  }
   function closetBodyHTML(){
     var html = closetTabsHTML();
     if(state.closetTab === 'outfit'){
@@ -8465,10 +8662,10 @@
         ? '아직 담아 둔 것이 없어요.<br>찾고 있는 옷을 검색해서 담거나 직접 적어 두세요.'
         : '옷장이 비어 있어요.<br>위에서 제품을 찾아 담거나, 직접 적어 넣어 보세요.') + '</div>';
     } else {
-      html += '<div class="wd-grid">' + items.map(wearCardHTML).join('') + '</div>';
+      html += '<div class="wd-grid">' + items.map(function(it){ return wearCellHTML(it, wish); }).join('') + '</div>';
     }
     html += '<div class="wd-more"><button class="btn link" data-act="wear-new" data-to="' +
-      (wish ? 'wish' : 'wear') + '">＋ 직접 적기</button></div>';
+      (wish ? 'wish' : 'wear') + '">+ 추가</button></div>';
     return html;
   }
   function outfitCardHTML(o){
@@ -8633,7 +8830,38 @@
     };
     if(!wearDraft.cat) wearDraft.cat = 'etc';
     fillWearForm();
+    if($('#wearLink')) $('#wearLink').value = '';
     openSheetEl('wearSheet');
+  }
+  /* 상품 링크로 옷 정보 채우기 — 서버가 OpenGraph·JSON-LD 를 읽어 준다 */
+  function wearFetch(){
+    var inp = $('#wearLink');
+    var url = inp ? String(inp.value || '').trim() : '';
+    if(!url){ toast('상품 링크를 붙여넣어 주세요'); if(inp) inp.focus(); return; }
+    toast('링크를 읽는 중이에요…');
+    fetch('api/parse-cloth-url?url=' + encodeURIComponent(url), {headers:{'Accept':'application/json'}})
+      .then(function(r){ if(!r.ok) throw new Error('bad'); return r.json(); })
+      .then(function(d){
+        if(!d || !d.ok){ toast((d && d.note) || '이 링크에서는 읽지 못했어요'); return; }
+        if(d.title) $('#wearName').value = d.title;
+        if(d.brand) $('#wearBrand').value = d.brand;
+        if(d.price) $('#wearPrice').value = d.price;
+        if($('#wearUrl')) $('#wearUrl').value = d.url || url;
+        if(d.cat && wearDraft){ wearDraft.cat = d.cat; paintWearCats(); }
+        if(d.photo){
+          if(String(d.photo).indexOf('data:') === 0){
+            if(wearDraft){ wearDraft.photo = d.photo; paintWearShot(); }
+          } else {
+            fetchCoverUrl(d.photo, function(dataUrl){
+              if(!dataUrl || !wearDraft) return;
+              wearDraft.photo = dataUrl;
+              paintWearShot();
+            });
+          }
+        }
+        toast('링크에서 채웠어요 — 확인하고 저장해 주세요');
+      })
+      ['catch'](function(){ toast('지금은 링크를 읽을 수 없어요'); });
   }
   function saveWearForm(){
     if(!wearDraft) return;
@@ -8656,10 +8884,26 @@
   }
 
   /* 코디 조합 */
+  var OF_TAGS = ['출근', '비 오는 날', '운동', '주말', '모임'];
+  function paintOutfitTags(){
+    var box = $('#ofTags');
+    if(!box) return;
+    var cur = $('#ofWhen') ? String($('#ofWhen').value || '').trim() : '';
+    box.innerHTML = OF_TAGS.map(function(tag){
+      return '<button type="button" class="' + (tag === cur ? 'on' : '') + '" data-act="of-tag" data-v="' + esc(tag) + '">' + esc(tag) + '</button>';
+    }).join('');
+  }
+  function ofSetTag(v){
+    var inp = $('#ofWhen');
+    if(!inp) return;
+    inp.value = (String(inp.value || '').trim() === v) ? '' : v;
+    paintOutfitTags();
+  }
   function paintOutfitPick(){
     var box = $('#ofPick');
     if(!box) return;
-    var list = wearItems();
+    var wear = wearItems(), wish = wearWishItems();
+    var list = wear.concat(wish);
     if(!list.length){
       box.innerHTML = '<p class="wd-empty" style="padding:0">있는 옷이 없어요. 먼저 옷장에 옷을 담아 주세요.</p>';
       return;
@@ -8673,7 +8917,10 @@
           var on = state.outfitPick.indexOf(it.id) >= 0;
           return '<button type="button" class="' + (on ? 'on' : '') + '" data-act="of-toggle" data-id="' + esc(it.id) + '"' +
             ' aria-pressed="' + (on ? 'true' : 'false') + '">' +
-            '<span class="of-th">' + (it.photo ? '<img src="' + esc(it.photo) + '" alt="" loading="lazy">' : '') + '</span>' +
+            '<span class="of-th">' +
+              (it.photo ? '<img src="' + esc(it.photo) + '" alt="" loading="lazy">' : '') +
+              (it.wish ? '<span class="badge-w">위시</span>' : '') +
+            '</span>' +
             '<span class="nm">' + esc(it.title || '옷') + '</span>' +
           '</button>';
         }).join('') +
@@ -8690,6 +8937,7 @@
     $('#ofWhen').value = o ? (o.when || '') : '';
     $('#ofMemo').value = o ? (o.memo || '') : '';
     $('#ofDel').hidden = !o;
+    paintOutfitTags();
     paintOutfitPick();
     openSheetEl('outfitSheet');
   }
@@ -8757,43 +9005,159 @@
       '</div>' +
     '</article>';
   }
-  function paintRecipeList(){
-    var el = $('#recipeList');
-    if(!el) return;
-    var q = ((($('#recipeQ') || {}).value || '') + '').trim().toLowerCase();
-    state.recipeQ = q;
+  function recipeListHTML(){
+    var q = String(state.recipeQ || '').trim().toLowerCase();
     var all = recipes();
-    if(!all.length){
-      el.innerHTML = '<div class="wd-empty">아직 적어 둔 레시피가 없어요.<br>자주 하는 요리부터 한 장씩 모아 보세요.</div>';
-      return;
-    }
     var list = all.filter(function(r){
       if(!q) return true;
       var hay = [r.title, r.sub, r.ingredients, r.steps, r.memo].join(' ').toLowerCase();
       return hay.indexOf(q) >= 0;
     });
-    el.innerHTML = list.length
+    if(!all.length){
+      return '<div class="wd-empty">아직 적어 둔 레시피가 없어요.<br>자주 하는 요리부터 한 장씩 모아 보세요.</div>';
+    }
+    return list.length
       ? '<div class="rc-list">' + list.map(recipeCardHTML).join('') + '</div>'
       : '<div class="wd-empty">‘' + esc(q) + '’로 찾은 레시피가 없어요.</div>';
   }
+  /* 레시피북 — 주방 조리대를 누르면 영화/드라마처럼 독립 페이지로 열린다.
+     레시피가 하나도 없으면 검색바는 숨기고, 하나라도 생기면 그때 나타난다. */
+  function renderRecipes(){
+    var all = recipes();
+    var q = String(state.recipeQ || '');
+    var box = $('#view-recipes');
+    if(!box) return;
+    box.innerHTML =
+      '<div class="page">' +
+        '<div class="page-head">' +
+          '<button class="ico" data-act="go-room" aria-label="주방으로">←</button>' +
+          '<h1>레시피북</h1>' +
+          '<button class="add-min" data-act="recipe-new">+ 추가</button>' +
+        '</div>' +
+        (all.length
+          ? '<div class="bsearch" id="recipeSearch">' +
+              '<div class="bsearch-row">' +
+                '<input type="text" class="bs-input" id="recipeQ" inputmode="search" autocomplete="off"' +
+                  ' aria-label="레시피 검색" placeholder="재료나 요리 이름으로 찾기" value="' + esc(q) + '">' +
+                '<button type="button" class="bs-go" data-act="recipe-find">찾기</button>' +
+              '</div>' +
+            '</div>'
+          : '') +
+        recipeListHTML() +
+      '</div>';
+    setBrand('레시피북', true);
+  }
+  function paintRecipeList(){
+    if(state.view === 'recipes'){ renderRecipes(); return; }
+    var el = $('#recipeList');
+    if(!el) return;
+    el.innerHTML = recipeListHTML();
+  }
+  function recipeFind(){
+    var inp = $('#recipeQ');
+    state.recipeQ = inp ? String(inp.value || '').replace(/^\s+|\s+$/g, '') : '';
+    renderRecipes();
+    var nx = $('#recipeQ');
+    if(nx){
+      try{ nx.focus({preventScroll:true}); }catch(e){}
+      try{ var n = nx.value.length; nx.setSelectionRange(n, n); }catch(e){}
+    }
+  }
   function openRecipes(){
     if(navGuard()) return;
-    state.recipeQ = '';
-    var box = $('#recipeBody');
-    if(box){
-      box.innerHTML =
-        '<div class="bsearch" id="recipeSearch">' +
-          '<div class="bsearch-row">' +
-            '<input type="text" class="bs-input" id="recipeQ" inputmode="search" autocomplete="off"' +
-              ' aria-label="레시피 검색" placeholder="재료나 요리 이름으로 찾기">' +
-            '<button type="button" class="bs-go" data-act="recipe-find">찾기</button>' +
-          '</div>' +
-        '</div>' +
-        '<div id="recipeList"></div>' +
-        '<div class="wd-more"><button class="btn link" data-act="recipe-new">＋ 새 레시피</button></div>';
-      paintRecipeList();
+    flushPending();
+    leaveRoom(function(keepRoom){
+      state.view = 'recipes';
+      state.coll = null; state.kind = null; state.id = null; state.confirm = null;
+      state.recipeQ = '';
+      renderRecipes();
+      showOnly('view-recipes', keepRoom);
+      setTab('room');
+      try{ window.scrollTo(0, 0); }catch(e){}
+      enterPage($('#view-recipes .page'));
+    });
+  }
+  /* 레시피 한 장 보기 — 재료 탭해서 체크 · 인분 바꾸면 분량이 같이 늘고 준다 · 내 입맛 팁 */
+  var rv = {id:null, serv:1, checked:{}};
+  function rvAmt(amt, k){
+    var s = String(amt == null ? '' : amt).trim();
+    if(!s || k === 1) return s;
+    var m = /^([0-9]+(?:\.[0-9]+)?|[0-9]+\/[0-9]+)(.*)$/.exec(s);
+    if(!m) return s;
+    var num;
+    if(m[1].indexOf('/') > 0){
+      var p = m[1].split('/');
+      num = parseFloat(p[0]) / parseFloat(p[1]);
+    } else num = parseFloat(m[1]);
+    if(!isFinite(num)) return s;
+    var v = Math.round(num * k * 10) / 10;
+    return String(v) + (m[2] || '');
+  }
+  function openRecipeView(id){
+    var r = getRecipe(id);
+    if(!r){ toast('레시피를 찾지 못했어요'); return; }
+    rv = {id:id, serv:1, checked:{}};
+    renderRecipeView();
+    openSheetEl('recipeView');
+  }
+  function renderRecipeView(){
+    var r = rv.id ? getRecipe(rv.id) : null;
+    var box = $('#rvBody');
+    if(!r || !box) return;
+    var ings = parseIngredients(r.ingredients);
+    var steps = recipeSteps(r.steps);
+    var k = rv.serv || 1;
+    var h = '';
+    if(r.photo) h += '<div class="rc-detail-photo"><img src="' + esc(r.photo) + '" alt=""></div>';
+    h += '<div class="rv-top"><div>' +
+      '<div class="rv-kicker">RECIPE' + (r.minutes ? ' · ' + esc(r.minutes) + ' MIN' : '') + '</div>' +
+      '<h3 class="rv-title">' + esc(r.title || '레시피') + '</h3>' +
+      (r.sub ? '<p class="rv-sub">' + esc(r.sub) + '</p>' : '') +
+    '</div></div>';
+    if(ings.length){
+      h += '<div class="rv-serv"><em>인분</em>' + [1,2,3,4].map(function(n){
+        return '<button type="button" data-act="rv-serv" data-v="' + n + '" class="' + (n === k ? 'on' : '') + '">' + n + '인분</button>';
+      }).join('') + '</div>';
+      h += '<div class="rv-ings">' + ings.map(function(g, i){
+        var on = !!rv.checked[i];
+        return '<button type="button" class="rv-ing' + (on ? ' on' : '') + '" data-act="rv-check" data-i="' + i + '"' +
+          ' aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<span class="rv-ing-n">' + esc(g.name) + '</span>' +
+          (g.amt ? '<span class="rv-ing-a">' + esc(rvAmt(g.amt, k)) + '</span>' : '') +
+        '</button>';
+      }).join('') + '</div>';
     }
-    openSheetEl('recipeSheet');
+    if(steps.length){
+      h += '<ol class="rv-steps">' + steps.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>';
+    }
+    if(r.tip) h += '<div class="rv-tip"><b>내 입맛 팁</b><p>' + esc(r.tip) + '</p></div>';
+    if(r.memo) h += '<p class="wo-hint" style="margin-top:14px">' + esc(r.memo) + '</p>';
+    h += '<div class="rv-acts"><button class="btn link" type="button" data-act="rv-edit" data-id="' + esc(r.id) + '">고치기</button></div>';
+    box.innerHTML = h;
+  }
+  /* 링크(유튜브·블로그)로 레시피 폼을 채운다 — 서버가 JSON-LD·og 태그를 읽어 준다 */
+  function rfFetch(){
+    var inp = $('#rfLink');
+    var url = inp ? String(inp.value || '').trim() : '';
+    if(!url){ toast('링크를 붙여넣어 주세요'); if(inp) inp.focus(); return; }
+    toast('링크를 읽는 중이에요…');
+    fetch('api/parse-recipe?url=' + encodeURIComponent(url), {headers:{'Accept':'application/json'}})
+      .then(function(r){ if(!r.ok) throw new Error('bad'); return r.json(); })
+      .then(function(d){
+        if(!d || !d.ok){ toast((d && d.note) || '이 링크에서는 읽지 못했어요'); return; }
+        if(d.title && !$('#rfTitle').value) $('#rfTitle').value = d.title;
+        if(d.sub && !$('#rfSub').value) $('#rfSub').value = d.sub;
+        if(d.minutes && !$('#rfMin').value) $('#rfMin').value = d.minutes;
+        if(d.ingredients && !$('#rfIng').value) $('#rfIng').value = d.ingredients;
+        if(d.steps && !$('#rfSteps').value) $('#rfSteps').value = d.steps;
+        if(d.photo && !state.recipePhoto){
+          /* 서버가 미리 받아 둔 dataURL 이면 바로 미리보기로, 아니면 주소칸으로 */
+          if(String(d.photo).indexOf('data:') === 0){ state.recipePhoto = d.photo; paintRecipePhoto(); }
+          else if(!$('#rfPhotoUrl').value) $('#rfPhotoUrl').value = d.photo;
+        }
+        toast('링크에서 채웠어요 — 확인하고 저장해 주세요');
+      })
+      ['catch'](function(){ toast('지금은 링크를 읽을 수 없어요'); });
   }
   function paintRecipePhoto(){
     var wrap = $('#rfShotWrap'), im = $('#rfShot');
@@ -8815,6 +9179,8 @@
     $('#rfSteps').value = r ? (r.steps || '') : '';
     $('#rfPhotoUrl').value = (r && r.photo && String(r.photo).indexOf('data:') !== 0) ? r.photo : '';
     $('#rfMemo').value = r ? (r.memo || '') : '';
+    if($('#rfTip')) $('#rfTip').value = r ? (r.tip || '') : '';
+    if($('#rfLink')) $('#rfLink').value = '';
     $('#rfDel').hidden = !r;
     paintRecipePhoto();
     openSheetEl('recipeForm');
@@ -8834,6 +9200,7 @@
       ingredients: $('#rfIng').value.replace(/\r/g, ''),
       steps: $('#rfSteps').value.replace(/\r/g, ''),
       memo: $('#rfMemo').value.trim(),
+      tip: ($('#rfTip') ? $('#rfTip').value.trim() : ''),
       photo: photo,
       createdAt: prev ? (prev.createdAt || nowISO()) : nowISO(),
       updatedAt: nowISO()
@@ -8849,8 +9216,7 @@
         if(!cur || String(cur.photo || '').indexOf('data:') === 0) return;
         cur.photo = d; cur.updatedAt = nowISO();
         saveRecipe(cur);
-        var sh = $('#recipeSheet');
-        if(sh && !sh.hidden) paintRecipeList();
+        paintRecipeList();
       });
     }
   }
@@ -9184,6 +9550,8 @@
      누운 채 폰을 아래로 밀면 스르륵 화면 밖으로 내려가 방과 하늘 문구만 탁 트이고,
      아래 손잡이를 누르거나 위로 밀면 다시 올라온다. 손가락을 따라 실시간으로 움직인다. */
   var bedSlide = {active:false, max:0, y0:0, x0:0, dy:0, shift:0, t0:0, axis:'', mode:'', startDown:false, moved:false, scrollTop:0};
+  /* 문서에 한 번만 붙는 포인터 처리 — 방을 다시 그릴 때마다 쌓이지 않게 참조를 들고 있는다 */
+  var bedSlideDoc = null;
   /* 방금 끌고 난 뒤의 클릭은 카드·버튼 누름으로 치지 않는다 */
   var bedPhoneTapBlock = 0;
 
@@ -9325,10 +9693,16 @@
     }
     wrap.addEventListener('mousedown', mDown);
     if(handle) handle.addEventListener('mousedown', mDown);
-    document.addEventListener('mousemove', function(e){
-      if(bedSlide.active) move(e.clientY, e.clientX, e);
-    });
-    document.addEventListener('mouseup', function(){ if(bedSlide.active) end(); });
+    /* 예전 렌더에서 붙인 문서 리스너가 남아 있으면 먼저 떼어 낸다 */
+    if(bedSlideDoc){
+      document.removeEventListener('mousemove', bedSlideDoc.move);
+      document.removeEventListener('mouseup', bedSlideDoc.up);
+    }
+    var docMove = function(e){ if(bedSlide.active) move(e.clientY, e.clientX, e); };
+    var docUp = function(){ if(bedSlide.active) end(); };
+    bedSlideDoc = {move:docMove, up:docUp};
+    document.addEventListener('mousemove', docMove);
+    document.addEventListener('mouseup', docUp);
   }
 
   /* 침대 화면 탭 — 한 번 = 다음 문구, 두 번 = 일어나기.
@@ -9684,7 +10058,11 @@
     var wod = woForm.mode === 'wod';
     var w = woForm.id ? getWo(woForm.id) : null;
     var date = w && w.date ? w.date : woToday();
-    var h = '<div class="wo-seg" role="tablist" aria-label="기록 방식">' +
+    var h = '<div class="wo-rest"><em>휴식</em>' +
+      '<button type="button" data-act="rest-start" data-v="60">60초</button>' +
+      '<button type="button" data-act="rest-start" data-v="90">90초</button>' +
+    '</div>';
+    h += '<div class="wo-seg" role="tablist" aria-label="기록 방식">' +
       '<button type="button" role="tab" aria-selected="' + (!wod ? 'true' : 'false') + '"' +
         (wod ? '' : ' class="on"') + ' data-act="wo-tab" data-v="strength">근력 기록</button>' +
       '<button type="button" role="tab" aria-selected="' + (wod ? 'true' : 'false') + '"' +
@@ -9705,6 +10083,7 @@
         '<label class="fld"><span>기록 — 시간 / 라운드 / 무게</span><input id="woScore" type="text" maxlength="60" placeholder="예: 5R · 95lb" autocomplete="off" value="' + esc(w ? w.score || '' : '') + '"></label>' +
         '<label class="wo-pr"><input type="checkbox" id="woPr"' + (w && w.pr ? ' checked' : '') + '> PR — 개인 최고 기록이에요</label>';
     }
+    h += '<p class="wo-hint" id="woHint" hidden></p>';
     h += '<label class="fld"><span>메모</span><input id="woMemo" type="text" maxlength="80" placeholder="컨디션 · 느낀 점 (선택)" autocomplete="off" value="' + esc(w ? w.memo || '' : '') + '"></label>';
     h += '<div class="sheet-actions" style="justify-content:flex-end;gap:18px">' +
       '<button class="btn link danger" data-act="wo-del" data-id="' + esc(w ? w.id : '') + '" style="margin-right:auto"' + (w ? '' : ' hidden') + '>삭제</button>' +
@@ -9727,19 +10106,188 @@
           '<span class="wo-title">' + esc(woTitle(w)) + (w.pr ? '<span class="wo-badge">PR</span>' : '') + '</span>' +
           (sub ? '<span class="wo-sub">' + esc(sub) + '</span>' : '') +
         '</button>' +
-        '<button type="button" class="wo-del" data-act="wo-del" data-id="' + esc(w.id) + '">삭제</button>' +
+        '<span class="wo-side">' +
+          '<button type="button" class="wo-copy" data-act="wo-copy" data-id="' + esc(w.id) + '">오늘 날짜로 복사</button>' +
+          '<button type="button" class="wo-del" data-act="wo-del" data-id="' + esc(w.id) + '">삭제</button>' +
+        '</span>' +
       '</div>';
     }).join('');
     return h;
   }
+
+  /* ---- 내 PR 모아보기 — 종목·WOD 별 최고 기록만 골라 카드로 ---- */
+  function woPRs(){
+    var list = woList();
+    var map = {};
+    list.forEach(function(w){
+      var name = String(w.name || '').trim();
+      if(!name) return;
+      if(w.mode === 'wod'){
+        if(!w.pr) return;
+        var k = 'w:' + name.toLowerCase();
+        if(!map[k] || String(w.date || '') > String(map[k].date || '')){
+          map[k] = {name:name, kind:'WOD', value:(w.wodType ? w.wodType + ' · ' : '') + (w.score || 'PR'), date:w.date};
+        }
+      } else {
+        var wt = parseFloat(String(w.weight || '').replace(/[^0-9.]/g, '')) || 0;
+        if(!wt) return;
+        var kk = 's:' + name.toLowerCase();
+        if(!map[kk] || wt > map[kk].w){
+          map[kk] = {name:name, kind:'PR', w:wt,
+                     value:wt + 'kg' + ((w.sets && w.reps) ? ' · ' + w.sets + '×' + w.reps : ''), date:w.date};
+        }
+      }
+    });
+    var out = [];
+    for(var k in map){ if(map.hasOwnProperty(k)) out.push(map[k]); }
+    out.sort(function(a, b){ return String(b.date || '') < String(a.date || '') ? -1 : 1; });
+    return out.slice(0, 8);
+  }
+  function woPRHTML(){
+    var prs = woPRs();
+    if(!prs.length) return '';
+    return '<div class="wo-pr-wrap"><div class="wo-pr-h"><em>PERSONAL BEST</em><span>내 PR</span></div>' +
+      '<div class="wo-prlist">' + prs.map(function(p){
+        return '<div class="wo-prc">' +
+          '<span class="k">' + esc(p.kind) + '</span>' +
+          '<span class="n">' + esc(p.name) + '</span>' +
+          '<span class="v">' + esc(p.value) + '</span>' +
+          (p.date ? '<span class="d">' + esc(woDateText(p.date)) + '</span>' : '') +
+        '</div>';
+      }).join('') + '</div></div>';
+  }
+
+  /* ---- 직전 기록 참고 — 같은 종목의 가장 최근 기록 ---- */
+  function woLastOf(name, excludeId){
+    var key = String(name || '').trim().toLowerCase();
+    if(!key) return null;
+    var list = woList();
+    for(var i = 0; i < list.length; i++){
+      var w = list[i];
+      if(w.id === excludeId) continue;
+      if(String(w.name || '').trim().toLowerCase() === key) return w;
+    }
+    return null;
+  }
+  function woHintText(name){
+    var last = woLastOf(name, woForm.id);
+    if(!last) return '';
+    var bits = [];
+    if(last.mode === 'wod'){
+      bits.push(last.wodType || 'WOD');
+      if(last.rx) bits.push(last.rx);
+      if(last.score) bits.push(last.score);
+    } else {
+      if(last.sets && last.reps) bits.push(last.sets + '×' + last.reps);
+      if(last.weight) bits.push(last.weight + 'kg');
+    }
+    if(!bits.length) return '';
+    return '지난번 <b>' + esc(bits.join(' · ')) + '</b> · ' + esc(woDateText(last.date));
+  }
+  function paintWoHint(){
+    var el = $('#woHint');
+    if(!el) return;
+    var name = $('#woName') ? $('#woName').value : '';
+    var txt = woHintText(name);
+    el.innerHTML = txt;
+    el.hidden = !txt;
+  }
+  /* 기록을 오늘 날짜로 한 번에 복제 */
+  function woCopyToday(id){
+    var w = getWo(id);
+    if(!w){ return; }
+    var rec = JSON.parse(JSON.stringify(w));
+    rec.id = uid('w_');
+    rec.date = woToday();
+    rec.createdAt = nowISO();
+    delete rec.updatedAt;
+    if(!saveWo(rec)){ toast('저장 공간이 모자라요'); return; }
+    if(state.view === 'workouts') renderWorkouts();
+    toast('‘' + (rec.name || '운동') + '’을 오늘 기록으로 옮겼어요');
+  }
+
+  /* ---- 미니 휴식 타이머 (60초 / 90초) ---- */
+  var restTimer = {id:0, left:0, total:0};
+  function restPaint(){
+    var pill = $('#restPill');
+    if(!pill) return;
+    if(!restTimer.total){ pill.hidden = true; return; }
+    pill.hidden = false;
+    var m = Math.floor(Math.max(0, restTimer.left) / 60);
+    var s = Math.max(0, restTimer.left) % 60;
+    var b = $('#restLeft');
+    if(b) b.textContent = restTimer.left > 0 ? (m + ':' + (s < 10 ? '0' + s : s)) : '휴식 끝';
+    pill.classList.toggle('done', restTimer.left <= 0);
+    $$('[data-act="rest-start"]').forEach(function(btn){
+      btn.classList.toggle('on', restTimer.left > 0 && Number(btn.dataset.v) === restTimer.total);
+    });
+  }
+  function restStop(){
+    if(restTimer.id){ clearInterval(restTimer.id); restTimer.id = 0; }
+    restTimer.total = 0; restTimer.left = 0;
+    restPaint();
+  }
+  function restStart(sec){
+    var n = Number(sec) === 90 ? 90 : 60;
+    if(restTimer.id){ clearInterval(restTimer.id); restTimer.id = 0; }
+    restTimer.total = n; restTimer.left = n;
+    restPaint();
+    restTimer.id = setInterval(function(){
+      restTimer.left--;
+      if(restTimer.left <= 0){
+        restTimer.left = 0;
+        clearInterval(restTimer.id); restTimer.id = 0;
+        restPaint();
+        if(navigator.vibrate){ try{ navigator.vibrate([40, 60, 40]); }catch(e){} }
+        setTimeout(function(){ if(restTimer.left === 0){ restTimer.total = 0; restPaint(); } }, 4000);
+        return;
+      }
+      restPaint();
+    }, 1000);
+  }
   function paintWorkouts(){
     var box = $('#woBody');
     if(!box) return;
-    box.innerHTML = woFormHTML() + woListHTML();
+    box.innerHTML = woFormHTML();
+  }
+  /* 운동 기록장 — 영화/드라마처럼 독립 페이지. 기록 목록은 페이지에, 쓰기·고치기는 시트에서. */
+  function renderWorkouts(){
+    var box = $('#view-workouts');
+    if(!box) return;
+    box.innerHTML =
+      '<div class="page">' +
+        '<div class="page-head">' +
+          '<button class="ico" data-act="go-room" aria-label="홈짐으로">←</button>' +
+          '<h1>운동 기록장</h1>' +
+          '<button class="add-min" data-act="wo-add">+ 추가</button>' +
+        '</div>' +
+        '<div class="wo-rest"><em>휴식</em>' +
+          '<button type="button" data-act="rest-start" data-v="60">60초</button>' +
+          '<button type="button" data-act="rest-start" data-v="90">90초</button>' +
+        '</div>' +
+        woPRHTML() +
+        woListHTML() +
+      '</div>';
+    setBrand('운동 기록장', true);
   }
   function openWorkouts(){
+    if(navGuard()) return;
+    flushPending();
+    leaveRoom(function(keepRoom){
+      state.view = 'workouts';
+      state.coll = null; state.kind = null; state.id = null; state.confirm = null;
+      woForm = {mode:'strength', type:'EMOM', rx:WO_RX[0], id:null};
+      renderWorkouts();
+      showOnly('view-workouts', keepRoom);
+      setTab('room');
+      try{ window.scrollTo(0, 0); }catch(e){}
+      enterPage($('#view-workouts .page'));
+    });
+  }
+  function woAdd(){
     woForm = {mode:'strength', type:'EMOM', rx:WO_RX[0], id:null};
     paintWorkouts();
+    paintWoHint();
     openSheetEl('workoutSheet');
   }
   function woSetTab(v){
@@ -9789,7 +10337,8 @@
     if(!saveWo(rec)){ toast('저장 공간이 모자라요'); return; }
     var edited = !!old;
     woForm = {mode:rec.mode, type:rec.wodType || 'EMOM', rx:rec.rx || WO_RX[0], id:null};
-    paintWorkouts();
+    closeSheetEl('workoutSheet');
+    if(state.view === 'workouts') renderWorkouts();
     toast(edited ? '기록을 고쳤어요' : (wod ? 'WOD 기록을 남겼어요' : '운동을 기록했어요'));
   }
   function woEdit(id){
@@ -9797,13 +10346,13 @@
     if(!w) return;
     woForm = {mode:(w.mode === 'wod' ? 'wod' : 'strength'), type:w.wodType || 'EMOM', rx:w.rx || WO_RX[0], id:w.id};
     paintWorkouts();
-    var sh = $('#workoutSheet');
-    if(sh) sh.scrollTop = 0;
+    paintWoHint();
+    openSheetEl('workoutSheet');
   }
   function woCancel(){
     var w = woForm.id ? getWo(woForm.id) : null;
     woForm = {mode:(w && w.mode === 'wod') ? 'wod' : 'strength', type:'EMOM', rx:WO_RX[0], id:null};
-    paintWorkouts();
+    closeSheetEl('workoutSheet');
   }
   function woDel(id){
     var w = getWo(id);
@@ -9816,7 +10365,7 @@
     }
     removeWo(id);
     if(woForm.id === id) woForm = {mode:'strength', type:'EMOM', rx:WO_RX[0], id:null};
-    paintWorkouts();
+    if(state.view === 'workouts') renderWorkouts();
     toast('기록을 지웠어요');
   }
 
@@ -9883,6 +10432,9 @@
     var act = t.dataset.act;
 
     switch(act){
+      /* 인앱 확인 팝업 */
+      case 'dlg-ok': closeDialog(true); break;
+      case 'dlg-cancel': closeDialog(false); break;
       case 'bed-unfold': bedPhoneFold(false); break;
       case 'bed-fold': bedPhoneFold(true); break;
       /* 거실 */
@@ -9913,14 +10465,18 @@
       case 'open-recipes': openRecipes(); break;
       /* 홈짐 · 운동 기록장 */
       case 'open-workouts': openWorkouts(); break;
+      case 'wo-add': woAdd(); break;
       case 'close-workouts': closeSheetEl('workoutSheet'); break;
       case 'wo-tab': woSetTab(t.dataset.v); break;
       case 'wo-type': woSetType(t.dataset.v); break;
       case 'wo-rx': woSetRx(t.dataset.v); break;
       case 'wo-save': woSave(); break;
       case 'wo-edit': woEdit(t.dataset.id); break;
+      case 'wo-copy': woCopyToday(t.dataset.id); break;
       case 'wo-del': woDel(t.dataset.id); break;
       case 'wo-cancel': woCancel(); break;
+      case 'rest-start': restStart(t.dataset.v); break;
+      case 'rest-stop': restStop(); break;
 
       /* 옷장 */
       case 'close-closet': closeSheetEl('closetSheet'); break;
@@ -9946,6 +10502,8 @@
         if(wearDraft){ wearDraft.cat = t.dataset.v || 'etc'; paintWearCats(); }
         break;
       case 'wear-save': saveWearForm(); break;
+      case 'wear-fetch': wearFetch(); break;
+      case 'wish-buy': wishBuy(t.dataset.id); break;
       case 'wear-del': {
         if(!state.wearId) break;
         if(!armDelete('wear:' + state.wearId)){ toast('한 번 더 누르면 지워요'); break; }
@@ -9973,6 +10531,7 @@
 
       /* 코디 */
       case 'outfit-new': openOutfit(null); break;
+      case 'of-tag': ofSetTag(t.dataset.v); break;
       case 'outfit-open': openOutfit(t.dataset.id); break;
       case 'of-toggle': {
         var oid = t.dataset.id;
@@ -9996,17 +10555,36 @@
       case 'close-outfit': closeSheetEl('outfitSheet'); break;
 
       /* 레시피북 */
-      case 'close-recipes': closeSheetEl('recipeSheet'); break;
-      case 'recipe-find': paintRecipeList(); break;
-      case 'recipe-open': openRecipeForm(t.dataset.id); break;
+      case 'recipe-find': recipeFind(); break;
+      case 'recipe-open': openRecipeView(t.dataset.id); break;
       case 'recipe-new': openRecipeForm(null); break;
       case 'recipe-save': saveRecipeForm(); break;
+      case 'rf-fetch': rfFetch(); break;
+      case 'close-recipe-view': closeSheetEl('recipeView'); break;
+      case 'rv-edit': {
+        var rvid = t.dataset.id || rv.id;
+        closeSheetEl('recipeView');
+        setTimeout(function(){ openRecipeForm(rvid); }, 180);
+        break;
+      }
+      case 'rv-serv':
+        rv.serv = Math.max(1, Math.min(9, Number(t.dataset.v) || 1));
+        renderRecipeView();
+        break;
+      case 'rv-check': {
+        var ri = Number(t.dataset.i);
+        if(isNaN(ri)) break;
+        rv.checked[ri] = !rv.checked[ri];
+        renderRecipeView();
+        break;
+      }
       case 'recipe-del': {
         if(!state.recipeId) break;
         if(!armDelete('recipe:' + state.recipeId)){ toast('한 번 더 누르면 지워요'); break; }
         lsDel(RECIPE_STORE + state.recipeId);
         state.recipeId = null;
         closeSheetEl('recipeForm');
+        closeSheetEl('recipeView');
         paintRecipeList();
         toast('레시피를 지웠어요');
         break;
@@ -10414,7 +10992,8 @@
       if(ap){ ap.caption = t.value; ap.updatedAt = nowISO(); savePhoto(ap); }
     }
     if(t.id === 'folderName'){ /* enterless */ }
-    if(t.id === 'recipeQ'){ paintRecipeList(); }
+    if(t.id === 'woName'){ paintWoHint(); }
+    if(t.id === 'ofWhen'){ paintOutfitTags(); }
   });
 
   $('#mediaFile').addEventListener('change', function(e){
@@ -10578,12 +11157,31 @@
     if(t.id === 'collQ'){ e.preventDefault(); collGo(); }
   });
 
-  $('#itemSave').addEventListener('click', function(){
+  $('#itemSave').addEventListener('click', function(){ saveItemDraft(false); });
+
+  /* 같은 제목의 영화·드라마가 이미 등록돼 있으면 브라우저 confirm() 대신
+     MAZT 감성의 인앱 팝업을 띄워 한 번 더 묻는다. */
+  function normTitle(s){
+    return String(s == null ? '' : s).replace(/\s+/g, '')
+      .replace(/[\[\](){}\.,!?'"“”‘’·:;~\-]/g, '').toLowerCase();
+  }
+  function movieTitleExists(title){
+    var t = normTitle(title);
+    if(!t) return false;
+    return storeList(KINDS.movie.store).some(function(it){ return normTitle(it.title) === t; });
+  }
+  function saveItemDraft(force){
     var d = state.draft;
     if(!d) return;
     var title = $('#itemTitle').value.trim();
     if(!title){ toast('제목을 적어 주세요'); $('#itemTitle').focus(); return; }
     var kind = d.kind;
+    if(kind === 'movie' && !force && movieTitleExists(title)){
+      askDialog('동일한 제목의 영화 또는 드라마가 이미 등록되어 있습니다.\n\n그래도 추가하시겠습니까?', '추가하기', function(){
+        saveItemDraft(true);
+      });
+      return;
+    }
     var item = {
       id: uid(kind === 'book' ? 'b_' : (kind === 'lp' ? 'lp_' : 'm_')),
       title: title,
@@ -10605,15 +11203,15 @@
     closeItemSheet();
     toast('놓았어요');
     openDetail(kind, item.id);
-  });
-
+  }
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
+    if(!$('#mzDlg').hidden){ closeDialog(false); return; }
     if(!$('#wearSheet').hidden){ closeSheetEl('wearSheet'); return; }
     if(!$('#outfitSheet').hidden){ closeSheetEl('outfitSheet'); return; }
     if(!$('#workoutSheet').hidden){ closeSheetEl('workoutSheet'); return; }
     if(!$('#recipeForm').hidden){ closeSheetEl('recipeForm'); return; }
-    if(!$('#recipeSheet').hidden){ closeSheetEl('recipeSheet'); return; }
+    if(!$('#recipeView').hidden){ closeSheetEl('recipeView'); return; }
     if(!$('#closetSheet').hidden){ closeSheetEl('closetSheet'); return; }
     if(!$('#albumSheet').hidden){ closeAlbumPhoto(); return; }
     if(!$('#photoSheet').hidden){ closePhotoCard(); return; }
