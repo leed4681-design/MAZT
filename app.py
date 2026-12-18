@@ -1776,6 +1776,56 @@ def _weather_info(code, temp=0.0, precip=0.0, snow=0.0, rain=0.0):
     return "clear", "대체로 맑음"
 
 
+# wttr.in(WorldWeatherOnline 코드) → 종류/라벨. Open-Meteo가 막힐 때(429 등) 두 번째 경로.
+WW_SNOW = {179, 182, 227, 230, 317, 320, 323, 326, 329, 332, 335, 338, 362, 365, 368, 371, 374, 377, 392, 395}
+WW_RAIN = {176, 185, 200, 263, 266, 281, 284, 293, 296, 299, 302, 305, 308, 311, 314, 350, 353, 356, 359, 386, 389}
+WW_CLOUD = {119, 122, 143, 248, 260}
+
+
+def _weather_from_openmeteo():
+    r = requests.get(WEATHER_URL, timeout=TIMEOUT, headers={"User-Agent": UA})
+    r.raise_for_status()
+    cur = (r.json() or {}).get("current") or {}
+    temp = float(cur.get("temperature_2m"))
+    feels = cur.get("apparent_temperature")
+    feels = float(feels) if feels is not None else temp
+    code = int(cur.get("weather_code") or 0)
+    precip = float(cur.get("precipitation") or 0)
+    rain = float(cur.get("rain") or 0)
+    snow = float(cur.get("snowfall") or 0)
+    kind, label = _weather_info(code, temp, precip, snow, rain)
+    return {
+        "ok": True, "city": "서울", "temp": round(temp, 1), "feels": round(feels, 1),
+        "code": code, "kind": kind, "label": label, "isDay": bool(cur.get("is_day")),
+        "at": cur.get("time") or "", "source": "open-meteo",
+    }
+
+
+def _weather_from_wttr():
+    r = requests.get("https://wttr.in/Seoul?format=j1", timeout=TIMEOUT, headers={"User-Agent": UA})
+    r.raise_for_status()
+    cur = ((r.json() or {}).get("current_condition") or [{}])[0]
+    temp = float(cur.get("temp_C"))
+    feels = cur.get("FeelsLikeC")
+    feels = float(feels) if feels not in (None, "") else temp
+    code = int(cur.get("weatherCode") or 113)
+    if code in WW_SNOW:
+        kind, label = "snow", "눈"
+    elif code in WW_RAIN:
+        kind, label = "rain", ("뇌우" if code in (200, 386, 389) else "비")
+    elif code in WW_CLOUD:
+        kind, label = "cloudy", ("안개" if code in (143, 248, 260) else "흐림")
+    elif code == 116:
+        kind, label = "clear", "대체로 맑음"
+    else:
+        kind, label = "clear", "맑음"
+    return {
+        "ok": True, "city": "서울", "temp": round(temp, 1), "feels": round(feels, 1),
+        "code": code, "kind": kind, "label": label, "isDay": False,
+        "at": cur.get("observation_time") or "", "source": "wttr.in",
+    }
+
+
 @app.get("/api/weather")
 def weather():
     now = time.time()
@@ -1784,42 +1834,25 @@ def weather():
         out = dict(cached)
         out["cached"] = True
         return jsonify(**out)
-    try:
-        r = requests.get(WEATHER_URL, timeout=TIMEOUT, headers={"User-Agent": UA})
-        r.raise_for_status()
-        cur = (r.json() or {}).get("current") or {}
-        temp = float(cur.get("temperature_2m"))
-        feels = cur.get("apparent_temperature")
-        feels = float(feels) if feels is not None else temp
-        code = int(cur.get("weather_code") or 0)
-        precip = float(cur.get("precipitation") or 0)
-        rain = float(cur.get("rain") or 0)
-        snow = float(cur.get("snowfall") or 0)
-        kind, label = _weather_info(code, temp, precip, snow, rain)
-        data = {
-            "ok": True,
-            "city": "서울",
-            "temp": round(temp, 1),
-            "feels": round(feels, 1),
-            "code": code,
-            "kind": kind,
-            "label": label,
-            "isDay": bool(cur.get("is_day")),
-            "at": cur.get("time") or "",
-            "fetchedAt": int(now),
-            "source": "open-meteo",
-            "cached": False,
-        }
+    data, err = None, ""
+    for fetch in (_weather_from_openmeteo, _weather_from_wttr):
+        try:
+            data = fetch()
+            break
+        except Exception as e:  # noqa: BLE001 — 한 경로가 막히면 다음 경로로
+            err = str(e)[:120]
+    if data:
+        data["fetchedAt"] = int(now)
+        data["cached"] = False
         WEATHER_CACHE["ts"] = now
         WEATHER_CACHE["data"] = data
         return jsonify(**data)
-    except Exception as e:  # noqa: BLE001 — 네트워크/파싱 실패는 조용히 알린다
-        if cached:
-            out = dict(cached)
-            out["cached"] = True
-            out["stale"] = True
-            return jsonify(**out)
-        return jsonify(ok=False, city="서울", note="날씨를 불러오지 못했어요", error=str(e)[:120]), 200
+    if cached:
+        out = dict(cached)
+        out["cached"] = True
+        out["stale"] = True
+        return jsonify(**out)
+    return jsonify(ok=False, city="서울", note="날씨를 불러오지 못했어요", error=err), 200
 
 
 # ---------------------------------------------------------------- static files
