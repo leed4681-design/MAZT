@@ -1381,16 +1381,19 @@
 
   /* ---------------- toast ---------------- */
   .toast{
-    position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));z-index:80;
+    position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom));z-index:80;
     transform:translate(-50%,14px);opacity:0;pointer-events:none;
     display:flex;align-items:center;gap:14px;
     background:rgba(28,21,15,.93);color:#F7EFE0;
-    font-size:12px;letter-spacing:.01em;
-    padding:11px 16px;border-radius:999px;
+    font-size:12px;letter-spacing:.01em;line-height:1.45;
+    padding:10px 17px;border-radius:22px;
     transition:opacity .28s ease, transform .28s ease;
-    max-width:calc(100vw - 40px);
+    width:max-content;max-width:calc(100vw - 24px);
+    word-break:keep-all;text-wrap:balance;text-align:center;
   }
   .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  /* 방 화면에서는 하단 방 탭(20px)을 덮지 않게 그 위로 띄운다 */
+  body.on-room .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
   body.on-photo .toast{bottom:calc(104px + env(safe-area-inset-bottom))}
   .toast button{
     appearance:none;border:0;background:transparent;color:#F0C98C;
@@ -1806,6 +1809,121 @@
   .wd-mini:active{opacity:.55}
   .of-pick button .badge-w{position:absolute;left:4px;top:4px;font-size:8px;letter-spacing:.06em;color:var(--accent)}
 
+  /* ================= 디테일 폴리싱 (2026-12-19) ================= */
+  /* iOS Safari 입력창 포커스 자동 줌 방지 — 입력 칸 글자를 16px 아래로 내리지 않는다 */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+  textarea, select{font-size:16px !important}
+  .fld input{padding:6px 0}
+  .fld textarea{padding:6px 0;line-height:1.62}
+  .bs-input{padding:7px 0}
+  .fld input::placeholder,.fld textarea::placeholder{font-size:13px}
+  .wo-fields{gap:10px}
+
+  /* 시트 상단 + 추가 · 접이식 보조 입력 · 빠른 선택 칩 */
+  .sheet-head{align-items:center}
+  .sheet-head .sh-acts{display:flex;align-items:center;gap:14px}
+  .fld-more{margin:-4px 0 12px}
+  .fld-more .btn{font-size:11.5px}
+  .fld-extra{margin-top:2px}
+  .quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+  .quick-chips button{
+    appearance:none;border:1px solid var(--line-2);background:transparent;border-radius:999px;
+    color:var(--ink-2);font-family:var(--sans);font-size:11px;padding:5px 10px;cursor:pointer;
+    white-space:nowrap;-webkit-tap-highlight-color:transparent;
+  }
+  .quick-chips button.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .quick-chips button:active{opacity:.6}
+
+  /* 향수장 — 오늘 날씨 힌트 · 시그니처 조합 · 바깥 짝꿍 담기 */
+  .pf-wx{font-style:normal;font-family:var(--sans);font-size:10px;letter-spacing:.01em;color:var(--accent);margin-left:6px;text-transform:none;white-space:nowrap}
+  .pf-wx.off{color:var(--ink-3)}
+  .pf-sig-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 2px}
+  .pf-sig-h b{font-family:var(--serif);font-weight:500;font-size:13px;color:var(--ink)}
+  .pf-sig-h em{font-style:normal;font-size:9.5px;letter-spacing:.05em;color:var(--ink-3)}
+  .pf-sig{display:flex;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+  .pf-sig:last-child{border-bottom:0}
+  .pf-sig-t{flex:1;min-width:0}
+  .pf-sig-n{display:block;font-family:var(--serif);font-size:13px;line-height:1.4;color:var(--ink)}
+  .pf-sig-m{display:block;font-size:10px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf-sig-w{display:block;font-size:11px;line-height:1.6;color:var(--ink-2);margin-top:4px;word-break:keep-all}
+  .pf-ext-add{
+    flex:0 0 auto;appearance:none;border:1px solid var(--line-2);background:transparent;border-radius:999px;
+    color:var(--ink-2);font-family:var(--sans);font-size:10.5px;padding:6px 10px;cursor:pointer;
+    white-space:nowrap;-webkit-tap-highlight-color:transparent;
+  }
+  .pf-ext-add:active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .pf-part-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .pf-part-top .pf-part-n{flex:1;min-width:0}
+  .of-wx{margin:-2px 0 12px;font-size:10.5px;line-height:1.6;color:var(--accent);word-break:keep-all}
+  .of-card.rec .of-kicker{color:var(--accent)}
+  .of-card.rec{border-color:var(--accent)}
+
+  /* 방 하단 — 오늘의 흔적 한 줄 (방 탭 바로 위, 양옆 날짜·영문명과 겹치지 않게 따로 띄운다) */
+  .rf.trace{
+    position:absolute;left:50%;bottom:calc(66px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    font-family:var(--sans);letter-spacing:.01em;font-size:10.5px;line-height:1.5;color:rgba(255,247,232,.82);
+    text-align:center;max-width:88vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-shadow:0 1px 8px rgba(0,0,0,.55);
+  }
+  .rf.trace:empty{display:none}
+
+  /* 거실 게시판 — 방 안 오버레이 · 핫스팟 · 게시판 시트 */
+  .board-img{
+    position:absolute;left:86.57%;top:20.31%;width:13.43%;height:20.70%;
+    pointer-events:none;z-index:1;image-rendering:crisp-edges;
+    -webkit-user-select:none;user-select:none;-webkit-user-drag:none;
+  }
+  .hs-board{--glow-1:rgba(255,214,150,.26);--glow-2:rgba(224,150,80,.05);--glow-k:.6;border-radius:8px}
+  .hs-board::after{opacity:0}
+  .hs-board:active{background:rgba(255,228,178,.12)}
+  .hs-board-1{left:86.4%;top:20.7%;width:13.8%;height:6.5%}
+  .hs-board-2{left:86.4%;top:27.2%;width:13.8%;height:6.5%}
+  .hs-board-3{left:86.4%;top:33.7%;width:13.8%;height:6.6%}
+  .hs-bed-album{--glow-1:rgba(230,236,255,.34);--glow-2:rgba(150,190,240,.07);--glow-k:.85;border-radius:8px}
+  #roomBed .hs-bed-album{left:87%;top:32.2%;width:13%;height:10.2%}
+  .hs-bed-album::after{opacity:0}
+  .hs-bed-album:active::after{opacity:.16}
+
+  /* CSS: 오늘 날씨 한 줄 힌트 · 기준 인분 표시 */
+  .pf-wx-line{display:block;font-family:var(--sans);font-size:10px;letter-spacing:.01em;color:var(--accent);margin:-8px 0 12px;white-space:nowrap}
+  .rv-base{font-size:10px;color:var(--ink-3);letter-spacing:.02em;margin-left:2px}
+  /* 목록 시트(옷장·향수장·운동·게시판) — 상단 제목·+ 추가 줄은 스크롤해도 위에 붙어 있다 */
+  .wd-sheet > .sheet-head{position:sticky;top:-12px;z-index:6;background:var(--card);padding-top:10px;margin-top:-10px}
+  .bd-sheet{max-height:92vh;max-height:92svh}
+  .bd-lead{font-size:11px;line-height:1.65;color:var(--ink-3);margin:-6px 0 14px}
+  .bd-cards{display:flex;flex-direction:column;gap:12px;margin:0 0 6px}
+  .bd-card{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;appearance:none;cursor:pointer;
+    border:1px solid var(--line-2);border-radius:16px;padding:14px 15px;background:var(--card);color:inherit;
+    -webkit-tap-highlight-color:transparent;box-shadow:0 10px 24px -22px rgba(40,22,8,.9);
+  }
+  .bd-card:active{opacity:.7}
+  .bd-card-ic{flex:0 0 46px;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(150,106,62,.14)}
+  .bd-card-ic svg{width:26px;height:26px;display:block}
+  .bd-card.review .bd-card-ic{background:rgba(178,150,96,.22)}
+  .bd-card.quote .bd-card-ic{background:rgba(120,140,178,.20)}
+  .bd-card.memo .bd-card-ic{background:rgba(190,160,86,.24)}
+  .bd-card-tx{flex:1;min-width:0}
+  .bd-card-t{display:block;font-family:var(--serif);font-size:15px;color:var(--ink);line-height:1.3}
+  .bd-card-d{display:block;font-size:10.5px;line-height:1.55;color:var(--ink-3);margin-top:3px;word-break:keep-all}
+  .bd-card-n{flex:0 0 auto;font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.06em}
+  .bd-detail-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+  .bd-back{appearance:none;border:0;background:transparent;padding:4px 0;color:var(--ink-2);font-family:var(--sans);font-size:12px;letter-spacing:.03em;cursor:pointer}
+  .bd-back:active{opacity:.6}
+  .bd-desc{font-size:10.5px;line-height:1.6;color:var(--ink-3);margin:-4px 0 12px}
+  .bd-item{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .bd-item-main{flex:1;min-width:0;text-align:left;appearance:none;border:0;background:transparent;padding:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+  .bd-item-k{display:block;font-size:9.5px;letter-spacing:.08em;color:var(--ink-3);font-family:var(--mono)}
+  .bd-item-t{display:block;font-family:var(--serif);font-size:14px;color:var(--ink);line-height:1.4;margin-top:3px}
+  .bd-item-x{display:block;font-size:11.5px;line-height:1.65;color:var(--ink-2);margin-top:4px;white-space:pre-wrap;word-break:keep-all}
+  .bd-item-q{display:block;font-family:var(--serif);font-size:13.5px;line-height:1.65;color:var(--ink);margin-top:3px;white-space:pre-wrap;word-break:keep-all}
+  .bd-item-m{display:block;font-size:11px;line-height:1.6;color:var(--ink-3);margin-top:4px;word-break:keep-all}
+  .bd-item-del{appearance:none;border:0;background:transparent;color:var(--ink-3);font-size:10.5px;cursor:pointer;padding:4px 2px;align-self:flex-start;white-space:nowrap}
+  .bd-editor{border:1px solid var(--line-2);border-radius:16px;padding:14px 14px 8px;margin:0 0 16px;background:linear-gradient(160deg, var(--card) 0%, var(--field) 100%)}
+  .bd-editor-k{font-family:var(--mono);font-size:9px;letter-spacing:.12em;color:var(--ink-3);margin:0 0 10px}
+  .bd-editor .sheet-actions{margin-top:4px}
+  .bd-empty{padding:22px 0 6px;color:var(--ink-3);font-size:12.5px;line-height:1.75}
+
 </style>
 </head>
 <body>
@@ -1882,7 +2000,7 @@
 
     <div class="bsearch" id="itemSearch" data-target="draft">
       <div class="bsearch-row">
-        <input type="text" class="bs-input" inputmode="search" autocomplete="off" aria-label="검색어" placeholder="책 제목">
+        <input type="text" class="bs-input" inputmode="search" enterkeyhint="search" autocomplete="off" aria-label="검색어" placeholder="책 제목">
         <button type="button" class="bs-go" data-act="bs-go">찾기</button>
       </div>
       <div class="bs-results"></div>
@@ -1925,7 +2043,7 @@
     </div>
     <div class="bsearch" id="coverSearch" data-target="item">
       <div class="bsearch-row">
-        <input type="text" class="bs-input" inputmode="search" autocomplete="off" aria-label="검색어">
+        <input type="text" class="bs-input" inputmode="search" enterkeyhint="search" autocomplete="off" aria-label="검색어">
         <button type="button" class="bs-go" data-act="bs-go">찾기</button>
       </div>
       <div class="bs-results"></div>
@@ -2058,6 +2176,7 @@
         <button class="btn primary" data-act="import-records">내 기록 불러오기 (.json)</button>
       </div>
       <p class="set-file-note" id="recNote">불러온 기록은 지금 이 브라우저에 저장돼요. 다른 기기에서도 같은 파일 하나로 그대로 옮길 수 있어요.</p>
+      <p class="set-file-note" id="recSafety" style="margin-top:8px">※ Render 무료 서버가 초기화(재배포·절전 해제)되면 서버에 올린 앨범·코디 사진 파일은 사라질 수 있어요. 주기적으로 백업해 두거나, 원하면 클라우드 이미지 저장소(Cloudinary 등)를 연결할 수 있어요.</p>
     </div>
     <p class="set-note">음악은 ♪ 버튼으로 끄고 켤 수 있어요. 무음 모드에서는 소리가 나지 않아요.</p>
   </div>
@@ -2132,7 +2251,10 @@
     <div class="grab"></div>
     <div class="sheet-head">
       <h2 id="closetTitle">옷장</h2>
-      <button class="btn" data-act="close-closet">닫기</button>
+      <span class="sh-acts">
+        <button class="add-min" data-act="closet-top-add">+ 추가</button>
+        <button class="btn" data-act="close-closet">닫기</button>
+      </span>
     </div>
     <div id="closetBody"></div>
   </div>
@@ -2154,14 +2276,13 @@
     <div class="draft">
       <button type="button" class="wd-shot-prev" id="wearShot" data-act="wear-file" aria-label="사진 올리기"><span>사진</span></button>
       <div class="draft-side">
-        <button type="button" class="btn link" data-act="wear-file">사진 올리기</button>
         <button type="button" class="btn link danger" data-act="wear-photo-clear" id="wearPhotoClear" hidden>사진 지우기</button>
       </div>
     </div>
     <label class="fld"><span>이름</span><input id="wearName" type="text" maxlength="60" placeholder="예: 회색 조거 팬츠" autocomplete="off"></label>
     <label class="fld"><span>브랜드</span><input id="wearBrand" type="text" maxlength="40" placeholder="브랜드 (선택)" autocomplete="off"></label>
     <label class="fld"><span>가격</span><input id="wearPrice" type="text" inputmode="numeric" maxlength="14" placeholder="가격 (선택)"></label>
-    <label class="fld"><span>링크</span><input id="wearUrl" type="text" maxlength="400" placeholder="제품 주소 (선택)" autocomplete="off"></label>
+    <input id="wearUrl" type="hidden">
     <div class="fld"><span>카테고리</span><div class="wd-cats" id="wearCats"></div></div>
     <label class="fld"><span>메모</span><textarea id="wearMemo" rows="2" placeholder="사이즈 · 색 · 언제 입는지 (선택)"></textarea></label>
     <div class="sheet-actions" style="justify-content:space-between">
@@ -2208,7 +2329,10 @@
     <div class="grab"></div>
     <div class="sheet-head">
       <h2 id="perfumeTitle">향수장</h2>
-      <button class="btn" data-act="close-perfume">닫기</button>
+      <span class="sh-acts">
+        <button class="add-min" data-act="pf-top-add">+ 추가</button>
+        <button class="btn" data-act="close-perfume">닫기</button>
+      </span>
     </div>
     <div id="pfBody"></div>
   </div>
@@ -2225,15 +2349,31 @@
     </div>
     <label class="fld"><span>이름</span><input id="pfName" type="text" maxlength="60" placeholder="예: 우드 이모텔" autocomplete="off"></label>
     <label class="fld"><span>브랜드</span><input id="pfBrand" type="text" maxlength="40" placeholder="브랜드 (선택)" autocomplete="off"></label>
-    <label class="fld"><span>영문 이름</span><input id="pfNameEn" type="text" maxlength="60" placeholder="예: Wood Immortelle (선택)" autocomplete="off"></label>
     <div class="fld"><span>계열</span><div class="pf-fams" id="pfFams"></div></div>
-    <label class="fld"><span>노트</span><input id="pfNotes" type="text" maxlength="120" placeholder="예: 히노키 · 레더 · 오크모스 (선택)" autocomplete="off"></label>
-    <label class="fld"><span>한 줄 무드</span><input id="pfMood" type="text" maxlength="80" placeholder="예: 가죽 재킷을 입은 스님, 젖은 숲을 지나며" autocomplete="off"></label>
-    <label class="fld"><span>메모</span><textarea id="pfMemo" rows="2" placeholder="언제 쓰는지, 남은 양, 아끼는 이유 (선택)"></textarea></label>
+    <div class="fld-extra" id="pfExtra" hidden>
+      <label class="fld"><span>영문 이름</span><input id="pfNameEn" type="text" maxlength="60" placeholder="예: Wood Immortelle (선택)" autocomplete="off"></label>
+      <label class="fld"><span>노트</span><input id="pfNotes" type="text" maxlength="120" placeholder="예: 히노키 · 레더 · 오크모스 (선택)" autocomplete="off"></label>
+      <label class="fld"><span>한 줄 무드</span><input id="pfMood" type="text" maxlength="80" placeholder="예: 가죽 재킷을 입은 스님, 젖은 숲을 지나며" autocomplete="off"></label>
+      <label class="fld"><span>메모</span><textarea id="pfMemo" rows="2" placeholder="언제 쓰는지, 남은 양, 아끼는 이유 (선택)"></textarea></label>
+    </div>
+    <div class="fld-more"><button type="button" class="btn link" data-act="pf-form-more" id="pfMoreBtn">+ 자세히 적기</button></div>
     <div class="sheet-actions" style="justify-content:space-between">
       <button class="btn link danger" data-act="pf-del" id="pfDel" hidden>삭제</button>
       <button class="btn primary" data-act="pf-save">저장</button>
     </div>
+  </div>
+</div>
+
+<!-- 거실 게시판 — 감상평 · 대사 · 메모 (방의 게시판 영역을 누르면 Zoom-in 으로 열린다) -->
+<div class="sheet-wrap" id="boardSheet" hidden>
+  <div class="sheet-backdrop" data-act="close-board"></div>
+  <div class="sheet wd-sheet bd-sheet" role="dialog" aria-modal="true" aria-labelledby="boardTitle">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="boardTitle">게시판</h2>
+      <button class="btn" data-act="close-board">닫기</button>
+    </div>
+    <div id="boardBody"></div>
   </div>
 </div>
 
@@ -2264,18 +2404,22 @@
       <input id="rfLink" type="text" maxlength="500" placeholder="유튜브·블로그 링크 붙여넣기" autocomplete="off" inputmode="url">
       <button class="btn" type="button" data-act="rf-fetch">자동 채우기</button>
     </div>
-    <div class="sheet-actions" style="justify-content:flex-start;gap:18px;margin:0 0 14px">
-      <button class="btn link" data-act="rf-file">사진 올리기</button>
-      <button class="btn link danger" data-act="rf-photo-clear" id="rfClear" hidden>사진 지우기</button>
-    </div>
     <label class="fld"><span>제목</span><input id="rfTitle" type="text" maxlength="60" placeholder="예: 10분 원팬 바질 파스타" autocomplete="off"></label>
     <label class="fld"><span>한 줄 소개</span><input id="rfSub" type="text" maxlength="60" placeholder="예: 설거지 하나로 끝" autocomplete="off"></label>
     <label class="fld"><span>시간(분)</span><input id="rfMin" type="text" inputmode="numeric" maxlength="4" placeholder="예: 15"></label>
+    <div class="fld"><span>기준 인분</span><div class="wo-chips" id="rfServ"></div></div>
     <label class="fld"><span>재료 · 계량</span><textarea id="rfIng" rows="5" placeholder="한 줄에 하나씩&#10;간장 1T&#10;돼지고기 200g&#10;마늘 3쪽"></textarea></label>
     <label class="fld"><span>조리 순서</span><textarea id="rfSteps" rows="5" placeholder="한 줄에 하나씩&#10;팬에 기름을 두르고 마늘을 볶는다&#10;물을 넣고 면을 삶는다"></textarea></label>
-    <label class="fld"><span>사진 주소 (선택)</span><input id="rfPhotoUrl" type="text" maxlength="400" placeholder="https://…" autocomplete="off"></label>
-    <label class="fld"><span>메모</span><textarea id="rfMemo" rows="2" placeholder="다음엔 이렇게 (선택)"></textarea></label>
-    <label class="fld"><span>내 입맛 팁</span><textarea id="rfTip" rows="2" placeholder="직접 해 보고 느낀 점 — 불 세기, 간, 대체 재료 (선택)"></textarea></label>
+    <div class="fld-extra" id="rfExtra" hidden>
+      <div class="sheet-actions" style="justify-content:flex-start;gap:18px;margin:0 0 12px">
+        <button class="btn link" data-act="rf-file">사진 올리기</button>
+        <button class="btn link danger" data-act="rf-photo-clear" id="rfClear" hidden>사진 지우기</button>
+      </div>
+      <label class="fld"><span>사진 주소 (선택)</span><input id="rfPhotoUrl" type="text" maxlength="400" placeholder="https://…" autocomplete="off"></label>
+      <label class="fld"><span>메모</span><textarea id="rfMemo" rows="2" placeholder="다음엔 이렇게 (선택)"></textarea></label>
+      <label class="fld"><span>내 입맛 팁</span><textarea id="rfTip" rows="2" placeholder="직접 해 보고 느낀 점 — 불 세기, 간, 대체 재료 (선택)"></textarea></label>
+    </div>
+    <div class="fld-more"><button type="button" class="btn link" data-act="rf-more" id="rfMoreBtn">+ 메모 · 팁 · 사진 주소 더 적기</button></div>
     <div class="sheet-actions" style="justify-content:space-between">
       <button class="btn link danger" data-act="recipe-del" id="rfDel" hidden>삭제</button>
       <button class="btn primary" data-act="recipe-save">저장</button>
@@ -2439,6 +2583,8 @@
     recipeQ:'',
     recipeId:null,
     recipePhoto:null,
+    recipeMore:false,
+    recipeServ:1,
     /* 향수장 */
     pfTab:'shelf',
     pfQ:'',
@@ -2446,7 +2592,14 @@
     pfWeather:'',
     pfOutfit:'',
     pfBase:'',
-    pfEditId:null
+    pfEditId:null,
+    pfMore:false,
+    /* 거실 게시판 — zone: null(전체) | 'review' | 'quote' | 'memo' */
+    boardZone:null,
+    boardEdit:false,
+    boardEditId:null,
+    /* 오늘 서울 실시간 날씨 (/api/weather) */
+    liveWeather:null
   };
 
   /* 설정 — 거실 캐릭터 · 배경음악 볼륨 (localStorage 에 남는다)
@@ -2482,7 +2635,7 @@
     blur: {m:'room-night-blur.png',    f:'room-night-f-blur.png'},
     jaeseok: {m:'room-night-jaeseok.png', f:'room-night-f-jaeseok.png'}
   };
-  var ROOM_VER = '?v=20261217a';
+  var ROOM_VER = '?v=20261219b';
   /* 주방·홈짐 — 설정의 남자방/여자방에 맞춰 바에 앉아 있는 / 벤치프레스 중인 아바타가
      그려진 방 그림을 쓴다(거실 소파 아바타와 같은 방식). 그림 크기는 864x1536 좌표계 그대로. */
   var ROOM_AVATAR = {
@@ -2505,7 +2658,7 @@
      불(전구) 스위치가 켜져 있으면 창이 있는 네 방 모두, 그 방 창틀 모양에 맞춰 만든
      투명 PNG 를 방 그림 위에 얹는다. 스타일 1 = 알록달록 작은 전구, 2 = 웜골드 커튼형.
      거실은 트리 전구 오버레이(tree-on/off)도 그대로 함께 켜진다. */
-  var LIGHTS_VER = '?v=20261219a';
+  var LIGHTS_VER = '?v=20261219b';
   var LIGHTS_IMG = {
     living:  {1:'lights1-living.png',  2:'lights2-living.png'},
     bedroom: {1:'lights1-bedroom.png', 2:'lights2-bedroom.png'},
@@ -2593,7 +2746,7 @@
   }
   /* 반려동물 — 방 그림(864x1536)과 같은 좌표계의 투명 PNG 한 장을 방 위에 얹는다.
      그림은 그대로 두고, 방마다 가구와 겹치지 않는 바닥 자리로 옮겨 놓는다(transform). */
-  var PET_VER = '?v=20261214e';
+  var PET_VER = '?v=20261219b';
   var PET_IMG = {corgi:'pet-corgi.png', cat:'pet-cat.png'};
   /* 그림 안에서 개·고양이가 놓여 있는 자리(가운데·바닥) — 864x1536 기준 */
   var PET_ANCHOR = {corgi:{x:327, y:1416}, cat:{x:353, y:1377}};
@@ -3507,7 +3660,7 @@
   var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym', dressroom:'dressing room'};
   /* 드레스룸 시안 B(확정) — 우드 벽면 옷장(왼쪽·가운데) + 우측 창가 화장대·향수 트레이 */
   var DRESS_LAYOUT = 'b';
-  var ASSET_VER = '?v=20261219a';
+  var ASSET_VER = '?v=20261219b';
   function asset(src){
     if(window.__MAZT_FILE__ || String(src).indexOf('data:') === 0) return src;
     return src + ASSET_VER;
@@ -3517,7 +3670,47 @@
 
   function footHTML(name){
     return '<div class="room-foot"><span class="rf">' + fmtDate(nowISO()) + '</span>' +
+      '<span class="rf trace" id="trace-' + name + '" aria-live="polite"></span>' +
       '<span class="rf lat">' + esc(ROOM_LAT[name] || '') + '</span></div>';
+  }
+  /* 방 하단의 ‘오늘의 흔적’ 한 줄 — 옷방(오늘의 향·코디) · 홈짐(이번 주 운동) */
+  function woWeekCount(){
+    var now = new Date();
+    var d = now.getDay(); var back = (d + 6) % 7;   /* 월요일 시작 */
+    var mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back);
+    var start = mon.getFullYear() + '-' + pad2(mon.getMonth() + 1) + '-' + pad2(mon.getDate());
+    var list = (typeof woList === 'function') ? woList() : [];
+    var n = 0, last = null;
+    list.forEach(function(w){
+      if(!last) last = w;
+      if(String(w.date || '') >= start) n++;
+    });
+    return { n:n, last:last };
+  }
+  function roomTraceText(name){
+    if(name === 'dressroom'){
+      var today = pfToday();
+      if(today && today.names && today.names.length) return '오늘의 향 · ' + today.names.join(' + ');
+      if(today && today.line) return '오늘의 향 · ' + today.line;
+      var ofs = outfits();
+      if(ofs.length) return '오늘의 코디 · ' + (ofs[0].title || '코디');
+      return '';
+    }
+    if(name === 'homegym'){
+      var wk = woWeekCount();
+      if(!wk.last) return '';
+      var w = wk.last;
+      var nm = (w.name || '운동');
+      if(wk.n > 0) return '이번 주 운동 ' + wk.n + '회 · 마지막 ' + nm;
+      return '마지막 운동 · ' + fmtDate(w.date || w.createdAt || '') + ' ' + nm;
+    }
+    return '';
+  }
+  function paintRoomTrace(){
+    ['dressroom','homegym'].forEach(function(name){
+      var el = $('#trace-' + name);
+      if(el) el.textContent = roomTraceText(name);
+    });
   }
 
   /* 방 공통 — 창틀 꼬마전구 · 반려동물 오버레이
@@ -3548,6 +3741,7 @@
           '<p class="bq-src" id="bedQuoteSrc"></p>' +
         '</div>' +
         '<button class="hs hs-bed" data-act="bed-lie" data-glow="bed" aria-label="침대 — 누워서 문구 보기"></button>' +
+        '<button class="hs hs-bed-album" data-act="open-photos" aria-label="벽 액자 — 앨범"></button>' +
       '</div>' +
       '<div class="bed-bar" id="bedBar">' +
         '<button type="button" data-act="bed-prev">이전 문구</button>' +
@@ -3625,8 +3819,11 @@
         '<div class="lofi-tint" aria-hidden="true"></div>' +
         '<div class="film" aria-hidden="true"></div>' +
         '<div class="lights" aria-hidden="true">' + lightsSvg() + '</div>' +
+        '<img class="board-img" src="' + asset('board-living.png') + '" alt="" aria-hidden="true">' +
         '<button class="hs hs-shelf" data-act="open-books" data-glow="shelf" aria-label="책"></button>' +
-        '<button class="hs hs-photo" data-act="open-photos" data-glow="frame" aria-label="앨범"></button>' +
+        '<button class="hs hs-board hs-board-1" data-act="board-open" data-zone="review" aria-label="게시판 — 감상평"></button>' +
+        '<button class="hs hs-board hs-board-2" data-act="board-open" data-zone="quote" aria-label="게시판 — 대사"></button>' +
+        '<button class="hs hs-board hs-board-3" data-act="board-open" data-zone="memo" aria-label="게시판 — 메모"></button>' +
         '<button class="hs hs-tv" data-act="open-movies" data-glow="tv" aria-label="영상"></button>' +
         '<button class="hs hs-lp" data-act="open-lps" data-glow="lp" aria-label="음악"></button>' +
       '</div>' + footHTML('living') +
@@ -3665,6 +3862,7 @@
     roomGo(state.room, false);
     paintTree();
     paintPet();
+    paintRoomTrace();
     roomSettle(true);
     if(state.bedPhone) bedApply();
 
@@ -3741,6 +3939,7 @@
       }
     }
     paintRoomTabs();
+    paintRoomTrace();
     /* 전구 오버레이는 지금 보는 방 하나만 */
     paintLights();
     /* 밤하늘 날씨·별똥별 캔버스는 거실에 있을 때만 돌린다 */
@@ -5219,6 +5418,7 @@
     ['lights2-dressroom.png', 'image/png'],
     ['dressroom-blur.jpg', 'image/jpeg'],
     ['dressroom.png', 'image/png'],
+    ['board-living.png', 'image/png'],
     ['perfumes-data.js', 'text/javascript'],
     ['lights1-living.png', 'image/png'],
     ['lights2-living.png', 'image/png'],
@@ -5426,7 +5626,7 @@
      책·LP·영화·문구·설정만 담고, 사진첩이 엉키지 않게 불러오기도 사진은 건드리지 않는다.
      (그림 자체를 들고 온 photo 항목은 그림만 있으면 보이므로 그대로 받는다.) */
   var REC_ALLOW = ['book:', 'lp:', 'movie:', 'quote:', 'folder:', 'photo:', 'meta:', 'mazt:', 'wish:',
-                   'wear:', 'wearwish:', 'outfit:', 'recipe:', 'workout:', 'perfume:'];
+                   'wear:', 'wearwish:', 'outfit:', 'recipe:', 'workout:', 'perfume:', 'board:'];
   var REC_BOX_DEFAULT =
     '<button class="btn" data-act="export-records">내 기록 백업 저장 (.json)</button>' +
     '<button class="btn primary" data-act="import-records">내 기록 불러오기 (.json)</button>';
@@ -6105,7 +6305,7 @@
     var ph = kind === 'book' ? '제목이나 저자로 찾기' : '제목이나 감독으로 찾기';
     return '<div class="bsearch coll-search">' +
       '<div class="bsearch-row">' +
-        '<input type="text" class="bs-input" id="collQ" inputmode="search" autocomplete="off"' +
+        '<input type="text" class="bs-input" id="collQ" inputmode="search" enterkeyhint="search" autocomplete="off"' +
           ' aria-label="서랍 안에서 찾기" placeholder="' + ph + '" value="' + esc(state.collQ || '') + '">' +
         '<button type="button" class="bs-go" data-act="coll-go">찾기</button>' +
         (state.collQ ? '<button type="button" class="bs-go" data-act="coll-q-clear">지우기</button>' : '') +
@@ -8762,7 +8962,7 @@
   function closetSearchHTML(){
     return '<div class="bsearch" id="closetSearch">' +
       '<div class="bsearch-row">' +
-        '<input type="text" class="bs-input" id="closetQ" inputmode="search" autocomplete="off"' +
+        '<input type="text" class="bs-input" id="closetQ" inputmode="search" enterkeyhint="search" autocomplete="off"' +
           ' aria-label="옷 제품 검색" placeholder="제품 검색 — 룰루레몬 조거, Acne Studios" value="' + esc(state.closetQ) + '">' +
         '<button type="button" class="bs-go" data-act="closet-go">찾기</button>' +
       '</div>' +
@@ -8810,9 +9010,16 @@
     var html = closetTabsHTML();
     if(state.closetTab === 'outfit'){
       var list = outfits();
-      html += list.length ? list.map(outfitCardHTML).join('')
+      var adv = wxOutfitAdvice();
+      if(adv){
+        html += '<p class="of-wx">' + esc(wxHint()) + ' — ' + esc(adv.text) + '</p>';
+        /* 오늘 날씨에 맞는 코디를 위로 끌어 올린다(같은 순서 안에서만) */
+        list = list.map(function(o, i){ return {o:o, i:i, m:outfitWxMatch(o) ? 1 : 0}; })
+          .sort(function(a, b){ return (b.m - a.m) || (a.i - b.i); })
+          .map(function(x){ return x.o; });
+      }
+      html += list.length ? list.map(function(o){ return outfitCardHTML(o, adv && outfitWxMatch(o)); }).join('')
         : '<div class="wd-empty">아직 묶어 둔 코디가 없어요.<br>있는 옷에서 아우터·상의·하의·신발을 골라 하나로 묶어 보세요.</div>';
-      html += '<div class="wd-more"><button class="btn link" data-act="outfit-new">+ 추가</button></div>';
       return html;
     }
     html += closetSearchHTML();
@@ -8828,19 +9035,17 @@
     } else {
       html += '<div class="wd-grid">' + items.map(function(it){ return wearCellHTML(it, wish); }).join('') + '</div>';
     }
-    html += '<div class="wd-more"><button class="btn link" data-act="wear-new" data-to="' +
-      (wish ? 'wish' : 'wear') + '">+ 추가</button></div>';
     return html;
   }
-  function outfitCardHTML(o){
+  function outfitCardHTML(o, rec){
     var items = (o.itemIds || []).map(function(id){ return getWear(id); }).filter(Boolean);
     var strip = items.slice(0, 5).map(function(it){
       return '<span class="of-th">' + (it.photo ? '<img src="' + esc(it.photo) + '" alt="" loading="lazy">' : '') + '</span>';
     }).join('');
     if(items.length > 5) strip += '<span class="of-th more">+' + (items.length - 5) + '</span>';
-    return '<button type="button" class="of-card" data-act="outfit-open" data-id="' + esc(o.id) + '">' +
+    return '<button type="button" class="of-card' + (rec ? ' rec' : '') + '" data-act="outfit-open" data-id="' + esc(o.id) + '">' +
       (strip ? '<span class="of-strip">' + strip + '</span>' : '') +
-      (o.when ? '<span class="of-kicker">' + esc(o.when) + '</span>' : '') +
+      (o.when ? '<span class="of-kicker">' + esc(o.when) + (rec ? ' · 오늘 날씨에 어울려요' : '') + '</span>' : (rec ? '<span class="of-kicker">오늘 날씨에 어울려요</span>' : '')) +
       '<span class="of-t">' + esc(o.title || '코디') + '</span>' +
       (o.memo ? '<span class="of-m">' + esc(o.memo) + '</span>' : '') +
       (o.perfumeLine ? '<span class="of-pf">' + esc(o.perfumeLine) + '</span>' : '') +
@@ -9130,6 +9335,7 @@
     if(!saveOutfit(o)){ toast('저장 공간이 모자라요'); return; }
     closeSheetEl('outfitSheet');
     paintCloset();
+    paintRoomTrace();
     toast('코디를 저장했어요');
   }
 
@@ -9366,11 +9572,67 @@
       bonus:function(o){ var k = pfProf(o).kinds, b = 0; if(k.citrus) b += 4; if(k.aqua) b += 3; if(k.green) b += 2; return b; } }
   ];
   function pfWeather(id){ for(var i = 0; i < PF_WEATHER.length; i++){ if(PF_WEATHER[i].id === id) return PF_WEATHER[i]; } return PF_WEATHER[0]; }
+  /* -------- 오늘 서울 실제 날씨 (서버 /api/weather · 30분 캐시) --------
+     비·눈이면 ‘비·습한 날’, 8°C 이하면 ‘추운 겨울밤’, 9~20°C 면 ‘선선한 봄·가을’,
+     21°C 이상 맑으면 ‘맑고 더운 낮’. 서버에 못 닿으면 예전처럼 월 기준으로 고른다. */
+  function fetchLiveWeather(){
+    if(window.__MAZT_FILE__ || !window.fetch) return;
+    fetch('api/weather', {headers:{'Accept':'application/json'}})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if(!d || !d.ok || !isFinite(Number(d.temp))) return;
+        state.liveWeather = d;
+        try{
+          paintRoomTrace();
+          var ps = $('#perfumeSheet');
+          if(ps && !ps.hidden && !state.pfWeather) paintPerfume();
+          var cs = $('#closetSheet');
+          if(cs && !cs.hidden) paintCloset();
+        }catch(e){}
+      })
+      ['catch'](function(){});
+  }
+  function wxHint(){
+    var w = state.liveWeather;
+    if(!w) return '';
+    var t = Number(w.temp);
+    return '오늘 서울 · ' + (isFinite(t) ? (Math.round(t) + '°C') : '') + ' · ' + (w.label || '');
+  }
   function pfAutoWeather(){
+    var w = state.liveWeather;
+    if(w && isFinite(Number(w.temp))){
+      var t = Number(w.temp), k = w.kind || 'clear';
+      if(k === 'rain' || k === 'snow') return 'rain';
+      if(t <= 8) return 'winter';
+      if(t <= 20) return 'mild';
+      return k === 'clear' ? 'summer' : 'mild';
+    }
     var m = new Date().getMonth() + 1;
     if(m >= 12 || m <= 2) return 'winter';
     if(m >= 6 && m <= 8) return 'summer';
     return 'mild';
+  }
+  /* 오늘 날씨에 맞는 코디 톤 — 옷장 코디 탭에서 먼저 보여 줄 힌트 */
+  function wxOutfitAdvice(){
+    var w = state.liveWeather;
+    if(!w || !isFinite(Number(w.temp))) return null;
+    var t = Number(w.temp), k = w.kind || 'clear', f = Number(w.feels);
+    if(k === 'rain' || k === 'snow'){
+      return { tag:'비 오는 날', tone:'cozy', text:(k === 'snow' ? '눈' : '비') + ' 소식이 있어요 — 방수 아우터·비 오는 날 코디를 먼저 보여 드려요' };
+    }
+    if(t <= 8){
+      return { tag:'', tone:'cozy', text:'체감 ' + (isFinite(f) ? Math.round(f) : Math.round(t)) + '°C — 추운 날엔 니트·코트 같은 포근한 코디가 잘 맞아요' };
+    }
+    if(t <= 20) return { tag:'', tone:'formal', text:'선선한 ' + Math.round(t) + '°C — 셔츠·블레이저나 가벼운 레이어드가 잘 맞아요' };
+    return { tag:'', tone:'casual', text:'더운 ' + Math.round(t) + '°C — 가벼운 티·데님처럼 통기성 좋은 코디가 잘 맞아요' };
+  }
+  function outfitWxMatch(o){
+    var adv = wxOutfitAdvice();
+    if(!adv) return false;
+    if(adv.tag && String(o.when || '').indexOf(adv.tag) >= 0) return true;
+    var items = (o.itemIds || []).map(getWear).filter(Boolean);
+    var txt = [o.when, o.title, o.memo].concat(items.map(function(it){ return [it.title, it.brand, it.memo, catName(it.cat || 'etc')].join(' '); })).join(' ');
+    return pfClassify(txt) === adv.tone;
   }
   function pfWeatherContrib(p, wf){
     if(!wf || wf.id === 'all') return 0;
@@ -9576,10 +9838,12 @@
   }
   function pfShell(){
     var k = pfShelfRaw();
+    var wx = wxHint();
     return '<div class="wd-tabs" role="tablist" aria-label="향수장">' +
       '<button type="button" class="wd-tab' + (state.pfTab === 'shelf' ? ' on' : '') + '" role="tab" aria-selected="' + (state.pfTab === 'shelf') + '" data-act="pf-tab" data-v="shelf">내 향수장<b>' + k.length + '</b></button>' +
       '<button type="button" class="wd-tab' + (state.pfTab === 'rec' ? ' on' : '') + '" role="tab" aria-selected="' + (state.pfTab === 'rec') + '" data-act="pf-tab" data-v="rec">레이어링 추천</button>' +
-    '</div>';
+    '</div>' +
+    (wx ? '<p class="pf-wx-line">' + esc(wx) + (state.liveWeather && state.liveWeather.feels != null ? ' · 체감 ' + Math.round(Number(state.liveWeather.feels)) + '°C' : '') + '</p>' : '');
   }
   function pfShelfHTML(){
     var html = pfShell();
@@ -9593,7 +9857,7 @@
     }
     html += '<div class="pf-search" id="pfSearch">' +
       '<div class="bsearch-row">' +
-        '<input type="text" class="bs-input" id="pfQ" inputmode="search" autocomplete="off" aria-label="향수 찾기" placeholder="향수 이름 · 브랜드로 찾기 — 우드 이모텔, 딥디크" value="' + esc(state.pfQ) + '">' +
+        '<input type="text" class="bs-input" id="pfQ" inputmode="search" enterkeyhint="search" autocomplete="off" aria-label="향수 찾기" placeholder="향수 이름 · 브랜드로 찾기 — 우드 이모텔, 딥디크" value="' + esc(state.pfQ) + '">' +
         '<button type="button" class="bs-go" data-act="pf-find">찾기</button>' +
       '</div>' +
       '<p class="cl-hint">135종 향수 도감에서 찾아 담거나, 아래에서 직접 적어 넣어요</p>' +
@@ -9634,6 +9898,53 @@
     html += '<div class="wd-more"><button class="btn link" data-act="pf-custom-new">+ 직접 입력해서 담기</button></div>';
     return html;
   }
+  /* 도감 135종의 인기 시그니처 조합 — 내 향수장이 비어 있을 때도 구경하고 바로 담는다 */
+  function pfSigTop(n){
+    var out = [];
+    if(!pfSigMap) return out;
+    Object.keys(pfSigMap).forEach(function(key){
+      var s = pfSigMap[key];
+      var parts = key.split('|');
+      var a = pfCatById(parts[0]), b = pfCatById(parts[1]);
+      if(!a || !b || !s) return;
+      out.push({ a:a, b:b, score:s.score || 0, note:s.note || '' });
+    });
+    out.sort(function(x, y){ return (y.score - x.score) || 0; });
+    return out.slice(0, n || 6);
+  }
+  function pfSigHTML(){
+    var list = pfSigTop(6);
+    if(!list.length) return '';
+    var html = '<div class="pf-sig-h"><b>도감 인기 시그니처 조합</b><em>135종 · TOP ' + list.length + '</em></div>';
+    html += list.map(function(s){
+      return '<div class="pf-sig">' + pfSwatch(s.a.tone) +
+        '<span class="pf-sig-t"><span class="pf-sig-n">' + esc(s.a.name) + ' + ' + esc(s.b.name) + '</span>' +
+        '<span class="pf-sig-m">' + esc([s.a.brand, s.a.family].filter(Boolean).join(' · ')) + ' + ' + esc([s.b.brand, s.b.family].filter(Boolean).join(' · ')) + '</span>' +
+        (s.note ? '<span class="pf-sig-w">' + esc(s.note) + '</span>' : '') + '</span>' +
+        '<button type="button" class="pf-ext-add" data-act="pf-sig-add" data-pids="' + esc(s.a.pid + '|' + s.b.pid) + '">+ 내 향수장에 담기</button>' +
+      '</div>';
+    }).join('');
+    return html;
+  }
+  function pfAddPid(pid, quiet){
+    var c = pfCatById(pid);
+    if(!c) return null;
+    return pfAddFromCatalog(c, quiet);
+  }
+  function pfSigAdd(pids){
+    var arr = String(pids || '').split('|').filter(Boolean);
+    var n = 0, names = [];
+    arr.forEach(function(pid){
+      var c = pfCatById(pid);
+      if(!c) return;
+      if(pfShelfHasPid(pid)) return;
+      if(pfAddFromCatalog(c, true)){ n++; names.push(c.name); }
+    });
+    if(n) toast('내 향수장에 담았어요 — ' + names.join(' + '));
+    else toast('이미 내 향수장에 있어요');
+    paintPerfume();
+    paintRoomTrace();
+  }
   function pfMyOutfitChips(){
     var ofs = outfits(), wear = wearItems(), html = '';
     if(ofs.length){
@@ -9656,12 +9967,14 @@
     var html = pfShell();
     var shelf = pfShelfRaw();
     if(!shelf.length){
-      html += '<div class="pf-empty">먼저 내 향수장에 가진 향수를 담아 주세요.<br>한 병만 있어도 오늘 옷과 날씨에 맞춰 어떻게 얹을지 골라 드려요.</div>';
-      html += '<div class="wd-more"><button class="btn link" data-act="pf-tab" data-v="shelf">내 향수장으로 가기</button></div>';
+      html += '<div class="pf-empty">아직 내 향수장이 비어 있어요.<br>도감의 인기 시그니처 조합을 구경하고 한 번에 담아 보세요 — 담으면 오늘 날씨·옷에 맞춘 레이어링을 바로 골라 드려요.</div>';
+      html += pfSigHTML();
+      html += '<div class="wd-more"><button class="btn link" data-act="pf-tab" data-v="shelf">내 향수장에서 직접 고르기</button></div>';
       return html;
     }
     var wid = state.pfWeather || pfAutoWeather();
-    html += '<div class="fld" style="margin-bottom:10px"><span>날씨</span><div class="wd-cats pf-wrap">' +
+    var wx = wxHint();
+    html += '<div class="fld" style="margin-bottom:10px"><span>날씨' + (wx ? ' <em class="pf-wx">' + esc(wx) + '</em>' : '') + '</span><div class="wd-cats pf-wrap">' +
       PF_WEATHER.map(function(w){
         return '<button type="button" class="wd-cat' + (wid === w.id ? ' on' : '') + '" data-act="pf-weather" data-v="' + w.id + '">' + esc(w.label) + '</button>';
       }).join('') + '</div></div>';
@@ -9697,7 +10010,8 @@
       html += '<div class="pf-ext"><div class="pf-ext-h">내 향수장 밖에서 얹기 좋은 짝꿍</div>' +
         '<p class="pf-ext-s">' + esc(rec.anchor.name) + ' 위에 얹어 줄, 향수 도감 135종 중 한 병.</p>' +
         rec.ext.map(function(e){
-          return '<div class="pf-part"><div class="pf-part-n"><b>' + esc(e.p.name) + '</b><span>' + esc([e.p.brand, e.p.family].filter(Boolean).join(' · ')) + '</span></div>' +
+          return '<div class="pf-part"><div class="pf-part-top"><div class="pf-part-n"><b>' + esc(e.p.name) + '</b><span>' + esc([e.p.brand, e.p.family].filter(Boolean).join(' · ')) + '</span></div>' +
+            '<button type="button" class="pf-ext-add" data-act="pf-ext-add" data-pid="' + esc(e.p.pid || e.p.id) + '">+ 내 향수장에 담기</button></div>' +
             '<p class="pf-part-w">' + esc(e.why) + '</p>' +
             '<p class="pf-part-h">' + esc(e.how) + '</p></div>';
         }).join('') + '</div>';
@@ -9713,7 +10027,6 @@
   function openPerfume(tab){
     if(navGuard()) return;
     if(tab === 'rec' || tab === 'shelf') state.pfTab = tab;
-    if(!state.pfWeather) state.pfWeather = pfAutoWeather();
     if(!state.pfOutfit) state.pfOutfit = 'formal';
     openSheetEl('perfumeSheet');
     var body = $('#pfBody');
@@ -9754,19 +10067,28 @@
     }).join('');
   }
   function openPerfumeForm(id){
-    var it = id ? pfGet(id) : null;
-    state.pfEditId = it ? it.id : null;
-    $('#pfFormHead').textContent = it ? '내 향수' : '향수 직접 입력';
-    $('#pfName').value = it ? (it.name || '') : '';
-    $('#pfBrand').value = it ? (it.brand || '') : '';
-    $('#pfNameEn').value = it ? (it.nameEn || '') : '';
-    $('#pfNotes').value = it ? (it.notes || '') : '';
-    $('#pfMood').value = it ? (it.mood || '') : '';
-    $('#pfMemo').value = it ? (it.memo || '') : '';
-    pfFormFam = (it && it.family && PF_FAMILIES.indexOf(it.family) >= 0) ? it.family : '우디';
-    $('#pfDel').hidden = !it;
+    var prev = id ? pfGet(id) : null;
+    state.pfEditId = prev ? prev.id : null;
+    $('#pfFormHead').textContent = prev ? '내 향수' : '향수 직접 입력';
+    $('#pfName').value = prev ? (prev.name || '') : '';
+    $('#pfBrand').value = prev ? (prev.brand || '') : '';
+    $('#pfNameEn').value = prev ? (prev.nameEn || '') : '';
+    $('#pfNotes').value = prev ? (prev.notes || '') : '';
+    $('#pfMood').value = prev ? (prev.mood || '') : '';
+    $('#pfMemo').value = prev ? (prev.memo || '') : '';
+    pfFormFam = (prev && prev.family && PF_FAMILIES.indexOf(prev.family) >= 0) ? prev.family : '우디';
+    $('#pfDel').hidden = !prev;
+    /* 이름·브랜드·계열만 먼저 — 나머지는 ‘+ 자세히 적기’로 접어 둔다 (이미 적어 둔 향은 펼쳐서) */
+    var hasMore = !!(prev && (prev.nameEn || prev.notes || prev.mood || prev.memo));
+    state.pfMore = hasMore;
+    paintPfMore();
     pfPaintFams();
     openSheetEl('perfumeForm');
+  }
+  function paintPfMore(){
+    var box = $('#pfExtra'), btn = $('#pfMoreBtn');
+    if(box) box.hidden = !state.pfMore;
+    if(btn) btn.textContent = state.pfMore ? '– 빼기' : '+ 자세히 적기';
   }
   function pfSaveForm(){
     var name = String($('#pfName').value || '').trim();
@@ -9823,7 +10145,166 @@
       if(o){ o.perfumeLine = rec.list.map(function(p){ return p.name; }).join(' + ') + ' — ' + rec.line; o.updatedAt = nowISO(); saveOutfit(o); }
     }
     paintPerfume();
+    paintRoomTrace();
     toast('오늘의 향으로 남겼어요');
+  }
+
+  /* ================= 거실 게시판 — 감상평 · 대사 · 메모 =================
+     거실 벽의 큰 코르크 게시판(board-living.png). 세 영역을 누르면 그 영역으로
+     Zoom-in 하며 목록·작성·수정으로 들어간다. 저장은 board:<id>. */
+  var BOARD_STORE = 'board:';
+  var BOARD_ZONES = [
+    { id:'review', name:'감상평', desc:'영화·콘텐츠를 보고 난 뒤 끄적이는 감상 일기',
+      tTitle:'작품 이름', tPh:'예: 사마귀', xLabel:'감상평', xPh:'오늘 본 느낌을 자유롭게 적어 두세요', memo:false },
+    { id:'quote', name:'대사', desc:'기억에 남은 대사와 짧은 메모를 함께',
+      tTitle:'작품 · 화자 (선택)', tPh:'예: 무브 투 헤븐 · 이동현', xLabel:'대사', xPh:'기억에 남은 대사를 그대로', memo:true, memoPh:'짧은 메모 (선택)' },
+    { id:'memo', name:'메모', desc:'영화 관련 키워드든 아무거나 짧게 끄적이는 메모',
+      tTitle:'제목 · 키워드 (선택)', tPh:'예: 다음에 볼 영화', xLabel:'메모', xPh:'짧게 적어 두세요', memo:false }
+  ];
+  function boardZone(id){ for(var i = 0; i < BOARD_ZONES.length; i++){ if(BOARD_ZONES[i].id === id) return BOARD_ZONES[i]; } return null; }
+  function boardList(zone){
+    var out = [];
+    allKeys().forEach(function(k){
+      if(k.indexOf(BOARD_STORE) !== 0) return;
+      var e = parseJSON(lsGet(k));
+      if(!e || !e.id) return;
+      if(zone && e.zone !== zone) return;
+      out.push(e);
+    });
+    out.sort(function(a, b){
+      var da = String(a.date || ''), db = String(b.date || '');
+      if(da !== db) return da < db ? 1 : -1;
+      return String(a.createdAt || '') < String(b.createdAt || '') ? 1 : -1;
+    });
+    return out;
+  }
+  function boardZoneIcon(z){
+    if(z === 'review') return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/><path d="M18.5 12.5l2.2-2.2.9.9-2.2 2.2-.9.4z" fill="currentColor" stroke="none"/></svg>';
+    if(z === 'quote') return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 7.5h5.8v5.4c0 2.7-1.6 4.5-4.4 5.2l-.7-1.5c1.4-.5 2.3-1.4 2.5-2.7H4.5zM13.2 7.5h5.8v5.4c0 2.7-1.6 4.5-4.4 5.2l-.7-1.5c1.4-.5 2.3-1.4 2.5-2.7h-3.2z"/></svg>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 4.5h14v10l-3 3H5z" fill="currentColor" fill-opacity=".28"/><path d="M8 8.5h8M8 11.5h5"/></svg>';
+  }
+  function boardOverviewHTML(){
+    var h = '<p class="bd-lead">거실 벽 게시판 — 보고 남긴 감상평, 기억에 남은 대사, 짧은 메모를 여기에 붙여 둬요.</p><div class="bd-cards">';
+    BOARD_ZONES.forEach(function(z){
+      var list = boardList(z.id);
+      var last = list[0];
+      var prev = last ? String(last.title || last.text || '').replace(/\s+/g, ' ').slice(0, 26) : '';
+      h += '<button type="button" class="bd-card ' + z.id + '" data-act="board-zone" data-zone="' + z.id + '">' +
+        '<span class="bd-card-ic" aria-hidden="true">' + boardZoneIcon(z.id) + '</span>' +
+        '<span class="bd-card-tx"><span class="bd-card-t">' + esc(z.name) + '</span>' +
+        '<span class="bd-card-d">' + esc(z.desc) + (prev ? ' · ' + esc(prev) : '') + '</span></span>' +
+        '<span class="bd-card-n">' + list.length + '</span>' +
+      '</button>';
+    });
+    return h + '</div>';
+  }
+  function boardDetailHTML(z){
+    var list = boardList(z.id);
+    var h = '<div class="bd-detail-h"><button type="button" class="bd-back" data-act="board-back">‹ 게시판</button>' +
+      '<span class="bd-card-n">' + list.length + '</span></div>' +
+      '<p class="bd-desc">' + esc(z.desc) + '</p>';
+    if(state.boardEdit){
+      var e = (state.boardEditId ? list.filter(function(x){ return x.id === state.boardEditId; })[0] : null) || {};
+      h += '<div class="bd-editor" id="bdEditor">' +
+        '<div class="bd-editor-k">' + (state.boardEditId ? '고치기' : '새로 적기') + ' · ' + esc(z.name) + '</div>' +
+        '<label class="fld"><span>' + esc(z.tTitle) + '</span><input id="bdTitle" type="text" maxlength="60" placeholder="' + esc(z.tPh) + '" autocomplete="off" value="' + esc(e.title || '') + '"></label>' +
+        '<label class="fld"><span>' + esc(z.xLabel) + '</span><textarea id="bdText" rows="3" placeholder="' + esc(z.xPh) + '">' + esc(e.text || '') + '</textarea></label>' +
+        (z.memo ? '<label class="fld"><span>짧은 메모</span><input id="bdMemo" type="text" maxlength="80" placeholder="' + esc(z.memoPh || '') + '" autocomplete="off" value="' + esc(e.memo || '') + '"></label>' : '') +
+        '<div class="sheet-actions" style="justify-content:flex-end;gap:16px">' +
+          '<button type="button" class="btn" data-act="board-cancel">취소</button>' +
+          '<button type="button" class="btn primary" data-act="board-save">저장</button>' +
+        '</div></div>';
+    }
+    if(!list.length){
+      h += '<div class="bd-empty">아직 붙여 둔 ' + esc(z.name) + '이 없어요.<br>' +
+        esc(z.id === 'review' ? '본 작품의 느낌을 한 줄 먼저 남겨 보세요.' : (z.id === 'quote' ? '기억에 남은 대사를 적어 두면 여기 모여요.' : '떠오른 키워드나 볼 작품을 짧게 적어 두세요.')) + '</div>';
+    } else {
+      h += '<div class="bd-list">' + list.map(function(e){
+        var date = e.date || (e.createdAt ? String(e.createdAt).slice(0, 10) : '');
+        var body;
+        if(z.id === 'quote'){
+          body = (e.title ? '<span class="bd-item-t">' + esc(e.title) + '</span>' : '') +
+            '<span class="bd-item-q">“' + esc(e.text || '') + '”</span>' +
+            (e.memo ? '<span class="bd-item-m">' + esc(e.memo) + '</span>' : '');
+        } else {
+          body = (e.title ? '<span class="bd-item-t">' + esc(e.title) + '</span>' : '') +
+            '<span class="bd-item-x">' + esc(e.text || '') + '</span>';
+        }
+        return '<div class="bd-item"><button type="button" class="bd-item-main" data-act="board-edit" data-id="' + esc(e.id) + '">' +
+          '<span class="bd-item-k">' + esc(fmtDate(date) || date) + '</span>' + body + '</button>' +
+          '<button type="button" class="bd-item-del" data-act="board-del" data-id="' + esc(e.id) + '">삭제</button></div>';
+      }).join('') + '</div>';
+    }
+    if(!state.boardEdit){
+      h += '<div class="wd-more"><button class="btn link" data-act="board-new">+ 새로 적기</button></div>';
+    }
+    return h;
+  }
+  function boardHTML(){
+    var z = state.boardZone ? boardZone(state.boardZone) : null;
+    return '<div class="bd-page" id="bdPage">' + (z ? boardDetailHTML(z) : boardOverviewHTML()) + '</div>';
+  }
+  function paintBoard(){ var box = $('#boardBody'); if(box) box.innerHTML = boardHTML(); }
+  /* 게시판 영역에서 Zoom-in — 원본 영역의 위치·크기에서 게시판 화면이 부풀어 오른다 */
+  function boardZoom(origin){
+    var page = $('#bdPage');
+    if(!page || !origin || !page.animate) return;
+    var tr = (origin.width != null && origin.left != null) ? origin : (origin.getBoundingClientRect ? origin.getBoundingClientRect() : null);
+    var fr = page.getBoundingClientRect();
+    if(!tr || !fr.width || !fr.height || !tr.width || !tr.height) return;
+    var sx = Math.max(0.16, Math.min(0.92, tr.width / fr.width));
+    var sy = Math.max(0.10, Math.min(0.92, tr.height / fr.height));
+    var dx = (tr.left + tr.width / 2) - (fr.left + fr.width / 2);
+    var dy = (tr.top + tr.height / 2) - (fr.top + fr.height / 2);
+    try{
+      page.animate([
+        { transform:'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) scale(' + sx.toFixed(3) + ',' + sy.toFixed(3) + ')', opacity:.35 },
+        { transform:'translate(0,0) scale(1,1)', opacity:1 }
+      ], { duration:440, easing:'cubic-bezier(.2,.82,.2,1)' });
+    }catch(e){}
+  }
+  function boardScrollTop(){ var bs = $('#boardSheet .sheet'); if(bs){ try{ bs.scrollTop = 0; }catch(e){} } }
+  function openBoard(zone, originEl){
+    if(navGuard()) return;
+    state.boardZone = zone || null;
+    state.boardEdit = false; state.boardEditId = null;
+    paintBoard();
+    openSheetEl('boardSheet');
+    boardScrollTop();
+    if(originEl){
+      setTimeout(function(){ boardZoom(originEl); }, 30);
+    }
+  }
+  function boardSetZone(zone, origin){
+    state.boardZone = zone || null;
+    state.boardEdit = false; state.boardEditId = null;
+    paintBoard();
+    boardScrollTop();
+    if(origin){ setTimeout(function(){ boardZoom(origin); }, 30); }
+  }
+  function boardSave(){
+    var z = boardZone(state.boardZone); if(!z) return;
+    var title = $('#bdTitle') ? $('#bdTitle').value.trim() : '';
+    var text = $('#bdText') ? $('#bdText').value.trim() : '';
+    var memo = $('#bdMemo') ? $('#bdMemo').value.trim() : '';
+    if(!text){ toast(z.id === 'quote' ? '대사를 적어 주세요' : (z.id === 'review' ? '감상평을 적어 주세요' : '메모를 적어 주세요')); if($('#bdText')) $('#bdText').focus(); return; }
+    var prev = state.boardEditId ? parseJSON(lsGet(BOARD_STORE + state.boardEditId)) : null;
+    var d = new Date();
+    var date = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    var e = prev || { id: uid('bd_'), createdAt: nowISO() };
+    e.zone = z.id; e.title = title; e.text = text; e.memo = memo; e.date = date; e.updatedAt = nowISO();
+    if(!lsSet(BOARD_STORE + e.id, JSON.stringify(e))){ toast('저장 공간이 모자라요'); return; }
+    state.boardEdit = false; state.boardEditId = null;
+    paintBoard();
+    toast(prev ? '고쳤어요' : z.name + '을 게시판에 붙였어요');
+  }
+  function boardDel(id){
+    if(!id) return;
+    if(!armDelete('board:' + id)){ toast('한 번 더 누르면 지워요'); return; }
+    lsDel(BOARD_STORE + id);
+    if(state.boardEditId === id){ state.boardEdit = false; state.boardEditId = null; }
+    paintBoard();
+    toast('게시판에서 뗐어요');
   }
 
   /* ================= 레시피북 — 한 장짜리 카드 ================= */
@@ -9897,7 +10378,7 @@
         (all.length
           ? '<div class="bsearch" id="recipeSearch">' +
               '<div class="bsearch-row">' +
-                '<input type="text" class="bs-input" id="recipeQ" inputmode="search" autocomplete="off"' +
+                '<input type="text" class="bs-input" id="recipeQ" inputmode="search" enterkeyhint="search" autocomplete="off"' +
                   ' aria-label="레시피 검색" placeholder="재료나 요리 이름으로 찾기" value="' + esc(q) + '">' +
                 '<button type="button" class="bs-go" data-act="recipe-find">찾기</button>' +
               '</div>' +
@@ -9956,7 +10437,7 @@
   function openRecipeView(id){
     var r = getRecipe(id);
     if(!r){ toast('레시피를 찾지 못했어요'); return; }
-    rv = {id:id, serv:1, checked:{}};
+    rv = {id:id, serv:Number(r.serv) || 1, checked:{}};
     renderRecipeView();
     openSheetEl('recipeView');
   }
@@ -9966,7 +10447,9 @@
     if(!r || !box) return;
     var ings = parseIngredients(r.ingredients);
     var steps = recipeSteps(r.steps);
-    var k = rv.serv || 1;
+    var base = Number(r.serv) || 1;          /* 레시피에 적어 둔 기준 인분 */
+    var k = rv.serv || base;
+    var mul = k / base;                       /* 고른 인분에 맞춰 분량을 늘리고 준다 */
     var h = '';
     if(r.photo) h += '<div class="rc-detail-photo"><img src="' + esc(r.photo) + '" alt=""></div>';
     h += '<div class="rv-top"><div>' +
@@ -9977,13 +10460,13 @@
     if(ings.length){
       h += '<div class="rv-serv"><em>인분</em>' + [1,2,3,4].map(function(n){
         return '<button type="button" data-act="rv-serv" data-v="' + n + '" class="' + (n === k ? 'on' : '') + '">' + n + '인분</button>';
-      }).join('') + '</div>';
+      }).join('') + (base > 1 ? '<span class="rv-base">기준 ' + base + '인분</span>' : '') + '</div>';
       h += '<div class="rv-ings">' + ings.map(function(g, i){
         var on = !!rv.checked[i];
         return '<button type="button" class="rv-ing' + (on ? ' on' : '') + '" data-act="rv-check" data-i="' + i + '"' +
           ' aria-pressed="' + (on ? 'true' : 'false') + '">' +
           '<span class="rv-ing-n">' + esc(g.name) + '</span>' +
-          (g.amt ? '<span class="rv-ing-a">' + esc(rvAmt(g.amt, k)) + '</span>' : '') +
+          (g.amt ? '<span class="rv-ing-a">' + esc(rvAmt(g.amt, mul)) + '</span>' : '') +
         '</button>';
       }).join('') + '</div>';
     }
@@ -10031,6 +10514,8 @@
     var r = id ? getRecipe(id) : null;
     state.recipeId = r ? r.id : null;
     state.recipePhoto = r ? (r.photo || '') : '';
+    state.recipeServ = r ? (Number(r.serv) || 1) : 1;
+    state.recipeMore = !!(r && (r.memo || r.tip || (r.photo && String(r.photo).indexOf('data:') !== 0)));
     $('#rfHead').textContent = r ? '레시피' : '새 레시피';
     $('#rfTitle').value = r ? (r.title || '') : '';
     $('#rfSub').value = r ? (r.sub || '') : '';
@@ -10042,8 +10527,22 @@
     if($('#rfTip')) $('#rfTip').value = r ? (r.tip || '') : '';
     if($('#rfLink')) $('#rfLink').value = '';
     $('#rfDel').hidden = !r;
+    paintRfServ();
+    paintRfMore();
     paintRecipePhoto();
     openSheetEl('recipeForm');
+  }
+  function paintRfServ(){
+    var box = $('#rfServ');
+    if(!box) return;
+    box.innerHTML = [1,2,3,4].map(function(n){
+      return '<button type="button" class="' + (state.recipeServ === n ? 'on' : '') + '" data-act="rf-serv" data-v="' + n + '">' + n + '인분</button>';
+    }).join('');
+  }
+  function paintRfMore(){
+    var box = $('#rfExtra'), btn = $('#rfMoreBtn');
+    if(box) box.hidden = !state.recipeMore;
+    if(btn) btn.textContent = state.recipeMore ? '– 빼기' : '+ 메모 · 팁 · 사진 주소 더 적기';
   }
   function saveRecipeForm(){
     var title = $('#rfTitle').value.trim();
@@ -10057,6 +10556,7 @@
       title: title,
       sub: $('#rfSub').value.trim(),
       minutes: $('#rfMin').value.replace(/[^0-9]/g, ''),
+      serv: state.recipeServ || 1,
       ingredients: $('#rfIng').value.replace(/\r/g, ''),
       steps: $('#rfSteps').value.replace(/\r/g, ''),
       memo: $('#rfMemo').value.trim(),
@@ -10860,6 +11360,33 @@
   var WO_TYPES = ['EMOM', 'AMRAP', 'For Time', 'Strength', 'Skill'];
   var WO_RX = ["Rx’d", 'Scaled'];
   var woForm = {mode:'strength', type:'EMOM', rx:WO_RX[0], id:null};
+  /* 최근·자주 쓰는 종목 — 한 번 누르면 종목 칸이 바로 채워진다 */
+  var WO_QUICK_BASE = ['백스쿼트', '데드리프트', '클린', '스내치', '머슬업', '프론트 스쿼트', '오버헤드 프레스', '풀업'];
+  function woQuickNames(){
+    var out = WO_QUICK_BASE.slice();
+    woList().forEach(function(w){
+      var n = String(w.name || '').trim();
+      if(w.mode !== 'wod' && n && out.indexOf(n) < 0 && out.length < 12) out.push(n);
+    });
+    return out;
+  }
+  function woQuickChipsHTML(cur){
+    var curN = String(cur || '').trim().toLowerCase();
+    return woQuickNames().map(function(n){
+      var on = curN && curN === n.toLowerCase();
+      return '<button type="button"' + (on ? ' class="on"' : '') + ' data-act="wo-quick" data-v="' + esc(n) + '">' + esc(n) + '</button>';
+    }).join('');
+  }
+  function woPickName(v){
+    var inp = $('#woName');
+    if(inp){ inp.value = v || ''; }
+    var box = $('#woQuick');
+    if(box){
+      var lv = String(v || '').trim().toLowerCase();
+      $$('button', box).forEach(function(b){ b.classList.toggle('on', String(b.dataset.v || '').toLowerCase() === lv); });
+    }
+    paintWoHint();
+  }
 
   function woList(){
     var out = [];
@@ -10930,7 +11457,8 @@
     '</div>';
     h += '<label class="fld"><span>날짜</span><input id="woDate" type="date" value="' + esc(date) + '"></label>';
     if(!wod){
-      h += '<label class="fld"><span>종목</span><input id="woName" type="text" maxlength="40" placeholder="예: 백스쿼트" autocomplete="off" value="' + esc(w ? w.name || '' : '') + '"></label>' +
+      h += '<div class="fld"><span>빠른 선택</span><div class="quick-chips" id="woQuick">' + woQuickChipsHTML(w ? w.name || '' : '') + '</div></div>' +
+        '<label class="fld"><span>종목</span><input id="woName" type="text" maxlength="40" placeholder="예: 백스쿼트" autocomplete="off" value="' + esc(w ? w.name || '' : '') + '"></label>' +
         '<div class="wo-fields">' +
           '<label class="fld"><span>세트</span><input id="woSets" type="text" inputmode="numeric" maxlength="3" placeholder="5" value="' + esc(w ? w.sets || '' : '') + '"></label>' +
           '<label class="fld"><span>반복</span><input id="woReps" type="text" inputmode="numeric" maxlength="3" placeholder="5" value="' + esc(w ? w.reps || '' : '') + '"></label>' +
@@ -11063,6 +11591,7 @@
     delete rec.updatedAt;
     if(!saveWo(rec)){ toast('저장 공간이 모자라요'); return; }
     if(state.view === 'workouts') renderWorkouts();
+    paintRoomTrace();
     toast('‘' + (rec.name || '운동') + '’을 오늘 기록으로 옮겼어요');
   }
 
@@ -11199,6 +11728,7 @@
     woForm = {mode:rec.mode, type:rec.wodType || 'EMOM', rx:rec.rx || WO_RX[0], id:null};
     closeSheetEl('workoutSheet');
     if(state.view === 'workouts') renderWorkouts();
+    paintRoomTrace();
     toast(edited ? '기록을 고쳤어요' : (wod ? 'WOD 기록을 남겼어요' : '운동을 기록했어요'));
   }
   function woEdit(id){
@@ -11226,6 +11756,7 @@
     removeWo(id);
     if(woForm.id === id) woForm = {mode:'strength', type:'EMOM', rx:WO_RX[0], id:null};
     if(state.view === 'workouts') renderWorkouts();
+    paintRoomTrace();
     toast('기록을 지웠어요');
   }
 
@@ -11334,6 +11865,15 @@
         paintPerfume();
         break;
       case 'pf-custom-new': openPerfumeForm(null); break;
+      case 'pf-top-add': openPerfumeForm(null); break;
+      case 'pf-form-more': state.pfMore = !state.pfMore; paintPfMore(); break;
+      case 'pf-ext-add': {
+        if(pfAddFromCatalog(pfCatById(t.dataset.pid))){}
+        paintPerfume();
+        paintRoomTrace();
+        break;
+      }
+      case 'pf-sig-add': pfSigAdd(t.dataset.pids); break;
       case 'pf-open': openPerfumeForm(t.dataset.id); break;
       case 'pf-fam': pfFormFam = t.dataset.v || '우디'; pfPaintFams(); break;
       case 'pf-save': pfSaveForm(); break;
@@ -11362,9 +11902,31 @@
       }
       case 'pf-today-save': pfSaveToday(); break;
       case 'open-recipes': openRecipes(); break;
+      /* 거실 게시판 */
+      case 'board-open': openBoard(t.dataset.zone || null, t); break;
+      case 'board-zone': {
+        var bzr = t.getBoundingClientRect();
+        boardSetZone(t.dataset.zone || null, {left:bzr.left, top:bzr.top, width:bzr.width, height:bzr.height});
+        break;
+      }
+      case 'board-back': boardSetZone(null, t); break;
+      case 'board-new':
+        state.boardEdit = true; state.boardEditId = null; paintBoard();
+        if($('#bdText')){ try{ $('#bdText').focus(); }catch(e){} }
+        break;
+      case 'board-edit':
+        state.boardEdit = true; state.boardEditId = t.dataset.id || null; paintBoard();
+        boardScrollTop();
+        if($('#bdText')){ try{ $('#bdText').focus(); }catch(e){} }
+        break;
+      case 'board-cancel': state.boardEdit = false; state.boardEditId = null; paintBoard(); break;
+      case 'board-save': boardSave(); break;
+      case 'board-del': boardDel(t.dataset.id); break;
+      case 'close-board': closeSheetEl('boardSheet'); break;
       /* 홈짐 · 운동 기록장 */
       case 'open-workouts': openWorkouts(); break;
       case 'wo-add': woAdd(); break;
+      case 'wo-quick': woPickName(t.dataset.v); break;
       case 'close-workouts': closeSheetEl('workoutSheet'); break;
       case 'wo-tab': woSetTab(t.dataset.v); break;
       case 'wo-type': woSetType(t.dataset.v); break;
@@ -11385,6 +11947,10 @@
         paintCloset();
         break;
       case 'closet-cat': state.closetCat = t.dataset.v || 'all'; paintCloset(); break;
+      case 'closet-top-add':
+        if(state.closetTab === 'outfit') openOutfit(null);
+        else openWear(null, state.closetTab === 'wish' ? 'wish' : 'wear');
+        break;
       case 'closet-go': clothSearch(); break;
       case 'cl-add': clAdd(Number(t.dataset.idx), t.dataset.to); break;
       case 'wear-open': openWear(t.dataset.id, null); break;
@@ -11464,6 +12030,8 @@
 
       /* 레시피북 */
       case 'recipe-find': recipeFind(); break;
+      case 'rf-more': state.recipeMore = !state.recipeMore; paintRfMore(); break;
+      case 'rf-serv': state.recipeServ = Math.max(1, Math.min(4, Number(t.dataset.v) || 1)); paintRfServ(); break;
       case 'recipe-open': openRecipeView(t.dataset.id); break;
       case 'recipe-new': openRecipeForm(null); break;
       case 'recipe-save': saveRecipeForm(); break;
@@ -12056,13 +12624,19 @@
     });
   }
 
-  /* 검색창에서 Enter — 옷 제품 검색 */
+  /* 검색창에서 Enter — 모바일 키보드의 검색/이동 키로도 바로 찾는다 */
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Enter') return;
     var t = e.target;
     if(!t) return;
     if(t.id === 'closetQ'){ e.preventDefault(); clothSearch(); return; }
-    if(t.id === 'collQ'){ e.preventDefault(); collGo(); }
+    if(t.id === 'pfQ'){ e.preventDefault(); pfFind(); return; }
+    if(t.id === 'recipeQ'){ e.preventDefault(); recipeFind(); return; }
+    if(t.id === 'collQ'){ e.preventDefault(); collGo(); return; }
+    if(t.classList && t.classList.contains('bs-input')){
+      var panel = t.closest ? t.closest('.bsearch') : null;
+      if(panel){ e.preventDefault(); runSearch(panel); }
+    }
   });
 
   $('#itemSave').addEventListener('click', function(){ saveItemDraft(false); });
@@ -12115,6 +12689,7 @@
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
     if(!$('#mzDlg').hidden){ closeDialog(false); return; }
+    if(!$('#boardSheet').hidden){ closeSheetEl('boardSheet'); return; }
     if(!$('#wearSheet').hidden){ closeSheetEl('wearSheet'); return; }
     if(!$('#outfitSheet').hidden){ closeSheetEl('outfitSheet'); return; }
     if(!$('#workoutSheet').hidden){ closeSheetEl('workoutSheet'); return; }
@@ -12160,6 +12735,26 @@
     setTimeout(function(){ if(state.view === 'room') layoutRoom(); fitAll(); }, 260);
   });
 
+  /* 독립 페이지(레시피북·운동 기록장) — 화면 왼쪽 끝에서 오른쪽으로 스와이프하면 방으로 돌아간다 */
+  function pageEdgeSwipeBack(el){
+    if(!el || el.dataset.swipeBack === '1') return;
+    el.dataset.swipeBack = '1';
+    var st = {on:false, x0:0, y0:0, t0:0};
+    el.addEventListener('pointerdown', function(e){
+      if(e.clientX > 28) return;
+      st.on = true; st.x0 = e.clientX; st.y0 = e.clientY; st.t0 = Date.now();
+    }, {passive:true});
+    el.addEventListener('pointerup', function(e){
+      if(!st.on) return;
+      st.on = false;
+      var dx = e.clientX - st.x0, dy = e.clientY - st.y0, dt = Math.max(1, Date.now() - st.t0);
+      if(dx > 64 && Math.abs(dx) > Math.abs(dy) * 1.4 && dt < 900){
+        if(state.view === 'recipes' || state.view === 'workouts') goRoom(false);
+      }
+    }, {passive:true});
+    el.addEventListener('pointercancel', function(){ st.on = false; }, {passive:true});
+  }
+
   /* ================= boot ================= */
   function init(){
     importSeed();
@@ -12172,6 +12767,9 @@
     migrateBgmIndices();
     migrateBgmIndices2();
     bgmBind();
+    fetchLiveWeather();
+    pageEdgeSwipeBack($('#view-recipes'));
+    pageEdgeSwipeBack($('#view-workouts'));
     state.view = 'room';
     renderRoom(false);
     showOnly('view-room');

@@ -1743,6 +1743,85 @@ def parse_cloth_url():
     return jsonify(**data)
 
 
+# ---------------------------------------------------------------- 오늘 서울 날씨
+# Open-Meteo(무료·무키)에서 서울 현재 기온·체감·날씨 코드를 가져와 30분 동안 캐시한다.
+WEATHER_TTL = 30 * 60
+WEATHER_CACHE = {"ts": 0.0, "data": None}
+WEATHER_URL = (
+    "https://api.open-meteo.com/v1/forecast"
+    "?latitude=37.5665&longitude=126.9780"
+    "&current=temperature_2m,apparent_temperature,precipitation,rain,snowfall,weather_code,is_day"
+    "&timezone=Asia%2FSeoul"
+)
+
+
+def _weather_info(code, temp=0.0, precip=0.0, snow=0.0, rain=0.0):
+    """WMO weather_code → (kind, label). kind: clear | cloudy | rain | snow"""
+    code = int(code or 0)
+    if code in (71, 73, 75, 77, 85, 86) or (float(snow or 0) > 0 and code in (0, 1, 2, 3, 45, 48, 51, 53, 55, 61, 63, 65, 80, 81, 82)):
+        label = "눈"
+        if code in (85, 86):
+            label = "소나기 눈"
+        return "snow", label
+    if code in (51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99) or (float(precip or 0) > 0 and code >= 51) or (float(rain or 0) > 0):
+        if code in (95, 96, 99):
+            return "rain", "뇌우"
+        if code in (80, 81, 82):
+            return "rain", "소나기"
+        return "rain", "비"
+    if code in (2, 3, 45, 48):
+        return "cloudy", ("안개" if code in (45, 48) else "흐림")
+    if code == 0:
+        return "clear", "맑음"
+    return "clear", "대체로 맑음"
+
+
+@app.get("/api/weather")
+def weather():
+    now = time.time()
+    cached = WEATHER_CACHE.get("data")
+    if cached and (now - WEATHER_CACHE.get("ts", 0.0)) < WEATHER_TTL:
+        out = dict(cached)
+        out["cached"] = True
+        return jsonify(**out)
+    try:
+        r = requests.get(WEATHER_URL, timeout=TIMEOUT, headers={"User-Agent": UA})
+        r.raise_for_status()
+        cur = (r.json() or {}).get("current") or {}
+        temp = float(cur.get("temperature_2m"))
+        feels = cur.get("apparent_temperature")
+        feels = float(feels) if feels is not None else temp
+        code = int(cur.get("weather_code") or 0)
+        precip = float(cur.get("precipitation") or 0)
+        rain = float(cur.get("rain") or 0)
+        snow = float(cur.get("snowfall") or 0)
+        kind, label = _weather_info(code, temp, precip, snow, rain)
+        data = {
+            "ok": True,
+            "city": "서울",
+            "temp": round(temp, 1),
+            "feels": round(feels, 1),
+            "code": code,
+            "kind": kind,
+            "label": label,
+            "isDay": bool(cur.get("is_day")),
+            "at": cur.get("time") or "",
+            "fetchedAt": int(now),
+            "source": "open-meteo",
+            "cached": False,
+        }
+        WEATHER_CACHE["ts"] = now
+        WEATHER_CACHE["data"] = data
+        return jsonify(**data)
+    except Exception as e:  # noqa: BLE001 — 네트워크/파싱 실패는 조용히 알린다
+        if cached:
+            out = dict(cached)
+            out["cached"] = True
+            out["stale"] = True
+            return jsonify(**out)
+        return jsonify(ok=False, city="서울", note="날씨를 불러오지 못했어요", error=str(e)[:120]), 200
+
+
 # ---------------------------------------------------------------- static files
 STATIC_DIRS = {"bgm"}
 STATIC_EXT = {
