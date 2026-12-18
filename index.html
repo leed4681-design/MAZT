@@ -9141,7 +9141,7 @@
   var PF_STORE = 'perfume:';
   var PF_DATA_VER = '?v=20261219a';
   var PF_SEED_KEY = 'perfume:seed';
-  var PF_SEED_IDS = ['byredo-wood-immortelle', 'diptyque-lombre-dans-leau', 'atelier-no01-monk-in-leather'];
+  var PF_SEED_IDS = [];
   var PF_FAMILIES = ['우디','그린','시트러스','플로럴','레더·스모키','스파이시','앰버·구르망','머스크'];
   var PF_FAMILY_KIND = {'우디':'woody','그린':'green','시트러스':'citrus','스파이시':'spicy','플로럴':'floral','레더·스모키':'smoke','앰버·구르망':'amber','머스크':'musk'};
   var PF_ACCORD_KIND = {'우디':'woody','그린':'green','시트러스':'citrus','스파이시':'spicy','플로럴':'floral','레더':'smoke','스모키':'smoke','인센스':'smoke','앰버':'amber','구르망':'amber','머스크':'musk','프루티':'fruity','아쿼틱':'aqua','허벌':'green','파우더리':'powdery','어스티':'earthy','미네랄':'aqua','레진':'amber'};
@@ -9247,12 +9247,20 @@
     if(!quiet) toast('‘' + it.name + '’을 내 향수장에 담았어요');
     return it;
   }
-  /* 처음 한 번만 — 애용하는 세 병(우드 이모텔 · 롬브르 단 로 · NO.01 MONK IN LEATHER)을 담아 둔다 */
+  /* 기본 향수장은 비워 두고, 이전에 자동 시드된 기본 3종만 그대로 있으면 1회 비운다 */
   function pfSeed(){
+    if(lsGet(PF_SEED_KEY) === '1' && lsGet('perfume:seed_cleared') !== '1'){
+      lsSet('perfume:seed_cleared', '1');
+      var cur = pfShelfRaw();
+      var legacy = ['byredo-wood-immortelle', 'diptyque-lombre-dans-leau', 'atelier-no01-monk-in-leather'];
+      if(cur.length === 3 && cur.every(function(it){ return legacy.indexOf(it.pid || it.id) >= 0; })){
+        cur.forEach(function(it){ lsDel(PF_STORE + (it.id || it.pid)); });
+      }
+      return;
+    }
     if(lsGet(PF_SEED_KEY) === '1') return;
     lsSet(PF_SEED_KEY, '1');
-    if(pfShelfRaw().length) return;
-    PF_SEED_IDS.forEach(function(pid){ pfAddFromCatalog(pfCatById(pid), true); });
+    lsSet('perfume:seed_cleared', '1');
   }
   function pfToPerf(it){
     return { key:it.id || it.pid, id:it.id || it.pid, pid:it.pid || it.id, brand:it.brand || '', name:it.name || '향수', nameEn:it.nameEn || '',
