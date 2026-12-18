@@ -231,6 +231,7 @@
   #roomBed .room-bg{background-image:url(bedroom-blur.jpg)}
   #roomKit .room-bg{background-image:url(kitchen-blur.jpg)}
   #roomGym .room-bg{background-image:url(homegym-blur.jpg)}
+  #roomDress .room-bg{background-image:url(dressroom-blur.jpg)}
   .room::after{
     content:'';position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(118% 74% at 50% 44%, rgba(0,0,0,0) 40%, rgba(0,0,0,.66) 100%);
@@ -387,6 +388,15 @@
   .hs-stove{left:0%;top:25%;width:30%;height:28%}
   /* 홈짐 파워랙 — 오른쪽 기둥을 통째로 누를 수 있게 */
   .hs-rack{left:66%;top:28%;width:34%;height:47%}
+  /* 드레스룸 — 옷장(왼쪽 옷걸이)과 향수장(오른쪽 화장대/선반) */
+  .hs-dress-closet{--glow-1:rgba(255,200,128,.46);--glow-2:rgba(232,150,72,.10);--glow-k:1.0}
+  .hs-dress-perfume{--glow-1:rgba(255,186,206,.42);--glow-2:rgba(224,140,196,.10);--glow-k:1.08}
+  #roomDress .hs-dress-closet{left:0%;top:23%;width:58%;height:58%}
+  #roomDress .hs-dress-perfume{left:57%;top:56%;width:43%;height:29%}
+  #roomDress .hs-dress-perfume.pf-v2{display:none}
+  /* 시안 B(확정) — 우드 벽면 옷장이 왼쪽·가운데, 향수 트레이와 코모드가 오른쪽 */
+  #roomDress.lay-b .hs-dress-closet{left:0%;top:23%;width:58%;height:58%}
+  #roomDress.lay-b .hs-dress-perfume{left:57%;top:56%;width:43%;height:29%}
 
   /* ---------------- 침대 — 폰 보는 캐릭터 · 야경 위 문구 ----------------
      침대를 누르면 빈 침대(bedroom.png) 위로 폰 보는 캐릭터 그림이 스르륵 겹쳐 오른다.
@@ -617,14 +627,15 @@
   /* 방 인디케이터 — 하단 가운데, 은은한 유리 알약 */
   .room-tabs{
     position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);
-    z-index:6;display:flex;align-items:center;gap:13px;
+    z-index:6;display:flex;align-items:center;gap:11px;
+    width:max-content;max-width:calc(100% - 24px);
     padding:7px 15px 6px;border-radius:999px;
     background:rgba(12,9,6,.56);border:1px solid rgba(255,241,222,.12);
     transition:opacity .35s ease;
   }
   .room-tab{
-    appearance:none;border:0;background:transparent;cursor:pointer;
-    font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.14em;
+    appearance:none;border:0;background:transparent;cursor:pointer;white-space:nowrap;
+    font-family:var(--sans);font-size:10.5px;font-weight:500;letter-spacing:.08em;
     color:rgba(255,241,222,.40);padding:2px 1px;-webkit-tap-highlight-color:transparent;
     transition:color .3s ease;
   }
@@ -1565,6 +1576,84 @@
   .of-pick .on .nm{color:var(--ink);font-weight:600}
   .of-grp{margin:0 0 13px}
   .of-grp-h{font-size:10px;letter-spacing:.16em;color:var(--ink-3);margin:0 0 7px;text-transform:uppercase}
+  /* 코디 카드에 붙은 향수 한 줄 메모 */
+  .of-pf{display:block;font-size:10.5px;line-height:1.6;color:var(--accent);margin-top:6px}
+  .of-pf::before{content:'향 · ';font-family:var(--sans);font-size:9px;letter-spacing:.08em;color:var(--ink-3)}
+
+  /* ================= 향수장 · 레이어링 추천 ================= */
+  .pf-hero{
+    position:relative;border:1px solid var(--line);border-radius:15px;padding:13px 15px 14px;
+    background:
+      radial-gradient(90% 130% at 92% 0%, rgba(255,176,120,.14), rgba(255,176,120,0) 70%),
+      linear-gradient(160deg, var(--card) 0%, var(--field) 100%);
+    margin:0 0 14px;box-shadow:0 12px 26px -24px rgba(40,22,8,.9);
+  }
+  .pf-hero-k{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--ink-3)}
+  .pf-hero-l{font-family:var(--serif);font-size:14px;line-height:1.62;color:var(--ink);margin:6px 0 0;word-break:keep-all}
+  .pf-hero-s{font-size:10.5px;line-height:1.6;color:var(--ink-3);margin:5px 0 0;word-break:keep-all}
+  .pf-search{border-bottom:1px solid var(--line-2);padding-bottom:4px;margin:0 0 12px}
+  .pf-search .bsearch-row{display:flex;align-items:center;gap:10px}
+  .pf-res-list{max-height:min(34svh,270px);max-height:min(34vh,270px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:6px 0 10px;scrollbar-width:thin}
+  .pf-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .pf-row:last-child{border-bottom:0}
+  .pf-swatch{flex:0 0 26px;width:26px;height:36px;border-radius:7px;position:relative;overflow:hidden;background:var(--field)}
+  .pf-swatch i{position:absolute;left:0;right:0;bottom:0;height:46%;display:block}
+  .pf-row-t{flex:1;min-width:0}
+  .pf-row-n{display:block;font-size:12px;color:var(--ink);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf-row-s{display:block;font-size:10px;color:var(--ink-3);margin-top:2px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf-my{display:flex;flex-direction:column;gap:0;margin:2px 0 4px}
+  .pf-card{
+    display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+    border-bottom:1px solid var(--line);background:transparent;padding:11px 2px;
+  }
+  .pf-card:last-child{border-bottom:0}
+  .pf-main{
+    flex:1;min-width:0;display:flex;align-items:center;gap:11px;text-align:left;
+    appearance:none;border:0;background:transparent;padding:0;cursor:pointer;color:inherit;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pf-main:active{opacity:.6}
+  .pf-card .pf-row-t{flex:1;min-width:0}
+  .pf-card .pf-name{display:block;font-family:var(--serif);font-size:14px;line-height:1.35;color:var(--ink)}
+  .pf-card .pf-meta{display:block;font-size:10px;letter-spacing:.04em;color:var(--ink-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf-card .pf-mood{display:block;font-size:11px;line-height:1.55;color:var(--ink-2);margin-top:4px;word-break:keep-all}
+  .pf-card .pf-go{
+    flex:0 0 auto;appearance:none;background:transparent;font-family:var(--sans);font-size:9.5px;
+    letter-spacing:.04em;color:var(--ink-3);border:1px solid var(--line-2);border-radius:999px;
+    padding:5px 9px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .pf-card .pf-go.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .pf-step-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:12px 0 6px}
+  .pf-step-h span{font-size:10px;letter-spacing:.06em;color:var(--ink-3)}
+  .pf-step-h em{font-style:normal;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--accent)}
+  .pf-steps{list-style:none;margin:0;padding:0}
+  .pf-steps li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+  .pf-steps li:first-child{border-top:0}
+  .pf-steps .n{
+    flex:0 0 19px;width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:9px;color:var(--paper);background:var(--ink);margin-top:1px;
+  }
+  .pf-steps .nm{display:block;font-family:var(--serif);font-size:13.5px;color:var(--ink);line-height:1.4}
+  .pf-steps .how{display:block;font-size:11px;line-height:1.6;color:var(--ink-2);margin-top:3px;word-break:keep-all}
+  .pf-steps .how b{font-weight:600;color:var(--ink)}
+  .pf-why{font-size:11.5px;line-height:1.7;color:var(--ink-2);margin:12px 0 0;word-break:keep-all}
+  .pf-alt{font-size:11px;line-height:1.6;color:var(--ink-3);margin:9px 0 0;word-break:keep-all}
+  .pf-alt b{font-weight:500;color:var(--ink-2)}
+  .pf-save-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 2px}
+  .pf-ext{margin:18px 0 0;padding-top:2px;border-top:1px solid var(--line)}
+  .pf-ext-h{font-size:10px;letter-spacing:.06em;color:var(--ink-3);margin:0 0 4px}
+  .pf-ext-s{font-size:10.5px;line-height:1.55;color:var(--ink-3);margin:0 0 8px}
+  .pf-part{padding:10px 0;border-top:1px solid var(--line)}
+  .pf-part:first-of-type{border-top:0}
+  .pf-part-n{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .pf-part-n b{font-family:var(--serif);font-weight:500;font-size:12.5px;color:var(--ink)}
+  .pf-part-n span{font-size:9.5px;color:var(--ink-3);letter-spacing:.04em}
+  .pf-part-w{font-size:11px;line-height:1.65;color:var(--ink-2);margin:4px 0 0;word-break:keep-all}
+  .pf-part-h{font-size:10px;line-height:1.55;color:var(--ink-3);margin:4px 0 0}
+  .pf-empty{padding:20px 0 8px;color:var(--ink-3);font-size:12.5px;line-height:1.75}
+  .pf-fams{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 4px}
+  .pf-wrap{flex-wrap:wrap;overflow-x:visible;padding:0 0 6px}
+  .pf-wrap .wd-cat{white-space:nowrap}
 
   /* ================= 레시피북 ================= */
   .rc-list{display:flex;flex-direction:column;gap:14px;margin:4px 0 6px}
@@ -2101,9 +2190,49 @@
     </div>
     <div class="fld"><span>옷 고르기</span><div id="ofPick"></div></div>
     <label class="fld"><span>한 줄 메모</span><textarea id="ofMemo" rows="2" placeholder="왜 이 조합인지, 신발은 뭘 신는지 (선택)"></textarea></label>
+    <p class="of-pf" id="ofPerfNote" hidden style="margin:-4px 0 12px"></p>
+    <div class="sheet-actions" style="justify-content:flex-start;margin:0 0 12px">
+      <button class="btn link" data-act="of-perf" id="ofPerf" hidden>이 코디에 어울리는 향수 보기 →</button>
+    </div>
     <div class="sheet-actions" style="justify-content:space-between">
       <button class="btn link danger" data-act="outfit-del" id="ofDel" hidden>삭제</button>
       <button class="btn primary" data-act="outfit-save">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 향수장 — 내 향수장(기본) · 레이어링 추천 -->
+<div class="sheet-wrap" id="perfumeSheet" hidden>
+  <div class="sheet-backdrop" data-act="close-perfume"></div>
+  <div class="sheet wd-sheet" role="dialog" aria-modal="true" aria-labelledby="perfumeTitle">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="perfumeTitle">향수장</h2>
+      <button class="btn" data-act="close-perfume">닫기</button>
+    </div>
+    <div id="pfBody"></div>
+  </div>
+</div>
+
+<!-- 향수 직접 입력 · 내 향수 고치기 -->
+<div class="sheet-wrap" id="perfumeForm" hidden>
+  <div class="sheet-backdrop" data-act="close-perfume-form"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pfFormHead">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="pfFormHead">향수 직접 입력</h2>
+      <button class="btn" data-act="close-perfume-form">닫기</button>
+    </div>
+    <label class="fld"><span>이름</span><input id="pfName" type="text" maxlength="60" placeholder="예: 우드 이모텔" autocomplete="off"></label>
+    <label class="fld"><span>브랜드</span><input id="pfBrand" type="text" maxlength="40" placeholder="브랜드 (선택)" autocomplete="off"></label>
+    <label class="fld"><span>영문 이름</span><input id="pfNameEn" type="text" maxlength="60" placeholder="예: Wood Immortelle (선택)" autocomplete="off"></label>
+    <div class="fld"><span>계열</span><div class="pf-fams" id="pfFams"></div></div>
+    <label class="fld"><span>노트</span><input id="pfNotes" type="text" maxlength="120" placeholder="예: 히노키 · 레더 · 오크모스 (선택)" autocomplete="off"></label>
+    <label class="fld"><span>한 줄 무드</span><input id="pfMood" type="text" maxlength="80" placeholder="예: 가죽 재킷을 입은 스님, 젖은 숲을 지나며" autocomplete="off"></label>
+    <label class="fld"><span>메모</span><textarea id="pfMemo" rows="2" placeholder="언제 쓰는지, 남은 양, 아끼는 이유 (선택)"></textarea></label>
+    <div class="sheet-actions" style="justify-content:space-between">
+      <button class="btn link danger" data-act="pf-del" id="pfDel" hidden>삭제</button>
+      <button class="btn primary" data-act="pf-save">저장</button>
     </div>
   </div>
 </div>
@@ -2309,7 +2438,15 @@
     /* 레시피북 */
     recipeQ:'',
     recipeId:null,
-    recipePhoto:null
+    recipePhoto:null,
+    /* 향수장 */
+    pfTab:'shelf',
+    pfQ:'',
+    pfRes:null,
+    pfWeather:'',
+    pfOutfit:'',
+    pfBase:'',
+    pfEditId:null
   };
 
   /* 설정 — 거실 캐릭터 · 배경음악 볼륨 (localStorage 에 남는다)
@@ -2368,12 +2505,13 @@
      불(전구) 스위치가 켜져 있으면 창이 있는 네 방 모두, 그 방 창틀 모양에 맞춰 만든
      투명 PNG 를 방 그림 위에 얹는다. 스타일 1 = 알록달록 작은 전구, 2 = 웜골드 커튼형.
      거실은 트리 전구 오버레이(tree-on/off)도 그대로 함께 켜진다. */
-  var LIGHTS_VER = '?v=20261217a';
+  var LIGHTS_VER = '?v=20261219a';
   var LIGHTS_IMG = {
     living:  {1:'lights1-living.png',  2:'lights2-living.png'},
     bedroom: {1:'lights1-bedroom.png', 2:'lights2-bedroom.png'},
     kitchen: {1:'lights1-kitchen.png', 2:'lights2-kitchen.png'},
-    homegym: {1:'lights1-homegym.png', 2:'lights2-homegym.png'}
+    homegym: {1:'lights1-homegym.png', 2:'lights2-homegym.png'},
+    dressroom: {1:'lights1-dressroom.png', 2:'lights2-dressroom.png'}
   };
   var PLANT_LIGHTS = 'lights-plant.png';
   function lightStyle(){ return settings.lights === '2' ? 2 : 1; }
@@ -2465,7 +2603,8 @@
     bedroom: {x:424, y:1382, s:1.02},
     kitchen: {x:296, y:1470, s:0.92},
     /* 홈짐 — 매트 앞이 아니라 하단 앞쪽 마룻바닥. 벤치 앞 빈 바닥에 앉아 있게 */
-    homegym: {x:345, y:1436, s:0.90}
+    homegym: {x:345, y:1436, s:0.90},
+    dressroom: {x:410, y:1452, s:0.92}
   };
   function petKind(){
     return (settings.pet === 'corgi' || settings.pet === 'cat') ? settings.pet : '';
@@ -3363,15 +3502,17 @@
 
   /* ---------------- 방 네 개 — 침실 · 거실 · 주방 · 홈짐 ----------------
      한 줄(.rooms)에 네 방을 이어 붙이고 좌우로 밀어 넘긴다. 거실은 두 번째. */
-  var ROOM_ORDER = ['bedroom', 'living', 'kitchen', 'homegym'];
-  var ROOM_LABEL = {bedroom:'침실', living:'거실', kitchen:'주방', homegym:'홈짐'};
-  var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym'};
-  var ASSET_VER = '?v=20261217a';
+  var ROOM_ORDER = ['bedroom', 'dressroom', 'living', 'kitchen', 'homegym'];
+  var ROOM_LABEL = {bedroom:'침실', dressroom:'옷방', living:'거실', kitchen:'주방', homegym:'홈짐'};
+  var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym', dressroom:'dressing room'};
+  /* 드레스룸 시안 B(확정) — 우드 벽면 옷장(왼쪽·가운데) + 우측 창가 화장대·향수 트레이 */
+  var DRESS_LAYOUT = 'b';
+  var ASSET_VER = '?v=20261219a';
   function asset(src){
     if(window.__MAZT_FILE__ || String(src).indexOf('data:') === 0) return src;
     return src + ASSET_VER;
   }
-  function roomIndexOf(name){ var i = ROOM_ORDER.indexOf(name); return i < 0 ? 1 : i; }
+  function roomIndexOf(name){ var i = ROOM_ORDER.indexOf(name); return i < 0 ? 2 : i; }
   function roomName(v){ return ROOM_ORDER.indexOf(v) >= 0 ? v : 'living'; }
 
   function footHTML(name){
@@ -3407,7 +3548,6 @@
           '<p class="bq-src" id="bedQuoteSrc"></p>' +
         '</div>' +
         '<button class="hs hs-bed" data-act="bed-lie" data-glow="bed" aria-label="침대 — 누워서 문구 보기"></button>' +
-        '<button class="hs hs-closet" data-act="open-closet" data-glow="closet" aria-label="옷장 열기"></button>' +
       '</div>' +
       '<div class="bed-bar" id="bedBar">' +
         '<button type="button" data-act="bed-prev">이전 문구</button>' +
@@ -3451,6 +3591,23 @@
     '</section>';
   }
 
+  /* 드레스룸 — 왼쪽 옷장(있는 옷·코디) · 향수장(내 향수 + 레이어링 추천) */
+  function dressroomPanelHTML(){
+    return '<section class="room lay-' + DRESS_LAYOUT + '" id="roomDress" data-room="dressroom">' +
+      '<div class="room-bg" aria-hidden="true"></div>' +
+      '<div class="stage' + (settings.xmasTree ? ' lit' : '') + '" id="stageDress">' +
+        '<img class="rimg" src="' + asset('dressroom.png') + '" alt="">' +
+        lightsOverlayHTML('dressroom') +
+        petOverlayHTML('dressroom') +
+        '<div class="lofi-tint" aria-hidden="true"></div>' +
+        '<div class="film" aria-hidden="true"></div>' +
+        '<button class="hs hs-dress-closet" data-act="open-closet" data-glow="dcloset" aria-label="옷장 — 있는 옷과 코디"></button>' +
+        '<button class="hs hs-dress-perfume" data-act="open-perfume" data-glow="dperfume" aria-label="향수장 — 내 향수와 레이어링 추천"></button>' +
+        '<button class="hs hs-dress-perfume pf-v2" data-act="open-perfume" data-glow="dperfume" aria-label="화장대 — 향수장" tabindex="-1"></button>' +
+      '</div>' + footHTML('dressroom') +
+    '</section>';
+  }
+
   /* 거실 — 책장 · 사진첩 · TV · LP (기존 기능 그대로) */
   function livingPanelHTML(){
     return '<section class="room" id="roomLiv" data-room="living">' +
@@ -3491,7 +3648,7 @@
     }).join('');
     vr.innerHTML =
       '<div class="rooms" id="rooms">' +
-        bedroomPanelHTML() + livingPanelHTML() + kitchenPanelHTML() + homegymPanelHTML() +
+        bedroomPanelHTML() + dressroomPanelHTML() + livingPanelHTML() + kitchenPanelHTML() + homegymPanelHTML() +
       '</div>' +
       '<div class="room-tabs" id="roomTabs" role="tablist" aria-label="방">' + tabs + '</div>';
 
@@ -5058,6 +5215,11 @@
     ['kitchen-f.png', 'image/png'],
     ['homegym-m.png', 'image/png'],
     ['homegym-f.png', 'image/png'],
+    ['lights1-dressroom.png', 'image/png'],
+    ['lights2-dressroom.png', 'image/png'],
+    ['dressroom-blur.jpg', 'image/jpeg'],
+    ['dressroom.png', 'image/png'],
+    ['perfumes-data.js', 'text/javascript'],
     ['lights1-living.png', 'image/png'],
     ['lights2-living.png', 'image/png'],
     ['lights1-living-thumb.png', 'image/png'],
@@ -5264,7 +5426,7 @@
      책·LP·영화·문구·설정만 담고, 사진첩이 엉키지 않게 불러오기도 사진은 건드리지 않는다.
      (그림 자체를 들고 온 photo 항목은 그림만 있으면 보이므로 그대로 받는다.) */
   var REC_ALLOW = ['book:', 'lp:', 'movie:', 'quote:', 'folder:', 'photo:', 'meta:', 'mazt:', 'wish:',
-                   'wear:', 'wearwish:', 'outfit:', 'recipe:', 'workout:'];
+                   'wear:', 'wearwish:', 'outfit:', 'recipe:', 'workout:', 'perfume:'];
   var REC_BOX_DEFAULT =
     '<button class="btn" data-act="export-records">내 기록 백업 저장 (.json)</button>' +
     '<button class="btn primary" data-act="import-records">내 기록 불러오기 (.json)</button>';
@@ -5279,9 +5441,10 @@
     return false;
   }
   function recCounts(data){
-    var c = {book:0, lp:0, movie:0, quote:0, wish:0, wear:0, wearwish:0, outfit:0, recipe:0, workout:0};
+    var c = {book:0, lp:0, movie:0, quote:0, wish:0, wear:0, wearwish:0, outfit:0, recipe:0, workout:0, perfume:0};
     Object.keys(data).forEach(function(k){
       var p = k.split(':')[0];
+      if(p === 'perfume' && (k === 'perfume:today' || k === 'perfume:seed')) return;
       if(c[p] != null) c[p]++;
     });
     return c;
@@ -5298,6 +5461,7 @@
     if(c.outfit) parts.push('코디 ' + c.outfit);
     if(c.recipe) parts.push('레시피 ' + c.recipe);
     if(c.workout) parts.push('운동 기록 ' + c.workout);
+    if(c.perfume) parts.push('향수장 ' + c.perfume);
     return parts.length ? parts.join(' · ') : '설정만';
   }
   function buildRecordBackup(){
@@ -8679,6 +8843,7 @@
       (o.when ? '<span class="of-kicker">' + esc(o.when) + '</span>' : '') +
       '<span class="of-t">' + esc(o.title || '코디') + '</span>' +
       (o.memo ? '<span class="of-m">' + esc(o.memo) + '</span>' : '') +
+      (o.perfumeLine ? '<span class="of-pf">' + esc(o.perfumeLine) + '</span>' : '') +
     '</button>';
   }
   function paintClosetRes(){
@@ -8937,6 +9102,8 @@
     $('#ofWhen').value = o ? (o.when || '') : '';
     $('#ofMemo').value = o ? (o.memo || '') : '';
     $('#ofDel').hidden = !o;
+    if($('#ofPerf')) $('#ofPerf').hidden = !o;
+    if($('#ofPerfNote')){ $('#ofPerfNote').hidden = !(o && o.perfumeLine); $('#ofPerfNote').textContent = (o && o.perfumeLine) ? ('향 · ' + o.perfumeLine) : ''; }
     paintOutfitTags();
     paintOutfitPick();
     openSheetEl('outfitSheet');
@@ -8964,6 +9131,691 @@
     closeSheetEl('outfitSheet');
     paintCloset();
     toast('코디를 저장했어요');
+  }
+
+  /* ================= 향수장 — 내 향수 · 레이어링 추천 =================
+     5번째 방(드레스룸) 옆 향수장. 기본 탭은 내 향수장(검색 추가·직접 입력),
+     두 번째 탭은 날씨 × 오늘의 옷(칩 또는 저장된 코디/옷)으로 내 향수장 안의 조합과
+     밖에서 얹기 좋은 짝꿍을 한 줄 무드 + 분사 순서·비율로 보여 준다.
+     LAYER ARCHIVE 135종 요약(perfumes-data.js 약 38KB)은 향수장을 처음 열 때만 불러온다. */
+  var PF_STORE = 'perfume:';
+  var PF_DATA_VER = '?v=20261219a';
+  var PF_SEED_KEY = 'perfume:seed';
+  var PF_SEED_IDS = ['byredo-wood-immortelle', 'diptyque-lombre-dans-leau', 'atelier-no01-monk-in-leather'];
+  var PF_FAMILIES = ['우디','그린','시트러스','플로럴','레더·스모키','스파이시','앰버·구르망','머스크'];
+  var PF_FAMILY_KIND = {'우디':'woody','그린':'green','시트러스':'citrus','스파이시':'spicy','플로럴':'floral','레더·스모키':'smoke','앰버·구르망':'amber','머스크':'musk'};
+  var PF_ACCORD_KIND = {'우디':'woody','그린':'green','시트러스':'citrus','스파이시':'spicy','플로럴':'floral','레더':'smoke','스모키':'smoke','인센스':'smoke','앰버':'amber','구르망':'amber','머스크':'musk','프루티':'fruity','아쿼틱':'aqua','허벌':'green','파우더리':'powdery','어스티':'earthy','미네랄':'aqua','레진':'amber'};
+  var PF_KIND_RULES = [
+    ['floral', /로즈|장미|자스민|피오니|아이리스|일랑일랑|블로섬|투베로즈|바이올렛|프리지아|튤립|마그놀리아|카모마일|히아신스|은방울꽃|사이클라멘|제라늄|오리스|이모텔|오키드|히비스커스|스위트 피|페탈|팔리|플라워|꽃/],
+    ['citrus', /베르가못|레몬|자몽|만다린|라임|유자|그레이프프루트|포멜로|비터 오렌지|마르멜로|오렌지|네롤리|페티그레인/],
+    ['green', /그린|잎|바질|세이지|로즈마리|민트|타임|클로버|루바브|무화과|마테|마차|얼그레이|아르모아즈|안젤리카|아이비|그레이프바인|토마토|당근|갈대|연꽃|사이프러스|월계수|캐롯|허브|그래스|잔디/],
+    ['woody', /우드|시더|샌달|베티버|패출리|가이악|오크모스|히노키|마이르|로즈우드|캐시미어|캐시밀|파피루스|헤이|나무/],
+    ['smoke', /레더|스웨이드|가죽|인센스|올리반움|프랑킨센스|몰약|미르|스모키|자작나무|스티락스|타바코|담뱃잎|비스왁스|양재실|오포포낙스|훈연|연기|페루 밤/],
+    ['spicy', /페퍼|카다멈|시나몬|정향|커민|넛맥|생강|사프란|자바넘|스파이시|오레가노|코리앤더|라벤더/],
+    ['amber', /앰버|앰브레트|앰브록산|바닐라|통카|토카|벤조인|라브다눔|라바넘|코코넛|프랄리네|꿀|럼|코냑|아몬드|초콜릿|코코아|카라멜|사탕수수|메이플|헤디온|벌꿀|오크통/],
+    ['musk', /머스크|뮤스크/],
+    ['fruity', /베리|블랙커런트|체리|파인애플|사과|복숭아|리치|자두|딸기|라즈베리|프루트|멜론|피치|망고|포도|살구|프랄리네/],
+    ['aqua', /소금|씨 솔트|해양|오존|알게|플린트|비 온 뒤|물/],
+    ['earthy', /오크모스|이끼|모스|흙|어스|헤이/],
+    ['powdery', /파우더|알데하이드|아이리스|오리스|비스왁스/]
+  ];
+  var PF_FAMILY_DEFAULT = {
+    '우디':{sw:1.6,hv:3.0,fr:2.7,s:['가을','겨울'],t:['#4A3624','#D6A65E']},
+    '그린':{sw:1.4,hv:2.0,fr:3.6,s:['봄','여름'],t:['#2F5340','#9CC08A']},
+    '시트러스':{sw:2.2,hv:1.4,fr:4.0,s:['봄','여름'],t:['#B8892C','#F2D98B']},
+    '플로럴':{sw:2.6,hv:2.0,fr:2.8,s:['봄','여름'],t:['#8A4A5C','#E7B8C4']},
+    '레더·스모키':{sw:1.4,hv:3.8,fr:2.0,s:['가을','겨울'],t:['#2E2620','#B07C3E']},
+    '스파이시':{sw:2.0,hv:3.0,fr:2.4,s:['가을','겨울'],t:['#6E3B24','#D9955A']},
+    '앰버·구르망':{sw:3.8,hv:3.2,fr:1.4,s:['가을','겨울'],t:['#5A2E1E','#E0A060']},
+    '머스크':{sw:2.0,hv:1.8,fr:2.8,s:['사계절'],t:['#CFC6BA','#8E8171']}
+  };
+
+  /* -------- 데이터: 필요할 때만 불러오기 -------- */
+  var pfCatalogArr = null, pfSigMap = null, pfTripleMap = null;
+  var pfLoading = false, pfWaiters = [];
+  function pfDataSrc(){
+    if(window.__MAZT_FILE__) return 'perfumes-data.js';
+    return 'perfumes-data.js' + PF_DATA_VER;
+  }
+  function pfUse(D){
+    pfCatalogArr = []; pfSigMap = {}; pfTripleMap = {};
+    (D.p || []).forEach(function(r){
+      pfCatalogArr.push({ pid:r[0], brand:r[1], name:r[2], nameEn:r[3], family:r[4], accords:r[5] || [],
+        sw:r[6], hv:r[7], fr:r[8], seasons:r[9] || [], mood:r[10] || '', tone:r[11] || ['#4A3624','#D6A65E'], ext:true });
+    });
+    (D.s || []).forEach(function(r){ pfSigMap[pfPk(r[0], r[1])] = { score:r[2], note:r[3] }; });
+    (D.t || []).forEach(function(r){ pfTripleMap[r.slice(0,3).sort().join('|')] = { score:r[3], note:r[4] }; });
+  }
+  function pfLoad(cb){
+    if(window.MAZT_PERFUMES){
+      if(!pfCatalogArr) pfUse(window.MAZT_PERFUMES);
+      if(cb) cb(true);
+      return;
+    }
+    if(cb) pfWaiters.push(cb);
+    if(pfLoading) return;
+    pfLoading = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.onload = function(){
+      s.onload = s.onerror = null;
+      if(s.parentNode) s.parentNode.removeChild(s);
+      pfLoading = false;
+      if(window.MAZT_PERFUMES) pfUse(window.MAZT_PERFUMES);
+      var ok = !!window.MAZT_PERFUMES;
+      pfWaiters.splice(0).forEach(function(f){ try{ f(ok); }catch(e){} });
+    };
+    s.onerror = function(){
+      s.onload = s.onerror = null;
+      if(s.parentNode) s.parentNode.removeChild(s);
+      pfLoading = false;
+      pfWaiters.splice(0).forEach(function(f){ try{ f(false); }catch(e){} });
+    };
+    s.src = pfDataSrc();
+    document.head.appendChild(s);
+  }
+  function pfCatalog(){ return pfCatalogArr || []; }
+  function pfCatById(pid){
+    var list = pfCatalog();
+    for(var i = 0; i < list.length; i++){ if(list[i].pid === pid) return list[i]; }
+    return null;
+  }
+
+  /* -------- 내 향수장 저장소 -------- */
+  function pfShelfRaw(){
+    return storeList(PF_STORE).filter(function(o){ return String(o.id || '').indexOf('pf_') === 0; });
+  }
+  function pfGet(id){
+    if(!id) return null;
+    var o = parseJSON(lsGet(PF_STORE + id));
+    return (o && o.id) ? o : null;
+  }
+  function pfSave(it){ it.updatedAt = nowISO(); if(!it.createdAt) it.createdAt = it.updatedAt; return lsSet(PF_STORE + it.id, JSON.stringify(it)); }
+  function pfShelfHasPid(pid){
+    return pfShelfRaw().some(function(o){ return (o.pid || '') === pid; });
+  }
+  function pfAddFromCatalog(c, quiet){
+    if(!c) return null;
+    if(pfShelfHasPid(c.pid)){ if(!quiet) toast('이미 내 향수장에 있어요'); return null; }
+    var it = {
+      id: uid('pf_'), pid: c.pid, brand: c.brand, name: c.name, nameEn: c.nameEn,
+      family: c.family, accords: (c.accords || []).slice(), sw: c.sw, hv: c.hv, fr: c.fr,
+      seasons: (c.seasons || []).slice(), mood: c.mood || '', tone: (c.tone || ['#4A3624','#D6A65E']).slice(),
+      notes: '', memo: '', custom: false, createdAt: nowISO(), updatedAt: nowISO()
+    };
+    if(!pfSave(it)){ toast('저장 공간이 모자라요'); return null; }
+    if(!quiet) toast('‘' + it.name + '’을 내 향수장에 담았어요');
+    return it;
+  }
+  /* 처음 한 번만 — 애용하는 세 병(우드 이모텔 · 롬브르 단 로 · NO.01 MONK IN LEATHER)을 담아 둔다 */
+  function pfSeed(){
+    if(lsGet(PF_SEED_KEY) === '1') return;
+    lsSet(PF_SEED_KEY, '1');
+    if(pfShelfRaw().length) return;
+    PF_SEED_IDS.forEach(function(pid){ pfAddFromCatalog(pfCatById(pid), true); });
+  }
+  function pfToPerf(it){
+    return { key:it.id || it.pid, id:it.id || it.pid, pid:it.pid || it.id, brand:it.brand || '', name:it.name || '향수', nameEn:it.nameEn || '',
+      family:it.family || '우디', accords:it.accords || [], notes:it.notes || '', sw:(it.sw == null ? 2 : it.sw),
+      hv:(it.hv == null ? 2.5 : it.hv), fr:(it.fr == null ? 2.5 : it.fr), seasons:it.seasons || [],
+      mood:it.mood || '', tone:it.tone || ['#4A3624','#D6A65E'], custom:!!it.custom };
+  }
+  function pfToday(){ return parseJSON(lsGet(PF_STORE + 'today')); }
+
+  /* -------- 향 프로필 · 레이어링 엔진 (점수는 정렬용으로만 쓰고 화면에 숫자는 내보내지 않는다) -------- */
+  function pfPk(a, b){ return a < b ? a + '|' + b : b + '|' + a; }
+  function pfNoteKinds(s){
+    var out = [];
+    for(var i = 0; i < PF_KIND_RULES.length; i++){
+      if(PF_KIND_RULES[i][1].test(s) && out.indexOf(PF_KIND_RULES[i][0]) < 0) out.push(PF_KIND_RULES[i][0]);
+    }
+    return out;
+  }
+  function pfProf(p){
+    if(p._pfp) return p._pfp;
+    var kinds = {};
+    (p.accords || []).forEach(function(a){ if(PF_ACCORD_KIND[a]) kinds[PF_ACCORD_KIND[a]] = true; });
+    pfNoteKinds(String(p.notes || '')).forEach(function(k){ kinds[k] = true; });
+    if(PF_FAMILY_KIND[p.family]) kinds[PF_FAMILY_KIND[p.family]] = true;
+    p._pfp = { kinds:kinds, accords:(p.accords || []).slice() };
+    return p._pfp;
+  }
+  var PF_FS = {
+    '우디|시트러스':{d:8,title:'마른 나무와 시트러스',text:'마른 나무결 위로 시트러스가 맑게 번져, 지루할 틈 없이 산뜻해져요.'},
+    '그린|우디':{d:7,title:'숲의 두 결',text:'초록 잎과 마른 나무가 한 그루의 나무처럼 자연스럽게 이어져요.'},
+    '그린|시트러스':{d:7,title:'초록과 햇빛',text:'초록 잎에 시트러스 햇빛이 스며, 가장 맑은 아침 같은 조합이에요.'},
+    '레더·스모키|시트러스':{d:8,title:'가죽 위의 시트러스',text:'무거운 가죽·연기 결을 시트러스가 맑게 깎아 숨통을 틔워 줘요.'},
+    '그린|레더·스모키':{d:8,title:'연기와 초록',text:'스모키한 결에 초록 잎이 스며들어, 깊으면서도 숨 쉴 수 있는 조합이에요.'},
+    '레더·스모키|스파이시':{d:6,title:'향신료와 연기',text:'향신료의 날카로움이 연기·가죽의 깊이와 맞물려 어른스러워져요.'},
+    '시트러스|스파이시':{d:6,title:'반짝이는 향신료',text:'시트러스의 산뜻함이 향신료를 가볍게 띄워, 맑고 개성 있게 번져요.'},
+    '우디|플로럴':{d:6,title:'꽃과 나무',text:'꽃의 달콤함을 마른 나무가 차분히 받쳐 줘요.'},
+    '플로럴|레더·스모키':{d:5,title:'꽃과 가죽',text:'부드러운 꽃에 가죽·연기의 어둠이 더해져 깊은 인상을 남겨요.'},
+    '플로럴|스파이시':{d:5,title:'꽃과 향신료',text:'꽃의 결에 향신료의 온기가 더해져 고혹적으로 변해요.'},
+    '플로럴|시트러스':{d:5,title:'꽃과 햇빛',text:'꽃에 시트러스가 더해져 훨씬 맑고 가벼워져요.'},
+    '우디|스파이시':{d:5,title:'나무와 향신료',text:'마른 나무에 향신료가 스며들어 깊이와 온도가 함께 올라가요.'},
+    '레더·스모키|앰버·구르망':{d:4,title:'어둠과 달콤함',text:'단내를 연기·가죽이 감싸 안아, 달콤하지만 무겁지 않게 정리돼요.'},
+    '시트러스|앰버·구르망':{d:4,title:'청량과 온기',text:'맑은 시트러스 위에 따뜻한 잔향이 깔려 온도차가 매력적이에요.'},
+    '그린|스파이시':{d:4,title:'허브와 향신료',text:'푸른 허브에 향신료의 날이 서서 개성 있는 결이 돼요.'},
+    '우디|앰버·구르망':{d:3,title:'나무와 온기',text:'따뜻한 잔향이 나무결을 감싸 안아요.'},
+    '그린|플로럴':{d:4,title:'잎과 꽃',text:'초록 잎이 꽃을 받쳐 더 싱그럽게 피어나요.'},
+    '우디|레더·스모키':{d:5,title:'나무와 가죽',text:'마른 나무와 가죽이 겹쳐 깊고 단단한 결이 돼요.'},
+    '앰버·구르망|플로럴':{d:4,title:'달콤한 꽃',text:'꽃에 온기가 더해져 부드럽고 농밀해져요.'},
+    '앰버·구르망|스파이시':{d:4,title:'달콤한 향신료',text:'향신료와 단내가 만나 따뜻하게 달콤해져요.'}
+  };
+  function pfFamilySyn(fa, fb){
+    if(fa === fb) return null;
+    return PF_FS[fa + '|' + fb] || PF_FS[fb + '|' + fa] || null;
+  }
+  function pfRawPair(a, b){
+    var pa = pfProf(a), pb = pfProf(b), delta = 0, remarks = [];
+    var common = (pa.accords || []).filter(function(n){ return (pb.accords || []).indexOf(n) >= 0; });
+    var heavy = a.hv >= b.hv ? a : b, light = heavy === a ? b : a;
+    var heavyAnchor = heavy.hv >= 3.2 && ['우디','레더·스모키','앰버·구르망','스파이시'].indexOf(heavy.family) >= 0;
+    var lightAiry = light.fr >= 3.2 && ['시트러스','그린'].indexOf(light.family) >= 0;
+    var contrast = false;
+    if(heavyAnchor && lightAiry){
+      delta += 12; contrast = true;
+      remarks.push({ title:'숨통을 틔우는 대비', text:heavy.name + '의 무게 있는 결 위로 ' + light.name + '의 ' + light.family + ' 결이 바람처럼 지나가요. 묵직함에 공기를 띄워 주는 조합이에요.' });
+    }
+    var smokeA = !!pa.kinds.smoke, smokeB = !!pb.kinds.smoke;
+    var greenA = !!(pa.kinds.green || pa.kinds.citrus), greenB = !!(pb.kinds.green || pb.kinds.citrus);
+    if((smokeA && greenB) || (smokeB && greenA)){
+      if(!contrast) delta += 8;
+      var sn = smokeA ? a.name : b.name, on = smokeA ? b.name : a.name;
+      remarks.push({ title:'연기와 초록의 균형', text:sn + '의 스모키한 결을 ' + on + '의 맑은 결이 덜어 줘요.' });
+    }
+    var special = common.filter(function(n){ return !/^(머스크|우디|앰버)$/.test(n); });
+    if(common.length){
+      var use = (special.length ? special : common).slice(0, 2);
+      delta += use.length * (special.length ? 6 : 3);
+      remarks.push({ title:'‘' + use.join(' · ') + '’ 다리 노트', text:'두 향이 같은 노트를 함께 품고 있어 이질감 없이 자연스럽게 이어져요.' });
+    }
+    var fs = pfFamilySyn(a.family, b.family);
+    if(fs){ delta += fs.d; if(fs.text && !(fs.d >= 7 && contrast)) remarks.push({ title:fs.title, text:fs.text }); }
+    else if(a.family === b.family){ delta += 4; remarks.push({ title:'같은 계열의 동행', text:'둘 다 ' + a.family + ' 계열이라 결이 자연스럽게 포개져요.' }); }
+    if(a.sw >= 3.5 && b.sw >= 3.5) delta -= 14;
+    if(a.hv >= 4.0 && b.hv >= 4.0) delta -= 12;
+    if(a.fr >= 4.0 && b.fr >= 4.0 && a.hv <= 2.0 && b.hv <= 2.0) delta -= 4;
+    if(a.family === '플로럴' && b.family === '플로럴' && a.sw >= 3 && b.sw >= 3) delta -= 4;
+    return { score:Math.max(35, Math.min(97, Math.round(62 + delta))), common:common, remarks:remarks };
+  }
+  function pfSig(a, b){
+    if(!pfSigMap) return null;
+    return pfSigMap[pfPk(a.pid || a.key, b.pid || b.key)] || null;
+  }
+  function pfPairScore(a, b){ var s = pfSig(a, b); return s ? s.score : pfRawPair(a, b).score; }
+
+  /* -------- 날씨 -------- */
+  var PF_WEATHER = [
+    { id:'all', label:'전체', test:function(){ return true; }, bonus:function(){ return 0; } },
+    { id:'rain', label:'비·습한 날', test:function(o){ var k = pfProf(o).kinds; return !!(k.green || k.earthy || k.aqua || k.smoke) && o.fr >= 2.1 && o.hv <= 3.6 && o.sw <= 3.4; },
+      bonus:function(o){ var k = pfProf(o).kinds, b = 0; if(k.aqua) b += 5; if(k.earthy) b += 3; if(k.green) b += 2; if(o.family === '레더·스모키' || o.family === '그린') b += 1; return b; } },
+    { id:'mild', label:'선선한 봄·가을', test:function(o){ var s = o.seasons || []; return (s.indexOf('봄') >= 0 || s.indexOf('가을') >= 0) && o.hv >= 1.8 && o.hv <= 3.4 && o.fr >= 2.2 && o.sw <= 3.3; },
+      bonus:function(o){ var s = o.seasons || [], b = 0; if(s.indexOf('봄') >= 0) b += 2; if(s.indexOf('가을') >= 0) b += 2; if(o.family === '우디' || o.family === '그린') b += 1; return b; } },
+    { id:'winter', label:'추운 겨울밤', test:function(o){ var k = pfProf(o).kinds, s = o.seasons || []; return (s.indexOf('겨울') >= 0 || o.hv >= 3.2) && !!(k.woody || k.smoke || k.spicy || k.amber) && o.hv >= 2.8 && o.sw <= 3.6; },
+      bonus:function(o){ var k = pfProf(o).kinds, b = 0; if(k.smoke) b += 4; if(k.woody) b += 2; if(k.amber) b += 1; if(k.spicy) b += 1; if(o.family === '레더·스모키') b += 2; return b; } },
+    { id:'summer', label:'맑고 더운 낮', test:function(o){ var k = pfProf(o).kinds, s = o.seasons || []; return s.indexOf('여름') >= 0 && o.fr >= 3.0 && o.hv <= 2.6 && o.sw <= 3.1 && !!(k.citrus || k.green || k.aqua); },
+      bonus:function(o){ var k = pfProf(o).kinds, b = 0; if(k.citrus) b += 4; if(k.aqua) b += 3; if(k.green) b += 2; return b; } }
+  ];
+  function pfWeather(id){ for(var i = 0; i < PF_WEATHER.length; i++){ if(PF_WEATHER[i].id === id) return PF_WEATHER[i]; } return PF_WEATHER[0]; }
+  function pfAutoWeather(){
+    var m = new Date().getMonth() + 1;
+    if(m >= 12 || m <= 2) return 'winter';
+    if(m >= 6 && m <= 8) return 'summer';
+    return 'mild';
+  }
+  function pfWeatherContrib(p, wf){
+    if(!wf || wf.id === 'all') return 0;
+    if(wf.test(p)) return 4.5 + wf.bonus(p);
+    return -3.2 + wf.bonus(p) * 0.45;
+  }
+  function pfConflict(p, wf){
+    if(!wf || wf.id === 'all') return false;
+    if(wf.id === 'summer') return (p.seasons || []).indexOf('여름') < 0 && (p.hv >= 3.0 || p.sw >= 3.2);
+    if(wf.id === 'winter') return (p.seasons || []).indexOf('겨울') < 0 && (p.seasons || []).indexOf('가을') < 0 && p.hv < 2.4;
+    if(wf.id === 'rain') return p.sw >= 3.5 && p.hv >= 3.4;
+    return false;
+  }
+
+  /* -------- 옷 · 코디 톤 -------- */
+  var PF_PRESETS = [
+    { id:'formal', label:'셔츠 · 블레이저', sub:'출근', tone:'formal' },
+    { id:'cozy', label:'니트 · 코트', sub:'포근·차분', tone:'cozy' },
+    { id:'night', label:'가죽 · 올블랙', sub:'밤·시크', tone:'night' },
+    { id:'casual', label:'가벼운 티 · 데님', sub:'캐주얼', tone:'casual' }
+  ];
+  var PF_TONES = {
+    formal:{ label:'포멀 · 출근', kinds:{woody:3, citrus:2.4, green:2, powdery:1.6, floral:1, musk:1, smoke:0.8}, hv:[2.0,3.2], fr:[2.4,3.6], swMax:2.8, seasons:[] },
+    minimal:{ label:'미니멀', kinds:{woody:3, musk:2, green:1.6, citrus:1.6, powdery:1, smoke:1}, hv:[1.8,3.0], fr:[2.2,3.4], swMax:2.8, seasons:[] },
+    cozy:{ label:'포근 · 차분', kinds:{woody:3, spicy:1.8, smoke:1.4, amber:0.8, green:0.8}, hv:[2.6,4.2], fr:[1.8,3.2], swMax:3.0, seasons:['가을','겨울'] },
+    night:{ label:'밤 · 시크', kinds:{smoke:3.6, woody:2.4, spicy:1.2, amber:0.6}, hv:[3.0,4.6], fr:[1.6,3.0], swMax:3.2, seasons:['가을','겨울'] },
+    street:{ label:'스트릿', kinds:{woody:2, citrus:2, spicy:2, smoke:1.4, amber:1, green:0.8}, hv:[2.2,3.6], fr:[2.0,3.4], swMax:3.0, seasons:[] },
+    casual:{ label:'캐주얼', kinds:{citrus:3, green:3, aqua:2.2, musk:1.4, fruity:0.8, woody:1}, hv:[1.0,2.8], fr:[2.8,4.2], swMax:3.0, seasons:[] }
+  };
+  var PF_TONE_WORDS = {
+    formal:['셔츠', '블레이저', '자켓', '슈트', '정장', '트렌치', '슬랙스', '로퍼', '더비', '옥스포드', '넥타이', '출근', '면접', '포멀', 'shirt', 'blazer', 'suit', 'slacks', 'trench', 'loafer', 'oxford', 'derby', 'formal', 'meeting'],
+    cozy:['니트', '가디건', '코트', '트위드', '울', '캐시미어', '머플러', '발마칸', '하프코트', '패딩', '플리스', '후리스', '포근', '차분', 'sweater', 'knit', 'cardigan', 'coat', 'wool', 'tweed', 'fleece', 'cozy'],
+    night:['가죽', '레더', '무스탕', '바이커', '첼시', '부츠', '올블랙', '실버', '시크', '밤', '모임', '데이트', '파티', 'leather', 'biker', 'boots', 'black', 'night', 'party'],
+    street:['스트릿', '스트리트', '오버핏', '카고', '후드', '맨투맨', '볼캡', '스냅백', '조거', '스니커즈', '운동화', 'street', 'oversized', 'cargo', 'hoodie', 'sneakers', 'jogger', 'sweatshirt', '운동'],
+    casual:['티', '반팔', '데님', '청', '반바지', '캐주얼', '주말', 'tee', 't-shirt', 'tshirt', 'denim', 'jeans', 'shorts', 'casual', 'weekend'],
+    minimal:['미니멀', '모노톤', '단색', '무채색', '그레이', '화이트', 'minimal', 'mono', 'grey', 'gray', 'white']
+  };
+  function pfClassify(text){
+    var s = String(text || '').toLowerCase(), best = 'casual', top = 0;
+    Object.keys(PF_TONE_WORDS).forEach(function(t){
+      var n = 0;
+      PF_TONE_WORDS[t].forEach(function(w){ if(s.indexOf(w) >= 0) n++; });
+      if(n > top){ top = n; best = t; }
+    });
+    return best;
+  }
+  function pfOutfitTone(v){
+    var slot = v || 'formal';
+    if(slot.indexOf('of:') === 0){
+      var o = parseJSON(lsGet(OUTFIT_STORE + slot.slice(3)));
+      if(o){
+        var items = (o.itemIds || []).map(getWear).filter(Boolean);
+        var txt = [o.title, o.when, o.memo].concat(items.map(function(it){ return [it.title, it.brand, it.memo, catName(it.cat || 'etc')].join(' '); })).join(' ');
+        var tid = pfClassify(txt);
+        return { id:tid, label:(o.title || '코디') + (o.when ? ' · ' + o.when : ''), toneLabel:PF_TONES[tid].label };
+      }
+    }
+    if(slot.indexOf('wr:') === 0){
+      var it = getWear(slot.slice(3));
+      if(it){
+        var txt2 = [it.title, it.brand, it.memo, catName(it.cat || 'etc')].join(' ');
+        var tid2 = pfClassify(txt2);
+        return { id:tid2, label:(it.title || '옷'), toneLabel:PF_TONES[tid2].label };
+      }
+    }
+    var tid3 = PF_TONES[slot] ? slot : 'formal';
+    var p = null;
+    for(var i = 0; i < PF_PRESETS.length; i++){ if(PF_PRESETS[i].id === tid3) p = PF_PRESETS[i]; }
+    return { id:tid3, label:p ? (p.label + ' (' + p.sub + ')') : PF_TONES[tid3].label, toneLabel:PF_TONES[tid3].label };
+  }
+  function pfRangeFit(v, range){
+    if(!range) return 0.5;
+    if(v >= range[0] && v <= range[1]) return 1;
+    var d = v < range[0] ? range[0] - v : v - range[1];
+    return Math.max(0, 1 - d / 1.6);
+  }
+  function pfToneBonus(p, toneId){
+    var T = PF_TONES[toneId]; if(!T) return 0;
+    var k = pfProf(p).kinds, b = 0;
+    Object.keys(T.kinds).forEach(function(x){ if(k[x]) b += T.kinds[x]; });
+    b += 3 * pfRangeFit(p.hv, T.hv) + 2.2 * pfRangeFit(p.fr, T.fr);
+    if(T.seasons && T.seasons.length){
+      var hit = 0; (p.seasons || []).forEach(function(s){ if(T.seasons.indexOf(s) >= 0) hit++; });
+      b += Math.min(2, hit) * 0.9;
+    }
+    if(p.sw > T.swMax) b -= (p.sw - T.swMax) * 3.2;
+    return Math.max(-5, Math.min(9, b * 0.72));
+  }
+  function pfSeasonWord(list){
+    var out = [];
+    ['봄','여름','가을','겨울'].forEach(function(s){ if(list.some(function(p){ return (p.seasons || []).indexOf(s) >= 0; })) out.push(s); });
+    return out.length >= 4 || !out.length ? '사계절' : out.join('·');
+  }
+  function pfLine(list, sig){
+    if(sig && sig.note) return sig.note;
+    if(list.length === 1) return list[0].mood || (list[0].family + ' 계열의 향');
+    var a = list[0], b = list[1];
+    var heavy = a.hv >= b.hv ? a : b, light = a.hv >= b.hv ? b : a;
+    return heavy.name + '의 ' + heavy.family + ' 결 위로 ' + light.name + '의 ' + light.family + ' 공기가 스며든, ' + pfSeasonWord(list) + '의 향.';
+  }
+  function pfWhy(a, b){
+    if(!b) return '';
+    var sig = pfSig(a, b);
+    var rp = pfRawPair(a, b);
+    var plus = rp.remarks.filter(function(r){ return r && r.text; })[0];
+    if(plus) return plus.text;
+    if(sig && sig.note) return sig.note;
+    return a.name + '과 ' + b.name + '이 ' + pfSeasonWord([a, b]) + '의 공기 속에서 조용히 겹쳐져요.';
+  }
+  function pfWhyExt(a, b){
+    var sig = pfSig(a, b);
+    if(sig && sig.note) return sig.note;
+    return pfWhy(a, b);
+  }
+  function pfSpray(list){
+    if(list.length === 1){
+      var p = list[0];
+      return { ratio:'2 + 1', steps:[{ n:1, p:p, count:2, spot:'목 뒤와 옷 안쪽', role:'먼저 깊게 깔고, 손목에 1번 가볍게' }],
+        text:p.name + ' — 목 뒤와 옷 안쪽에 2번, 손목에 1번' };
+    }
+    var ordered = list.slice().sort(function(x, y){ return (y.hv - x.hv) || 0; });
+    var diff = ordered[0].hv - ordered[1].hv;
+    var counts = diff >= 0.5 ? [2, 3] : [2, 2];
+    var spots = ['목 뒤와 옷 안쪽', '손목과 쇄골'];
+    var roles = ['먼저 깊게 깔기', '그 위에 가볍게 얹기'];
+    var steps = ordered.map(function(p, i){ return { n:i + 1, p:p, count:counts[i], spot:spots[i], role:roles[i] }; });
+    return { ratio:counts.join(' : '), steps:steps,
+      text:ordered[0].name + ' ' + counts[0] + '번(목 뒤·옷 안쪽) → ' + ordered[1].name + ' ' + counts[1] + '번(손목·쇄골)' };
+  }
+
+  /* -------- 추천 계산 -------- */
+  function pfSingleTotal(p, wf, tid){ return 70 + pfWeatherContrib(p, wf) + pfToneBonus(p, tid); }
+  function pfComboTotal(a, b, wf, tid){
+    var wc = Math.max(pfWeatherContrib(a, wf), pfWeatherContrib(b, wf));
+    var tb = (pfToneBonus(a, tid) + pfToneBonus(b, tid)) / 2;
+    var pen = (pfConflict(a, wf) || pfConflict(b, wf)) ? 7 : 0;
+    return pfPairScore(a, b) * 0.86 + wc * 0.55 + tb * 0.55 - pen;
+  }
+  function pfRec(){
+    var shelf = pfShelfRaw().map(pfToPerf);
+    if(!shelf.length) return null;
+    var wf = pfWeather(state.pfWeather || pfAutoWeather());
+    var ot = pfOutfitTone(state.pfOutfit || 'formal');
+    var tid = ot.id;
+    var i, j;
+
+    /* 날씨·옷에 가장 잘 맞는 단독 */
+    var singles = shelf.map(function(p){ return { p:p, s:pfSingleTotal(p, wf, tid) }; }).sort(function(x, y){ return y.s - x.s; });
+    /* 날씨·옷에 가장 잘 맞는 2병 조합 */
+    var pairs = [];
+    for(i = 0; i < shelf.length; i++) for(j = i + 1; j < shelf.length; j++){
+      pairs.push({ a:shelf[i], b:shelf[j], s:pfComboTotal(shelf[i], shelf[j], wf, tid) });
+    }
+    pairs.sort(function(x, y){ return y.s - x.s; });
+
+    var mode, list, sig = null, alt = null;
+    var base = null;
+    if(state.pfBase){
+      for(i = 0; i < shelf.length; i++){ if(shelf[i].key === state.pfBase) base = shelf[i]; }
+    }
+    if(base){
+      var partners = shelf.filter(function(p){ return p.key !== base.key; }).map(function(p){ return { p:p, s:pfComboTotal(base, p, wf, tid) }; }).sort(function(x, y){ return y.s - x.s; });
+      if(partners.length){ mode = 'pair'; list = [base, partners[0].p]; }
+      else { mode = 'single'; list = [base]; }
+    } else if(pairs.length && (pairs[0].s >= singles[0].s + 2)){
+      mode = 'pair'; list = [pairs[0].a, pairs[0].b];
+      alt = { p:singles[0].p, text:singles[0].p.name + ' 단독 — ' + (singles[0].p.mood || singles[0].p.family + ' 계열'), kind:'single' };
+    } else {
+      mode = 'single'; list = [singles[0].p];
+      if(pairs.length) alt = { list:[pairs[0].a, pairs[0].b], text:pairs[0].a.name + ' + ' + pairs[0].b.name, kind:'pair' };
+    }
+    if(list.length === 2){ sig = pfSig(list[0], list[1]); if(!sig) sig = null; }
+    var line = pfLine(list, sig);
+    var why = list.length === 2 ? pfWhy(list[0], list[1]) : '';
+    var spray = pfSpray(list);
+
+    /* 내 향수장 밖에서 얹기 좋은 짝꿍 — 조합의 무거운 쪽(또는 단독 향) 위에 얹을 한 병 */
+    var anchor = list.length === 2 ? (list[0].hv >= list[1].hv ? list[0] : list[1]) : list[0];
+    var havePids = {};
+    shelf.forEach(function(p){ havePids[p.pid || p.key] = 1; });
+    var ext = pfCatalog().filter(function(c){ return !havePids[c.pid]; }).map(function(c){
+      var cp = pfToPerf(c);
+      var sc = pfPairScore(anchor, cp) * 0.86 + pfWeatherContrib(cp, wf) * 0.42 + pfToneBonus(cp, tid) * 0.42 - (pfConflict(cp, wf) ? 5 : 0);
+      return { p:cp, s:sc };
+    }).filter(function(x){ return pfPairScore(anchor, x.p) >= 72; }).sort(function(x, y){ return y.s - x.s; }).slice(0, 2);
+    var extOut = ext.map(function(x){
+      var cp = x.p;
+      var w = pfWhyExt(anchor, cp);
+      var how;
+      if(anchor.hv >= cp.hv) how = '먼저 ' + anchor.name + ' 2번(목 뒤·옷 안쪽) → 그 위에 ' + cp.name + ' 1번(손목)';
+      else how = '먼저 ' + cp.name + ' 2번(목 뒤·옷 안쪽) → 그 위에 ' + anchor.name + ' 1번(손목)';
+      return { p:cp, why:w, how:how };
+    });
+
+    return { weather:wf, weatherLabel:wf.label, outfit:ot, outfitLabel:ot.label, toneLabel:ot.toneLabel,
+      mode:mode, list:list, sig:sig, line:line, why:why, spray:spray, alt:alt, ext:extOut, anchor:anchor };
+  }
+
+  /* -------- 화면 -------- */
+  function pfSwatch(tone){
+    var t = tone || ['#4A3624', '#D6A65E'];
+    return '<span class="pf-swatch" aria-hidden="true" style="background:' + esc(t[0]) + '"><i style="background:' + esc(t[1]) + '"></i></span>';
+  }
+  function pfShell(){
+    var k = pfShelfRaw();
+    return '<div class="wd-tabs" role="tablist" aria-label="향수장">' +
+      '<button type="button" class="wd-tab' + (state.pfTab === 'shelf' ? ' on' : '') + '" role="tab" aria-selected="' + (state.pfTab === 'shelf') + '" data-act="pf-tab" data-v="shelf">내 향수장<b>' + k.length + '</b></button>' +
+      '<button type="button" class="wd-tab' + (state.pfTab === 'rec' ? ' on' : '') + '" role="tab" aria-selected="' + (state.pfTab === 'rec') + '" data-act="pf-tab" data-v="rec">레이어링 추천</button>' +
+    '</div>';
+  }
+  function pfShelfHTML(){
+    var html = pfShell();
+    var today = pfToday();
+    if(today && today.line){
+      html += '<div class="pf-hero">' +
+        '<div class="pf-hero-k">오늘의 향' + (today.dateText ? ' · ' + esc(today.dateText) : '') + '</div>' +
+        '<p class="pf-hero-l">' + esc(today.line) + '</p>' +
+        (today.names && today.names.length ? '<p class="pf-hero-s">' + esc(today.names.join(' + ')) + (today.weather ? ' · ' + esc(today.weather) : '') + (today.outfit ? ' × ' + esc(today.outfit) : '') + '</p>' : '') +
+      '</div>';
+    }
+    html += '<div class="pf-search" id="pfSearch">' +
+      '<div class="bsearch-row">' +
+        '<input type="text" class="bs-input" id="pfQ" inputmode="search" autocomplete="off" aria-label="향수 찾기" placeholder="향수 이름 · 브랜드로 찾기 — 우드 이모텔, 딥디크" value="' + esc(state.pfQ) + '">' +
+        '<button type="button" class="bs-go" data-act="pf-find">찾기</button>' +
+      '</div>' +
+      '<p class="cl-hint">135종 향수 도감에서 찾아 담거나, 아래에서 직접 적어 넣어요</p>' +
+    '</div>';
+    if(state.pfRes){
+      if(state.pfRes.note){
+        html += '<p class="bs-note" style="margin:0 0 10px">' + esc(state.pfRes.note) + '</p>';
+      } else if(state.pfRes.rows && state.pfRes.rows.length){
+        html += '<div class="pf-res-list">' +
+          state.pfRes.rows.map(function(c){
+            var has = pfShelfHasPid(c.pid);
+            return '<div class="pf-row">' + pfSwatch(c.tone) +
+              '<span class="pf-row-t"><span class="pf-row-n">' + esc(c.name) + '</span>' +
+              '<span class="pf-row-s">' + esc([c.brand, c.family, c.nameEn].filter(Boolean).join(' · ')) + '</span></span>' +
+              (has ? '<span class="cl-src" style="margin:0">담김</span>' : '<button type="button" class="cl-min solid" data-act="pf-add" data-pid="' + esc(c.pid) + '">＋ 담기</button>') +
+            '</div>';
+          }).join('') + '</div>';
+      }
+    }
+    var shelf = pfShelfRaw();
+    if(!shelf.length){
+      html += '<div class="pf-empty">내 향수장이 비어 있어요.<br>위에서 찾아 담거나, 직접 적어서 한 병 담아 보세요.</div>';
+    } else {
+      html += '<div class="pf-my">' + shelf.map(function(it){
+        var p = pfToPerf(it);
+        var on = state.pfBase === it.id;
+        return '<div class="pf-card">' +
+          '<button type="button" class="pf-main" data-act="pf-open" data-id="' + esc(it.id) + '">' + pfSwatch(it.tone) +
+            '<span class="pf-row-t"><span class="pf-name">' + esc(it.name || '향수') + '</span>' +
+            '<span class="pf-meta">' + esc([it.brand, it.family, it.nameEn].filter(Boolean).join(' · ')) + '</span>' +
+            (it.memo ? '<span class="pf-mood">' + esc(it.memo) + '</span>' : (it.mood ? '<span class="pf-mood">' + esc(it.mood) + '</span>' : '')) +
+            '</span>' +
+          '</button>' +
+          '<button type="button" class="pf-go' + (on ? ' on' : '') + '" data-act="pf-base-pick" data-id="' + esc(it.id) + '">' + (on ? '기준 향' : '이 향으로 추천') + '</button>' +
+        '</div>';
+      }).join('') + '</div>';
+    }
+    html += '<div class="wd-more"><button class="btn link" data-act="pf-custom-new">+ 직접 입력해서 담기</button></div>';
+    return html;
+  }
+  function pfMyOutfitChips(){
+    var ofs = outfits(), wear = wearItems(), html = '';
+    if(ofs.length){
+      html += '<div class="wd-cats pf-wrap">' + ofs.slice(0, 8).map(function(o){
+        var v = 'of:' + o.id, on = state.pfOutfit === v;
+        var left = (o.itemIds || []).map(getWear).filter(Boolean).map(function(it){ return it.title || ''; }).join(' ');
+        var tid = pfClassify([o.title, o.when, o.memo, left].join(' '));
+        return '<button type="button" class="wd-cat' + (on ? ' on' : '') + '" data-act="pf-outfit" data-v="' + esc(v) + '">코디 · ' + esc(o.title || '코디') + ' <span style="opacity:.6">' + esc(PF_TONES[tid].label) + '</span></button>';
+      }).join('') + '</div>';
+    } else if(wear.length){
+      html += '<div class="wd-cats pf-wrap">' + wear.slice(0, 8).map(function(it){
+        var v = 'wr:' + it.id, on = state.pfOutfit === v;
+        var tid = pfClassify([it.title, it.brand, it.memo, catName(it.cat || 'etc')].join(' '));
+        return '<button type="button" class="wd-cat' + (on ? ' on' : '') + '" data-act="pf-outfit" data-v="' + esc(v) + '">옷 · ' + esc(it.title || '옷') + ' <span style="opacity:.6">' + esc(PF_TONES[tid].label) + '</span></button>';
+      }).join('') + '</div>';
+    }
+    return html;
+  }
+  function pfRecHTML(){
+    var html = pfShell();
+    var shelf = pfShelfRaw();
+    if(!shelf.length){
+      html += '<div class="pf-empty">먼저 내 향수장에 가진 향수를 담아 주세요.<br>한 병만 있어도 오늘 옷과 날씨에 맞춰 어떻게 얹을지 골라 드려요.</div>';
+      html += '<div class="wd-more"><button class="btn link" data-act="pf-tab" data-v="shelf">내 향수장으로 가기</button></div>';
+      return html;
+    }
+    var wid = state.pfWeather || pfAutoWeather();
+    html += '<div class="fld" style="margin-bottom:10px"><span>날씨</span><div class="wd-cats pf-wrap">' +
+      PF_WEATHER.map(function(w){
+        return '<button type="button" class="wd-cat' + (wid === w.id ? ' on' : '') + '" data-act="pf-weather" data-v="' + w.id + '">' + esc(w.label) + '</button>';
+      }).join('') + '</div></div>';
+    html += '<div class="fld" style="margin-bottom:8px"><span>오늘의 옷</span><div class="wd-cats pf-wrap">' +
+      PF_PRESETS.map(function(pr){
+        var on = state.pfOutfit === pr.id || (!state.pfOutfit && pr.id === 'formal');
+        return '<button type="button" class="wd-cat' + (on ? ' on' : '') + '" data-act="pf-outfit" data-v="' + pr.id + '">' + esc(pr.label) + ' <span style="opacity:.6">' + esc(pr.sub) + '</span></button>';
+      }).join('') + '</div>' +
+      pfMyOutfitChips() + '</div>';
+    html += '<div class="fld" style="margin-bottom:12px"><span>기준 향</span><div class="wd-cats pf-wrap">' +
+      '<button type="button" class="wd-cat' + (!state.pfBase ? ' on' : '') + '" data-act="pf-base" data-v="">내 향수장 전체에서</button>' +
+      shelf.map(function(it){
+        return '<button type="button" class="wd-cat' + (state.pfBase === it.id ? ' on' : '') + '" data-act="pf-base" data-v="' + esc(it.id) + '">' + esc(it.name || '향수') + '</button>';
+      }).join('') + '</div></div>';
+
+    var rec = pfRec();
+    if(!rec){ html += '<div class="pf-empty">추천을 준비하지 못했어요.</div>'; return html; }
+    html += '<div class="pf-hero">' +
+      '<div class="pf-hero-k">오늘의 향 · ' + esc(rec.weatherLabel) + ' × ' + esc(rec.outfit.label) + '</div>' +
+      '<p class="pf-hero-l">' + esc(rec.line) + '</p>' +
+      '<div class="pf-step-h"><span>분사 순서 · 비율</span><em>' + esc(rec.spray.ratio) + '</em></div>' +
+      '<ol class="pf-steps">' + rec.spray.steps.map(function(st){
+        return '<li><span class="n">' + st.n + '</span><div><span class="nm">' + esc(st.p.name) + '</span>' +
+          '<span class="how"><b>' + esc(st.spot) + '</b>에 ' + st.count + '번 — ' + esc(st.role) + '</span></div></li>';
+      }).join('') + '</ol>' +
+      (rec.why ? '<p class="pf-why">' + esc(rec.why) + '</p>' : '') +
+      (rec.alt ? '<p class="pf-alt">다른 후보 · <b>' + esc(rec.alt.text) + '</b></p>' : '') +
+      '<div class="pf-save-row">' +
+        '<button type="button" class="btn primary" data-act="pf-today-save">' + (state.pfOutfit && state.pfOutfit.indexOf('of:') === 0 ? '이 코디에 향 메모 남기기' : '오늘의 향으로 남기기') + '</button>' +
+      '</div>' +
+    '</div>';
+    if(rec.ext && rec.ext.length){
+      html += '<div class="pf-ext"><div class="pf-ext-h">내 향수장 밖에서 얹기 좋은 짝꿍</div>' +
+        '<p class="pf-ext-s">' + esc(rec.anchor.name) + ' 위에 얹어 줄, 향수 도감 135종 중 한 병.</p>' +
+        rec.ext.map(function(e){
+          return '<div class="pf-part"><div class="pf-part-n"><b>' + esc(e.p.name) + '</b><span>' + esc([e.p.brand, e.p.family].filter(Boolean).join(' · ')) + '</span></div>' +
+            '<p class="pf-part-w">' + esc(e.why) + '</p>' +
+            '<p class="pf-part-h">' + esc(e.how) + '</p></div>';
+        }).join('') + '</div>';
+    }
+    return html;
+  }
+  function paintPerfume(){
+    var box = $('#pfBody');
+    if(!box) return;
+    if(state.pfTab === 'shelf') box.innerHTML = pfShelfHTML();
+    else box.innerHTML = pfRecHTML();
+  }
+  function openPerfume(tab){
+    if(navGuard()) return;
+    if(tab === 'rec' || tab === 'shelf') state.pfTab = tab;
+    if(!state.pfWeather) state.pfWeather = pfAutoWeather();
+    if(!state.pfOutfit) state.pfOutfit = 'formal';
+    openSheetEl('perfumeSheet');
+    var body = $('#pfBody');
+    if(!window.MAZT_PERFUMES){
+      if(body) body.innerHTML = '<div class="pf-empty"><span class="spin"></span> 향수장을 불러오는 중…</div>';
+      pfLoad(function(ok){
+        pfSeed();
+        if(ok) paintPerfume();
+        else if(body) body.innerHTML = '<div class="pf-empty">향수 도감을 불러오지 못했어요.<br>내 향수는 직접 입력해서 담을 수 있어요.</div>';
+      });
+      return;
+    }
+    if(!pfShelfRaw().length) pfSeed();
+    paintPerfume();
+  }
+  function pfFind(){
+    var inp = $('#pfQ');
+    var q = String((inp && inp.value) || state.pfQ || '').trim();
+    state.pfQ = q;
+    if(!q){ state.pfRes = null; paintPerfume(); return; }
+    var ql = q.toLowerCase().replace(/\s+/g, '');
+    var rows = pfCatalog().filter(function(c){
+      var hay = [c.name, c.nameEn, c.brand, c.family, (c.accords || []).join(' '), c.mood].join(' ').toLowerCase().replace(/\s+/g, '');
+      return hay.indexOf(ql) >= 0;
+    }).slice(0, 16);
+    state.pfRes = rows.length ? { rows:rows } : { rows:[], note:'‘' + q + '’ — 도감에 없어요. 아래 + 직접 입력으로 담아 주세요.' };
+    paintPerfume();
+    var again = $('#pfQ');
+    if(again){ try{ again.value = state.pfQ; }catch(e){} }
+  }
+  /* 직접 입력 · 고치기 시트 */
+  var pfFormFam = '우디';
+  function pfPaintFams(){
+    var box = $('#pfFams');
+    if(!box) return;
+    box.innerHTML = PF_FAMILIES.map(function(f){
+      return '<button type="button" class="wd-cat' + (f === pfFormFam ? ' on' : '') + '" data-act="pf-fam" data-v="' + esc(f) + '">' + esc(f) + '</button>';
+    }).join('');
+  }
+  function openPerfumeForm(id){
+    var it = id ? pfGet(id) : null;
+    state.pfEditId = it ? it.id : null;
+    $('#pfFormHead').textContent = it ? '내 향수' : '향수 직접 입력';
+    $('#pfName').value = it ? (it.name || '') : '';
+    $('#pfBrand').value = it ? (it.brand || '') : '';
+    $('#pfNameEn').value = it ? (it.nameEn || '') : '';
+    $('#pfNotes').value = it ? (it.notes || '') : '';
+    $('#pfMood').value = it ? (it.mood || '') : '';
+    $('#pfMemo').value = it ? (it.memo || '') : '';
+    pfFormFam = (it && it.family && PF_FAMILIES.indexOf(it.family) >= 0) ? it.family : '우디';
+    $('#pfDel').hidden = !it;
+    pfPaintFams();
+    openSheetEl('perfumeForm');
+  }
+  function pfSaveForm(){
+    var name = String($('#pfName').value || '').trim();
+    if(!name){ toast('향수 이름을 적어 주세요'); try{ $('#pfName').focus(); }catch(e){} return; }
+    var prev = state.pfEditId ? pfGet(state.pfEditId) : null;
+    var brand = String($('#pfBrand').value || '').trim();
+    var nameEn = String($('#pfNameEn').value || '').trim();
+    var notes = String($('#pfNotes').value || '').trim();
+    var mood = String($('#pfMood').value || '').trim();
+    var memo = String($('#pfMemo').value || '').trim();
+    var it;
+    if(prev){ it = prev; }
+    else {
+      it = { id: uid('pf_'), pid:'', custom:true, createdAt: nowISO(), sw:2, hv:2.5, fr:2.5, seasons:[], accords:[], tone:['#4A3624','#D6A65E'] };
+    }
+    it.name = name; it.brand = brand; it.nameEn = nameEn; it.notes = notes; it.mood = mood; it.memo = memo; it.family = pfFormFam;
+    if(!prev || prev.custom){
+      var d = PF_FAMILY_DEFAULT[pfFormFam] || PF_FAMILY_DEFAULT['우디'];
+      var sw = d.sw, hv = d.hv, fr = d.fr, acc = [];
+      var famAcc = {'우디':'우디','그린':'그린','시트러스':'시트러스','플로럴':'플로럴','레더·스모키':'레더','스파이시':'스파이시','앰버·구르망':'앰버','머스크':'머스크'}[pfFormFam] || '우디';
+      acc.push(famAcc);
+      var hay = notes + ' ' + name + ' ' + nameEn + ' ' + mood;
+      if(/바닐라|통카|토카|코코넛|프랄리네|아몬드|사탕수수|메이플|벌꿀|초콜릿|코코아|크리미|샌달/.test(hay)) sw = Math.min(5, sw + 0.8);
+      if(/가죽|레더|인센스|스모키|담뱃잎|시더|베티버|패출리/.test(hay)) hv = Math.min(5, hv + 0.4);
+      if(/레몬|자몽|베르가못|라임|만다린|그린|잎|민트|바질|그래스/.test(hay)) fr = Math.min(5, fr + 0.4);
+      if(/오크모스|이끼|흙/.test(hay)) acc.push('어스티');
+      if(/스모크|스모키|인센스/.test(hay)) acc.push('스모키');
+      if(/시트러스|레몬|자몽|베르가못|라임/.test(hay)) acc.push('시트러스');
+      if(/플로럴|로즈|장미|꽃|자스민|피오니/.test(hay)) acc.push('플로럴');
+      if(/우디|나무|우드|시더|히노키/.test(hay)) acc.push('우디');
+      if(/머스크/.test(hay)) acc.push('머스크');
+      it.sw = Math.round(sw * 10) / 10; it.hv = Math.round(hv * 10) / 10; it.fr = Math.round(fr * 10) / 10;
+      it.accords = acc.filter(function(x, i2, arr){ return arr.indexOf(x) === i2; });
+      it.seasons = (d.s || []).slice();
+      it.tone = (d.t || ['#4A3624', '#D6A65E']).slice();
+      if(!prev) it.custom = true;
+    }
+    if(!pfSave(it)){ toast('저장 공간이 모자라요'); return; }
+    closeSheetEl('perfumeForm');
+    state.pfEditId = null;
+    paintPerfume();
+    toast(prev ? '향수 정보를 고쳤어요' : '‘' + name + '’을 내 향수장에 담았어요');
+  }
+  function pfSaveToday(){
+    var rec = pfRec(); if(!rec) return;
+    var d = new Date();
+    var dateText = (d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()));
+    var today = { id:'today', date:dateText, dateText:dateText, line:rec.line, names:rec.list.map(function(p){ return p.name; }),
+      spray:rec.spray.text, weather:rec.weatherLabel, outfit:rec.outfit.label, savedAt:nowISO() };
+    var ok = lsSet(PF_STORE + 'today', JSON.stringify(today));
+    if(!ok){ toast('저장 공간이 모자라요'); return; }
+    if(state.pfOutfit && state.pfOutfit.indexOf('of:') === 0){
+      var o = parseJSON(lsGet(OUTFIT_STORE + state.pfOutfit.slice(3)));
+      if(o){ o.perfumeLine = rec.list.map(function(p){ return p.name; }).join(' + ') + ' — ' + rec.line; o.updatedAt = nowISO(); saveOutfit(o); }
+    }
+    paintPerfume();
+    toast('오늘의 향으로 남겼어요');
   }
 
   /* ================= 레시피북 — 한 장짜리 카드 ================= */
@@ -10462,6 +11314,45 @@
       case 'bed-quotes': openQuotes(); break;
       case 'bed-close': bedClose(); break;
       case 'open-closet': openCloset('wear'); break;
+      case 'open-perfume': openPerfume(); break;
+      case 'close-perfume': closeSheetEl('perfumeSheet'); break;
+      case 'pf-tab':
+        state.pfTab = (t.dataset.v === 'rec') ? 'rec' : 'shelf';
+        paintPerfume();
+        break;
+      case 'pf-find': pfFind(); break;
+      case 'pf-add':
+        if(pfAddFromCatalog(pfCatById(t.dataset.pid))){ state.pfRes = null; state.pfQ = ''; }
+        paintPerfume();
+        break;
+      case 'pf-custom-new': openPerfumeForm(null); break;
+      case 'pf-open': openPerfumeForm(t.dataset.id); break;
+      case 'pf-fam': pfFormFam = t.dataset.v || '우디'; pfPaintFams(); break;
+      case 'pf-save': pfSaveForm(); break;
+      case 'close-perfume-form': closeSheetEl('perfumeForm'); break;
+      case 'pf-del': {
+        if(!state.pfEditId) break;
+        if(!armDelete('perfume:' + state.pfEditId)){ toast('한 번 더 누르면 지워요'); break; }
+        lsDel(PF_STORE + state.pfEditId);
+        if(state.pfBase === state.pfEditId) state.pfBase = '';
+        state.pfEditId = null;
+        closeSheetEl('perfumeForm');
+        paintPerfume();
+        toast('향수를 지웠어요');
+        break;
+      }
+      case 'pf-weather': state.pfWeather = t.dataset.v || 'all'; paintPerfume(); break;
+      case 'pf-outfit': state.pfOutfit = t.dataset.v || 'formal'; paintPerfume(); break;
+      case 'pf-base': state.pfBase = t.dataset.v || ''; paintPerfume(); break;
+      case 'pf-base-pick': {
+        state.pfBase = t.dataset.id || '';
+        state.pfTab = 'rec';
+        paintPerfume();
+        var ps = $('#perfumeSheet .sheet');
+        if(ps){ try{ ps.scrollTop = 0; }catch(e){} }
+        break;
+      }
+      case 'pf-today-save': pfSaveToday(); break;
       case 'open-recipes': openRecipes(); break;
       /* 홈짐 · 운동 기록장 */
       case 'open-workouts': openWorkouts(); break;
@@ -10542,6 +11433,15 @@
         break;
       }
       case 'outfit-save': saveOutfitForm(); break;
+      case 'of-perf': {
+        if(!state.outfitId) break;
+        var ofid = state.outfitId;
+        state.pfOutfit = 'of:' + ofid;
+        closeSheetEl('outfitSheet');
+        closeSheetEl('closetSheet');
+        setTimeout(function(){ openPerfume('rec'); }, 180);
+        break;
+      }
       case 'outfit-del': {
         if(!state.outfitId) break;
         if(!armDelete('outfit:' + state.outfitId)){ toast('한 번 더 누르면 지워요'); break; }
@@ -11313,7 +12213,15 @@
     };
     window.__maztData = function(){
       return {wear: wearItems().length, wish: wearWishItems().length, outfits: outfits().length,
-              recipes: recipes().length};
+              recipes: recipes().length, perfumes: pfShelfRaw().length, pfTab: state.pfTab,
+              pfToday: pfToday() ? pfToday().names : null};
+    };
+    window.__maztPerf = function(){
+      if(!window.MAZT_PERFUMES) return { loaded:false };
+      var r = pfRec();
+      return r ? { loaded:true, mode:r.mode, names:r.list.map(function(p){ return p.name; }),
+        line:r.line, ratio:r.spray.ratio, weather:r.weatherLabel, outfit:r.outfit.label, tone:r.toneLabel,
+        ext:r.ext.map(function(e){ return e.p.name; }), alt:r.alt ? r.alt.text : null } : { loaded:true, mode:null };
     };
   }
 
