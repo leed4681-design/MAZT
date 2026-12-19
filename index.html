@@ -1474,6 +1474,8 @@
   .tk-gn{font-family:var(--latin);font-size:11.5px;font-weight:600;letter-spacing:.11em;color:var(--ink-2)}
   .tk-gl{font-family:var(--serif);font-size:11px;letter-spacing:.06em;color:var(--ink-3)}
   .tk-gc{margin-left:auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--ink-3)}
+  .tk-gcv{width:24px;height:24px;border-radius:5px;object-fit:cover;flex:0 0 auto;align-self:center;
+    box-shadow:0 1px 4px rgba(0,0,0,.35)}
 
   /* ---------------- 설정 · 앱 파일 내려받기 ---------------- */
   .set-row.col{display:block}
@@ -2506,7 +2508,15 @@
         <button type="button" data-act="set-pet" data-v="none" aria-pressed="true">없음</button>
         <button type="button" data-act="set-pet" data-v="corgi" aria-pressed="false">🐕 산타 코기</button>
         <button type="button" data-act="set-pet" data-v="cat" aria-pressed="false">🐈 루돌프 코숏</button>
+        <button type="button" data-act="set-pet" data-v="owl" aria-pressed="false">🦉 눈올빼미</button>
       </div>
+    </div>
+    <div class="set-row" id="autoBgmRow">
+      <div class="set-label">
+        <span>▶ 입장 시 BGM 자동 재생</span>
+        <em>켜 두면 현관문을 열고 들어갈 때 MAZT 배경음악이 바로 시작돼요. 꺼 두면(기본) 애플뮤직·유튜브처럼 원래 듣던 음악을 끊지 않고, 우측 상단 ▶ 버튼이나 LP 턴테이블을 눌러야 MAZT 음악이 시작돼요.</em>
+      </div>
+      <button type="button" class="sw" id="setAutoBgm" data-act="set-auto-bgm" role="switch" aria-checked="false" aria-label="입장 시 BGM 자동 재생"></button>
     </div>
     <div class="set-row" id="bgKeepRow">
       <div class="set-label">
@@ -2997,7 +3007,7 @@
      lights: 꼬마전구 모양 1(알록달록 창틀) / 2(웜골드 커튼) — xmasTree 가 불 켜기 스위치.
      bgKeep: 화면을 나가도 음악을 계속 들을지(백그라운드 재생). */
   var SETTINGS_KEY = 'meta:settings';
-  var settings = {cast:'m', vol:0.42, playOrder:'shuffle', xmasTree:false, pet:'none', lights:'1', bgKeep:false, viewMode:'auto'};
+  var settings = {cast:'m', vol:0.42, playOrder:'shuffle', xmasTree:false, pet:'none', lights:'1', bgKeep:false, viewMode:'auto', autoBgm:false};
   /* 맥북·데스크톱 16:9 와이드 모드 — 화면 모드(viewMode): auto | mobile | wide
      auto 는 가로가 1024px 이상이면서 세로보다 넓을 때(맥북·데스크톱 가로 창)만 와이드로 그린다.
      아이폰 세로 화면(390×844 등)은 언제나 기존 9:16 방 그대로다. */
@@ -3015,14 +3025,15 @@
       if(typeof s.vol === 'number' && isFinite(s.vol)) settings.vol = Math.min(1, Math.max(0, s.vol));
       if(s.playOrder === 'order' || s.playOrder === 'shuffle') settings.playOrder = s.playOrder;
       if(s.xmasTree === true || s.xmasTree === '1') settings.xmasTree = true;
-      if(s.pet === 'corgi' || s.pet === 'cat') settings.pet = s.pet;
+      if(s.pet === 'corgi' || s.pet === 'cat' || s.pet === 'owl') settings.pet = s.pet;
       if(s.lights === '1' || s.lights === '2') settings.lights = s.lights;
       if(s.bgKeep === true || s.bgKeep === '1') settings.bgKeep = true;
       if(s.viewMode === 'mobile' || s.viewMode === 'wide') settings.viewMode = s.viewMode;
+      if(s.autoBgm === true || s.autoBgm === '1') settings.autoBgm = true;
     }
   }
   function saveSettings(){
-    lsSet(SETTINGS_KEY, JSON.stringify({cast:settings.cast, vol:settings.vol, playOrder:settings.playOrder, xmasTree:!!settings.xmasTree, pet:settings.pet || 'none', lights:settings.lights || '1', bgKeep:!!settings.bgKeep, viewMode:settings.viewMode || 'auto'}));
+    lsSet(SETTINGS_KEY, JSON.stringify({cast:settings.cast, vol:settings.vol, playOrder:settings.playOrder, xmasTree:!!settings.xmasTree, pet:settings.pet || 'none', lights:settings.lights || '1', bgKeep:!!settings.bgKeep, viewMode:settings.viewMode || 'auto', autoBgm:!!settings.autoBgm}));
   }
   /* ------------------------------------------------------------------
      거실 그림 — 성별(남자방/여자방) × 지금 소파에 앉아 있는 뮤지션.
@@ -3035,9 +3046,10 @@
     moro: {m:'room-night-boku.png',    f:'room-night-f-boku.png'},
     yuri: {m:'room-night-yuri.png',    f:'room-night-f-yuri.png'},
     blur: {m:'room-night-blur.png',    f:'room-night-f-blur.png'},
-    jaeseok: {m:'room-night-jaeseok.png', f:'room-night-f-jaeseok.png'}
+    jaeseok: {m:'room-night-jaeseok.png', f:'room-night-f-jaeseok.png'},
+    hagg: {m:'room-night-hagg-m.png', f:'room-night-f-hagg.png'}
   };
-  var ROOM_VER = '?v=20261219d';
+  var ROOM_VER = '?v=20261219e';
   /* 맥북·데스크톱 16:9 와이드 방(1344×756) — 승인된 와이드 방 그림 + 소파·스툴·벤치 아바타 오버레이 */
   var WIDE_W = 1344, WIDE_H = 756;
   var WIDE_ROOM_IMG = {
@@ -3045,7 +3057,7 @@
     kitchen:'kitchen-wide.png', homegym:'homegym-wide.png'
   };
   /* 와이드 거실 아바타 — 뮤지션(소파)별 투명 PNG 레이어. base 는 음악이 없을 때 혼자 앉은 모습 */
-  var WIDE_AV_KEYS = {base:'base', lofi:'lofi', ido:'ido', moro:'moro', yuri:'yuri', blur:'blur', jaeseok:'jaeseok'};
+  var WIDE_AV_KEYS = {base:'base', lofi:'lofi', ido:'ido', moro:'moro', yuri:'yuri', blur:'blur', jaeseok:'jaeseok', hagg:'hagg'};
   function wideLivingAvSrc(kind){
     var k = WIDE_AV_KEYS[kind] || 'base';
     if(k === 'base') return asset('living-wide-av-base.png');
@@ -3079,7 +3091,7 @@
      불(전구) 스위치가 켜져 있으면 창이 있는 네 방 모두, 그 방 창틀 모양에 맞춰 만든
      투명 PNG 를 방 그림 위에 얹는다. 스타일 1 = 알록달록 작은 전구, 2 = 웜골드 커튼형.
      거실은 트리 전구 오버레이(tree-on/off)도 그대로 함께 켜진다. */
-  var LIGHTS_VER = '?v=20261219d';
+  var LIGHTS_VER = '?v=20261219e';
   var LIGHTS_IMG = {
     living:  {1:'lights1-living.png',  2:'lights2-living.png'},
     bedroom: {1:'lights1-bedroom.png', 2:'lights2-bedroom.png'},
@@ -3175,10 +3187,10 @@
   }
   /* 반려동물 — 방 그림(864x1536)과 같은 좌표계의 투명 PNG 한 장을 방 위에 얹는다.
      그림은 그대로 두고, 방마다 가구와 겹치지 않는 바닥 자리로 옮겨 놓는다(transform). */
-  var PET_VER = '?v=20261219b';
-  var PET_IMG = {corgi:'pet-corgi.png', cat:'pet-cat.png'};
-  /* 그림 안에서 개·고양이가 놓여 있는 자리(가운데·바닥) — 864x1536 기준 */
-  var PET_ANCHOR = {corgi:{x:327, y:1416}, cat:{x:353, y:1377}};
+  var PET_VER = '?v=20261219c';
+  var PET_IMG = {corgi:'pet-corgi.png', cat:'pet-cat.png', owl:'pet-owl.png'};
+  /* 그림 안에서 개·고양이·올빼미가 놓여 있는 자리(가운데·바닥) — 864x1536 기준 */
+  var PET_ANCHOR = {corgi:{x:327, y:1416}, cat:{x:353, y:1377}, owl:{x:355, y:1269}};
   /* 방마다 놓을 자리와 크기 — 침대 앞 러그 · 아일랜드 앞 바닥 · 홈짐 매트 앞쪽 */
   var PET_SPOT = {
     living:  {x:327, y:1416, s:1.00},
@@ -3189,10 +3201,10 @@
     dressroom: {x:410, y:1452, s:0.92}
   };
   function petKind(){
-    return (settings.pet === 'corgi' || settings.pet === 'cat') ? settings.pet : '';
+    return (settings.pet === 'corgi' || settings.pet === 'cat' || settings.pet === 'owl') ? settings.pet : '';
   }
-  /* 와이드(1344×756) 반려동물 — 와이드 방 그림 위에 얹는 전용 투명 PNG. 기준 앵커는 (500,600) 바닥 중앙 */
-  var PET_WIDE_ANCHOR = {x:500, y:600};
+  /* 와이드(1344×756) 반려동물 — 와이드 방 그림 위에 얹는 전용 투명 PNG. 기준 앵커는 바닥 닿는 자리 */
+  var PET_WIDE_ANCHOR = {corgi:{x:500, y:600}, cat:{x:500, y:600}, owl:{x:601, y:707}};
   var PET_SPOT_WIDE = {
     living:  {x:760, y:672, s:1.00},   /* 소파 앞 러그, 테이블 아래쪽 */
     bedroom: {x:430, y:690, s:1.00},   /* 침대 앞 러그 */
@@ -3217,7 +3229,7 @@
     };
   }
   function petTransformWide(room, kind){
-    var a = PET_WIDE_ANCHOR;
+    var a = PET_WIDE_ANCHOR[kind] || PET_WIDE_ANCHOR.corgi;
     var sp = PET_SPOT_WIDE[room] || PET_SPOT_WIDE.living;
     var dx = (sp.x - a.x) / WIDE_W * 100;
     var dy = (sp.y - a.y) / WIDE_H * 100;
@@ -3249,12 +3261,13 @@
     });
   }
   function setPet(v){
-    settings.pet = (v === 'corgi' || v === 'cat') ? v : 'none';
+    settings.pet = (v === 'corgi' || v === 'cat' || v === 'owl') ? v : 'none';
     saveSettings();
     paintSettings();
     paintPet();
     toast(settings.pet === 'corgi' ? '🐕 산타 코기를 불러왔어요 — 어느 방으로 가도 따라와요'
-        : (settings.pet === 'cat' ? '🐈 루돌프 코숏을 불러왔어요 — 어느 방으로 가도 따라와요' : '반려동물을 치웠어요'));
+        : (settings.pet === 'cat' ? '🐈 루돌프 코숏을 불러왔어요 — 어느 방으로 가도 따라와요'
+        : (settings.pet === 'owl' ? '🦉 눈올빼미를 불러왔어요 — 어느 방으로 가도 따라와요' : '반려동물을 치웠어요')));
   }
   /* 아직 재생 전(아이폰 자동재생 차단으로 bgm.playing 이 false 인 첫 화면)에도
      지금 걸려 있는 곡의 뮤지션이 소파에 앉아 있도록 — 대기 중인 곡의 아티스트 */
@@ -4221,7 +4234,7 @@
   var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym', dressroom:'dressing room'};
   /* 드레스룸 시안 B(확정) — 우드 벽면 옷장(왼쪽·가운데) + 우측 창가 화장대·향수 트레이 */
   var DRESS_LAYOUT = 'b';
-  var ASSET_VER = '?v=20261219d';
+  var ASSET_VER = '?v=20261219e';
   function asset(src){
     if(window.__MAZT_FILE__ || String(src).indexOf('data:') === 0) return src;
     return src + ASSET_VER;
@@ -4705,7 +4718,8 @@
   function enterHome(){
     var el = $('#entrance');
     if(!el || el.hidden || el.classList.contains('opening')) return;
-    audioUnlockFromGesture();
+    /* 입장 시 BGM 자동 재생 — 기본 OFF. 꺼 두면 원래 듣던 외부 앱 음악을 끊지 않는다 */
+    if(settings.autoBgm) audioUnlockFromGesture();
     state.atEntrance = false;
     el.classList.add('opening');
     document.body.classList.remove('at-entrance');
@@ -5121,7 +5135,7 @@
      소리가 나지만, AudioContext 는 ambient 오디오라 무음이면 OS가 묵음 처리한다.
      AudioContext 가 없거나 디코드가 실패하는 화면에서는 <audio> 로 내려간다.
      어느 경로에서든 '다음 곡'은 반드시 다음 트랙으로 넘어간다. */
-  var BGM_VER = '?v=20261215c';
+  var BGM_VER = '?v=20261219a';
   var TRACKS = [
     /* DJ Ee — 로파이 6곡 (한 사람이 만든 것처럼 같은 질감으로 통일) */
     {src:'bgm/track1.mp3' + BGM_VER, title:'Warm Vinyl',      sub:'따뜻한 바이닐',        kind:'lofi'},
@@ -5185,7 +5199,14 @@
     {src:'bgm/boku2_3.mp3' + BGM_VER, title:'Warm Ash',               sub:'따뜻한 재',        kind:'moro2', room:'moro'},
     {src:'bgm/boku2_4.mp3' + BGM_VER, title:'Two Shadows, One Skin',  sub:'두 그림자 한 살결', kind:'moro2', room:'moro'},
     {src:'bgm/boku2_5.mp3' + BGM_VER, title:'Bite Mark',              sub:'이빨 자국',        kind:'moro2', room:'moro'},
-    {src:'bgm/boku2_6.mp3' + BGM_VER, title:'Still Inside Me',        sub:'아직 내 안에',     kind:'moro2', room:'moro'}
+    {src:'bgm/boku2_6.mp3' + BGM_VER, title:'Still Inside Me',        sub:'아직 내 안에',     kind:'moro2', room:'moro'},
+    /* 해그 — 1집 겨울 호그스미드 연주곡 6곡 (가사 없는 인스트루멘털) */
+    {src:'bgm/hagg1_1.mp3' + BGM_VER, title:'Snowy Hogsmeade Walk',  sub:'연주곡 · 눈 내리는 호그스미드', kind:'hagg', room:'hagg'},
+    {src:'bgm/hagg1_2.mp3' + BGM_VER, title:'Candlelit Great Hall',  sub:'연주곡 · 촛불 켜진 대연회장',   kind:'hagg', room:'hagg'},
+    {src:'bgm/hagg1_3.mp3' + BGM_VER, title:'Hearth & Kettle',       sub:'연주곡 · 벽난로와 주전자',       kind:'hagg', room:'hagg'},
+    {src:'bgm/hagg1_4.mp3' + BGM_VER, title:'Lantern Cobblestone',    sub:'연주곡 · 등불 아래 자갈길',     kind:'hagg', room:'hagg'},
+    {src:'bgm/hagg1_5.mp3' + BGM_VER, title:'Owlery Snowfall',       sub:'연주곡 · 올빼미탑 눈 내림',     kind:'hagg', room:'hagg'},
+    {src:'bgm/hagg1_6.mp3' + BGM_VER, title:'Midnight Bridge Stars', sub:'연주곡 · 자정 다리 위 별',     kind:'hagg', room:'hagg'}
   ];
   /* 뮤지션(그룹) — 빠른 선택 칩과 목록 머리글이 같은 이름을 쓴다 */
   var TRACK_GROUPS = [
@@ -5197,7 +5218,8 @@
     {kind:'moro2', name:'Boku',    ko:'2집 · 구의 증명', pick:'Boku 2집'},
     {kind:'yuri',  name:'YURI',    ko:'시티팝',    pick:'YURI'},
     {kind:'blur',  name:'BLUR',    ko:'다크 드림팝', pick:'BLUR'},
-    {kind:'jaeseok', name:'재석',  ko:'90년대 포크', pick:'재석'}
+    {kind:'jaeseok', name:'재석',  ko:'90년대 포크', pick:'재석'},
+    {kind:'hagg',  name:'해그',    ko:'1집 · 겨울 호그스미드', pick:'해그', cover:'hagg-album-cover.png'}
   ];
   var BGM_OFF_KEY = 'bgm:off';
   var BGM_SHIFT_KEY = 'bgm:idx2';      /* 2집 6곱을 6번 뒤에 넣을 때 곱 번호를 한 번만 밀어 준다 */
@@ -5235,9 +5257,11 @@
         navigator.mediaSession.metadata = null;
       } else if(!navigator.mediaSession.metadata || navigator.mediaSession.metadata.title !== t.title){
         var who = trackArtist(t.kind) || 'MAZT';
+        var grp = trackGroup(t.kind);
+        var coverSrc = (grp && grp.cover) ? grp.cover : 'icon-512.png';
         var art = [];
         try{
-          art.push({src: new URL('icon-512.png', location.href).href, sizes:'512x512', type:'image/png'});
+          art.push({src: new URL(coverSrc, location.href).href, sizes:'512x512', type:'image/png'});
         }catch(e){}
         navigator.mediaSession.metadata = new MediaMetadata({
           title: t.title, artist: who, album: who + ' · MAZT', artwork: art
@@ -5286,6 +5310,15 @@
     if(i == null){ bgm.playing = false; bgmPaint(); return; }
     playTrack(i, true, true, sec);
     toast(next ? '🎧 화면을 나가도 계속 재생해요' : '이제 앱을 보고 있을 때만 재생해요');
+  }
+  /* 입장 시 BGM 자동 재생 — 기본 OFF(외부 앱 음악을 안 끊기게). 켜 두면 현관문 입장에서 바로 시작 */
+  function setAutoBgm(on){
+    var next = !!on;
+    if(!!settings.autoBgm === next){ paintSettings(); return; }
+    settings.autoBgm = next;
+    saveSettings();
+    paintSettings();
+    toast(next ? '▶ 입장할 때 MAZT 음악이 바로 시작돼요' : '▶ 입장해도 원래 듣던 음악을 그대로 둬요');
   }
   /* 앱을 내릴 때 백그라운드 모드에서만 음악을 살려 둔다 */
   function bgmLeaveApp(){
@@ -5455,6 +5488,13 @@
     }
     return '';
   }
+  function trackGroup(kind){
+    var i;
+    for(i = 0; i < TRACK_GROUPS.length; i++){
+      if(TRACK_GROUPS[i].kind === kind) return TRACK_GROUPS[i];
+    }
+    return null;
+  }
   /* 재생 캡슐 바로 밑 한 줄 — 지금 곡을 '아티스트 · 곡 제목'으로 은은하게 */
   function paintTitle(){
     var el = $('#nowTitle');
@@ -5564,6 +5604,7 @@
       var open = !!plOpen[o.g.kind];
       return '<div class="tk-group' + (o.onN ? '' : ' off') + (open ? '' : ' collapsed') + '">' +
         '<button type="button" class="tk-gh" data-act="pl-group" data-v="' + o.g.kind + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+          (o.g.cover ? '<img class="tk-gcv" src="' + asset(o.g.cover) + '" alt="" aria-hidden="true">' : '') +
           '<span class="tk-gn">' + esc(o.g.name) + '</span>' +
           '<span class="tk-gl">' + esc(o.g.ko) + '</span>' +
           '<span class="tk-gc">' + o.onN + '/' + o.idx.length + '</span>' +
@@ -5879,6 +5920,9 @@
     }
     /* 듣던 곡이 없거나 모두 꺼 두었으면 기본 방 */
     if(!onTracks().length){ bgmPaint(); return; }
+    /* 입장 시 BGM 자동 재생 OFF(기본) — 외부 앱 음악을 끊지 않도록 아무것도 자동으로 트지 않는다.
+       재생은 우측 상단 ▶ 버튼 · LP 턴테이블 · 플레이리스트에서 직접 누를 때만 시작한다. */
+    if(!settings.autoBgm){ bgm.want = false; bgmPaint(); return; }
     bgm.want = !bgmOff();
     bgmPaint();
     if(!bgm.want) return;
@@ -5976,6 +6020,8 @@
     }
     var bk = $('#setBgKeep');
     if(bk) bk.setAttribute('aria-checked', String(!!settings.bgKeep));
+    var ab = $('#setAutoBgm');
+    if(ab) ab.setAttribute('aria-checked', String(!!settings.autoBgm));
     var petSeg = $('#setPet');
     if(petSeg){
       $$('button', petSeg).forEach(function(b){
@@ -6128,6 +6174,7 @@
     ['tree-on.png', 'image/png'],
     ['pet-corgi.png', 'image/png'],
     ['pet-cat.png', 'image/png'],
+    ['pet-owl.png', 'image/png'],
     /* 'bedroom-blur.jpg' 안에 'room-blur.jpg' 가 들어 있어( bed+room-blur.jpg ) 더 긴 이름을 먼저 바꾼다 */
     ['bedroom-blur.jpg', 'image/jpeg'],
     ['kitchen-blur.jpg', 'image/jpeg'],
@@ -13019,6 +13066,7 @@
       case 'set-tree': setXmasTree(!settings.xmasTree); break;
       case 'set-light-style': setLightStyle(t.dataset.v); break;
       case 'set-bg-keep': setBgKeep(!settings.bgKeep); break;
+      case 'set-auto-bgm': setAutoBgm(!settings.autoBgm); break;
       case 'set-pet': setPet(t.dataset.v); break;
       case 'set-viewmode': setViewMode(t.dataset.v); break;
 
@@ -13704,6 +13752,8 @@
 
   /* ================= boot ================= */
   function init(){
+    /* iOS Safari 17+ — 주변음(mix) 세션으로 두어 다른 앱 음악과 섞이게 힌트(미지원·예외 무시) */
+    try{ if(navigator.audioSession) navigator.audioSession.type = 'ambient'; }catch(e){}
     importSeed();
     markStandalone();
     seedIfNeeded();
