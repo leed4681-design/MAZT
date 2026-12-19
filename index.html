@@ -2110,6 +2110,120 @@
   .bd-hint{position:absolute;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;
     font-size:11.5px;letter-spacing:.02em;color:rgba(244,232,212,.56);pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 
+  /* ================= 맥북·데스크톱 16:9 와이드 모드 =================
+     html.wide 가 붙었을 때만 켜지는 규칙. 모바일(세로 9:16)은 이 규칙을 아예 서지 않는다. */
+  html.wide #roomBed .room-bg{background-image:url(bedroom-wide-blur.jpg)}
+  html.wide #roomDress .room-bg{background-image:url(dressroom-wide-blur.jpg)}
+  html.wide #roomLiv .room-bg{background-image:url(living-wide-blur.jpg)}
+  html.wide #roomKit .room-bg{background-image:url(kitchen-wide-blur.jpg)}
+  html.wide #roomGym .room-bg{background-image:url(homegym-wide-blur.jpg)}
+  html.wide .weather{-webkit-mask-image:url(window-mask-wide.png);mask-image:url(window-mask-wide.png)}
+  html.wide .tv-breathe{left:68.5%;top:44%;width:14%;height:24%}
+  html.wide .lofi-tint{background:
+      radial-gradient(30% 34% at 13% 44%, rgba(255,152,74,.13), rgba(255,152,74,0) 72%),
+      radial-gradient(40% 40% at 50% 34%, rgba(108,86,180,.10), rgba(108,86,180,0) 74%)}
+
+  /* 와이드 아바타 레이어 — 소파·스툴·벤치에 앉은 소유자·뮤지션 (1344×756 투명 PNG) */
+  .av-wide{
+    position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;pointer-events:none;
+    image-rendering:pixelated;image-rendering:crisp-edges;
+    -webkit-user-select:none;user-select:none;-webkit-user-drag:none;
+    opacity:0;transition:opacity .5s ease;z-index:1;
+  }
+  .av-wide.on{opacity:1}
+  /* 와이드 침실 폰 모드 — 누운 캐릭터는 bed-top(#bedTop)이 와이드 PNG로 올라오고, 문구는 천장 위쪽 */
+  html.wide .stage.bed-phone{transform:scale(1.04) translate(1.4%,-.6%)}
+  html.wide .bed-quote{left:27%;right:27%;top:12.5%}
+  html.wide .bed-quote .bq-text{font-size:20px;line-height:1.8}
+  html.wide .bed-quote .bq-src{font-size:11px}
+
+  /* --- 와이드 방 핫스팟 좌표 (1344×756 기준) --- */
+  html.wide .hs-shelf{left:14.8%;top:6.5%;width:13.2%;height:59%}
+  html.wide .hs-tv{left:69.6%;top:44.2%;width:11.4%;height:23.6%}
+  html.wide .hs-lp{left:79.2%;top:71%;width:18.1%;height:25.5%}
+  html.wide .hs-board-all{left:44%;top:66.4%;width:15%;height:17.2%}
+  html.wide .hs-board-1,html.wide .hs-board-2,html.wide .hs-board-3{display:none}
+  html.wide .board-img{display:none}
+  .hsw-tree{display:none}
+  html.wide .hsw-tree{display:block;left:84%;top:27%;width:10.5%;height:44.5%;
+    --glow-1:rgba(255,208,140,.34);--glow-2:rgba(232,150,72,.08);--glow-k:.72;border-radius:12px}
+  html.wide .hs-bed{left:15%;top:51.5%;width:50%;height:37%}
+  html.wide #roomBed .hs-bed-album{left:91.2%;top:24%;width:6.2%;height:22%}
+  html.wide #roomDress .hs-dress-closet,html.wide #roomDress.lay-b .hs-dress-closet{left:0%;top:18%;width:62.5%;height:62%}
+  html.wide #roomDress .hs-dress-perfume,html.wide #roomDress.lay-b .hs-dress-perfume{left:58%;top:55%;width:25%;height:29%}
+  html.wide .hs-stove{left:87.5%;top:33%;width:12.5%;height:38%}
+  html.wide .hs-rack{left:58%;top:27.5%;width:24%;height:52%}
+
+  /* 마우스 호버 툴팁 — 가구 이름이 은은하게 떠오른다 (와이드 전용) */
+  html.wide .hs[data-tip]::before{
+    content:attr(data-tip);
+    position:absolute;left:50%;top:10px;transform:translate(-50%,4px);
+    padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;
+    background:rgba(12,9,6,.74);border:1px solid rgba(255,241,222,.16);
+    color:#fff5e6;font-family:var(--sans);font-size:12px;font-weight:500;letter-spacing:.04em;line-height:1.2;
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    box-shadow:0 8px 20px rgba(0,0,0,.4);
+    opacity:0;transition:opacity .18s ease,transform .18s ease;z-index:6;
+  }
+  html.wide .hs[data-tip]:hover::before{opacity:1;transform:translate(-50%,0)}
+
+  /* 방 좌우 화살표 — 와이드 전용 */
+  .wnav{display:none}
+  html.wide .wnav{
+    display:flex;align-items:center;justify-content:center;
+    position:absolute;top:50%;transform:translateY(-50%);z-index:6;
+    width:46px;height:46px;border-radius:50%;cursor:pointer;
+    border:1px solid rgba(255,241,222,.18);background:rgba(12,9,6,.44);color:rgba(255,241,222,.86);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    transition:background .2s ease,opacity .25s ease,transform .2s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  html.wide .wnav svg{width:22px;height:22px;display:block}
+  html.wide .wnav:hover{background:rgba(34,25,16,.78);transform:translateY(-50%) scale(1.06)}
+  html.wide .wnav.off{opacity:.18;pointer-events:none}
+  .wprev{left:22px}
+  .wnext{right:22px}
+  body.bed-mode .wnav,body.at-entrance .wnav{opacity:0;pointer-events:none}
+
+  /* 데스크톱 — 바텀시트 대신 화면 가운데 모달 */
+  html.wide .sheet-wrap{align-items:center;padding:26px}
+  html.wide .sheet{
+    width:min(740px,100%);max-width:740px;max-height:86vh;max-height:86svh;
+    border-radius:24px;padding:22px 30px 26px;
+    transform:translateY(18px) scale(.985);opacity:0;
+    transition:transform .34s cubic-bezier(.2,.82,.2,1),opacity .28s ease;
+    box-shadow:0 34px 90px -30px rgba(0,0,0,.78);
+  }
+  html.wide .sheet-wrap.open .sheet{transform:none;opacity:1}
+  html.wide .grab{display:none}
+  html.wide .wd-sheet > .sheet-head{top:-22px;padding-top:22px;margin-top:-22px}
+  html.wide .pl-sheet,html.wide #setSheet .sheet{max-width:680px;width:min(680px,100%)}
+
+  /* 기록 페이지 — 넓은 화면에 맞춰 폭·그리드·여백을 늘린다 */
+  html.wide .page{max-width:1060px;padding:calc(78px + env(safe-area-inset-top)) 36px calc(110px + env(safe-area-inset-bottom))}
+  html.wide .page-head h1{font-size:24px}
+  html.wide .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:34px 24px}
+  html.wide .al-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+  html.wide .rc-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;align-items:start}
+  html.wide .wo-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px}
+  html.wide .qfeed{column-count:2;column-gap:38px}
+  html.wide .qfeed .q,html.wide .qfeed .month{break-inside:avoid;-webkit-column-break-inside:avoid}
+
+  /* 와이드 거실 게시판 — 3구역을 가로로 나란히 놓는 1960×1180 보드 (좌표는 JS bdDims/bdGeoOf) */
+  html.wide .bd-string,html.wide .bd-deco{display:none}
+  html.wide .bd-mast{left:78px;top:38px;width:1200px}
+  html.wide .bd-mast-t{font-size:64px}
+  html.wide .bd-mast-s{font-size:20px;margin-top:10px}
+  html.wide .bd-zone::before{width:150px}
+
+  /* 와이드 현관 — 세로 문 그림은 화면 높이에 맞춰 가운데에 두고, 양옆은 같은 그림을 크게 늘인 은은한 배경 */
+  html.wide .entrance::before{content:'';position:absolute;inset:-8%;background:url(entrance.png) center 47%/cover no-repeat;
+    filter:blur(30px) brightness(.38) saturate(.8);transform:scale(1.08);pointer-events:none}
+  html.wide .entrance-img{object-fit:contain;object-position:50% 50%;z-index:1}
+  html.wide .entrance-door{left:50%;top:0;width:auto;height:100%;aspect-ratio:864/1536;transform:translateX(-50%);border-radius:0;z-index:2}
+  html.wide .entrance-go{z-index:3;font-size:12.5px;letter-spacing:.42em;color:rgba(255,240,220,.72)}
+  html.wide .entrance.opening .entrance-img{transform:scale(1.5)}
+
 </style>
 </head>
 <body>
@@ -2260,6 +2374,17 @@
     <div class="sheet-head">
       <h2 id="setTitle">설정</h2>
       <button class="btn" data-act="close-settings">닫기</button>
+    </div>
+    <div class="set-row" id="viewModeRow">
+      <div class="set-label">
+        <span>화면 모드</span>
+        <em>가로가 넓은 맥북·데스크톱에서는 16:9 와이드 방으로 열려요. 자동은 화면 모양을 보고 골라요.</em>
+      </div>
+      <div class="set-seg" id="setViewMode" role="group" aria-label="화면 모드">
+        <button type="button" data-act="set-viewmode" data-v="auto" aria-pressed="true">자동</button>
+        <button type="button" data-act="set-viewmode" data-v="mobile" aria-pressed="false">폰</button>
+        <button type="button" data-act="set-viewmode" data-v="wide" aria-pressed="false">맥북</button>
+      </div>
     </div>
     <div class="set-row">
       <div class="set-label">
@@ -2812,7 +2937,17 @@
      lights: 꼬마전구 모양 1(알록달록 창틀) / 2(웜골드 커튼) — xmasTree 가 불 켜기 스위치.
      bgKeep: 화면을 나가도 음악을 계속 들을지(백그라운드 재생). */
   var SETTINGS_KEY = 'meta:settings';
-  var settings = {cast:'m', vol:0.42, playOrder:'shuffle', xmasTree:false, pet:'none', lights:'1', bgKeep:false};
+  var settings = {cast:'m', vol:0.42, playOrder:'shuffle', xmasTree:false, pet:'none', lights:'1', bgKeep:false, viewMode:'auto'};
+  /* 맥북·데스크톱 16:9 와이드 모드 — 화면 모드(viewMode): auto | mobile | wide
+     auto 는 가로가 1024px 이상이면서 세로보다 넓을 때(맥북·데스크톱 가로 창)만 와이드로 그린다.
+     아이폰 세로 화면(390×844 등)은 언제나 기존 9:16 방 그대로다. */
+  function isWide(){
+    if(window.__MAZT_FILE__) return false;
+    var m = settings.viewMode || 'auto';
+    if(m === 'wide') return true;
+    if(m === 'mobile') return false;
+    return (window.innerWidth || 0) >= 1024 && (window.innerWidth || 0) > (window.innerHeight || 0);
+  }
   function loadSettings(){
     var s = parseJSON(lsGet(SETTINGS_KEY));
     if(s){
@@ -2823,10 +2958,11 @@
       if(s.pet === 'corgi' || s.pet === 'cat') settings.pet = s.pet;
       if(s.lights === '1' || s.lights === '2') settings.lights = s.lights;
       if(s.bgKeep === true || s.bgKeep === '1') settings.bgKeep = true;
+      if(s.viewMode === 'mobile' || s.viewMode === 'wide') settings.viewMode = s.viewMode;
     }
   }
   function saveSettings(){
-    lsSet(SETTINGS_KEY, JSON.stringify({cast:settings.cast, vol:settings.vol, playOrder:settings.playOrder, xmasTree:!!settings.xmasTree, pet:settings.pet || 'none', lights:settings.lights || '1', bgKeep:!!settings.bgKeep}));
+    lsSet(SETTINGS_KEY, JSON.stringify({cast:settings.cast, vol:settings.vol, playOrder:settings.playOrder, xmasTree:!!settings.xmasTree, pet:settings.pet || 'none', lights:settings.lights || '1', bgKeep:!!settings.bgKeep, viewMode:settings.viewMode || 'auto'}));
   }
   /* ------------------------------------------------------------------
      거실 그림 — 성별(남자방/여자방) × 지금 소파에 앉아 있는 뮤지션.
@@ -2841,7 +2977,20 @@
     blur: {m:'room-night-blur.png',    f:'room-night-f-blur.png'},
     jaeseok: {m:'room-night-jaeseok.png', f:'room-night-f-jaeseok.png'}
   };
-  var ROOM_VER = '?v=20261219b';
+  var ROOM_VER = '?v=20261219c';
+  /* 맥북·데스크톱 16:9 와이드 방(1344×756) — 승인된 와이드 방 그림 + 소파·스툴·벤치 아바타 오버레이 */
+  var WIDE_W = 1344, WIDE_H = 756;
+  var WIDE_ROOM_IMG = {
+    bedroom:'bedroom-wide.png', dressroom:'dressroom-wide.png', living:'living-wide.png',
+    kitchen:'kitchen-wide.png', homegym:'homegym-wide.png'
+  };
+  /* 와이드 거실 아바타 — 뮤지션(소파)별 투명 PNG 레이어. base 는 음악이 없을 때 혼자 앉은 모습 */
+  var WIDE_AV_KEYS = {base:'base', lofi:'lofi', ido:'ido', moro:'moro', yuri:'yuri', blur:'blur', jaeseok:'jaeseok'};
+  function wideLivingAvSrc(kind){
+    var k = WIDE_AV_KEYS[kind] || 'base';
+    if(k === 'base') return asset('living-wide-av-base.png');
+    return asset('living-wide-av-' + k + (settings.cast === 'f' ? '-f' : '-m') + '.png');
+  }
   /* 주방·홈짐 — 설정의 남자방/여자방에 맞춰 바에 앉아 있는 / 벤치프레스 중인 아바타가
      그려진 방 그림을 쓴다(거실 소파 아바타와 같은 방식). 그림 크기는 864x1536 좌표계 그대로. */
   var ROOM_AVATAR = {
@@ -2849,14 +2998,20 @@
     homegym: {m:'homegym-m.png', f:'homegym-f.png'}
   };
   function avatarRoomSrc(room){
+    if(isWide()) return asset(WIDE_ROOM_IMG[room] || WIDE_ROOM_IMG.kitchen);
     var set = ROOM_AVATAR[room] || ROOM_AVATAR.kitchen;
     var f = settings.cast === 'f' ? set.f : set.m;
     return asset(f);
+  }
+  function wideRoomAvSrc(room){
+    var base = room === 'homegym' ? 'homegym-wide-av' : 'kitchen-wide-av';
+    return asset(base + (settings.cast === 'f' ? '-f' : '-m') + '.png');
   }
   /* 크리스마스 트리 전구 오버레이 — 기본 방 그림(864x1536)과 같은 좌표계의 투명 PNG */
   var TREE_VER = '?v=20261214d';
   var TREE_IMG = {off:'tree-off.png', on:'tree-on.png'};
   function treeSrc(kind){
+    if(isWide()) return asset('tree-wide-' + (kind === 'on' ? 'on' : 'off') + '.png');
     var f = TREE_IMG[kind] || TREE_IMG.off;
     return (window.__MAZT_FILE__ || f.indexOf('data:') === 0) ? f : f + TREE_VER;
   }
@@ -2864,7 +3019,7 @@
      불(전구) 스위치가 켜져 있으면 창이 있는 네 방 모두, 그 방 창틀 모양에 맞춰 만든
      투명 PNG 를 방 그림 위에 얹는다. 스타일 1 = 알록달록 작은 전구, 2 = 웜골드 커튼형.
      거실은 트리 전구 오버레이(tree-on/off)도 그대로 함께 켜진다. */
-  var LIGHTS_VER = '?v=20261219b';
+  var LIGHTS_VER = '?v=20261219c';
   var LIGHTS_IMG = {
     living:  {1:'lights1-living.png',  2:'lights2-living.png'},
     bedroom: {1:'lights1-bedroom.png', 2:'lights2-bedroom.png'},
@@ -2872,12 +3027,20 @@
     homegym: {1:'lights1-homegym.png', 2:'lights2-homegym.png'},
     dressroom: {1:'lights1-dressroom.png', 2:'lights2-dressroom.png'}
   };
+  var LIGHTS_WIDE_IMG = {
+    living:  {1:'lights1-wide-living.png',  2:'lights2-wide-living.png'},
+    bedroom: {1:'lights1-wide-bedroom.png', 2:'lights2-wide-bedroom.png'},
+    kitchen: {1:'lights1-wide-kitchen.png', 2:'lights2-wide-kitchen.png'},
+    homegym: {1:'lights1-wide-homegym.png', 2:'lights2-wide-homegym.png'},
+    dressroom: {1:'lights1-wide-dressroom.png', 2:'lights2-wide-dressroom.png'}
+  };
   var PLANT_LIGHTS = 'lights-plant.png';
+  function plantLightSrc(){ return asset(isWide() ? 'lights-plant-wide.png' : PLANT_LIGHTS); }
   function lightStyle(){ return settings.lights === '2' ? 2 : 1; }
   function lightSrc(room){
-    var set = LIGHTS_IMG[room] || LIGHTS_IMG.living;
+    var set = (isWide() ? LIGHTS_WIDE_IMG[room] : LIGHTS_IMG[room]) || (isWide() ? LIGHTS_WIDE_IMG.living : LIGHTS_IMG.living);
     var f = set[lightStyle()] || set[1];
-    return (window.__MAZT_FILE__ || f.indexOf('data:') === 0) ? f : f + LIGHTS_VER;
+    return asset(f);
   }
   var treeClearTimer = 0;
   function paintTree(){
@@ -2914,7 +3077,7 @@
       stage.classList.toggle('lit', on);
       if(!on || name !== active) return;
       $$('.lights-overlay', stage).forEach(function(el){
-        var want = el.classList.contains('plant-lights') ? asset(PLANT_LIGHTS) : lightSrc(name);
+        var want = el.classList.contains('plant-lights') ? plantLightSrc() : lightSrc(name);
         if(el.getAttribute('src') !== want) el.setAttribute('src', want);
       });
     });
@@ -2968,9 +3131,19 @@
   function petKind(){
     return (settings.pet === 'corgi' || settings.pet === 'cat') ? settings.pet : '';
   }
+  /* 와이드(1344×756) 반려동물 — 와이드 방 그림 위에 얹는 전용 투명 PNG. 기준 앵커는 (500,600) 바닥 중앙 */
+  var PET_WIDE_ANCHOR = {x:500, y:600};
+  var PET_SPOT_WIDE = {
+    living:  {x:760, y:672, s:1.00},   /* 소파 앞 러그, 테이블 아래쪽 */
+    bedroom: {x:430, y:690, s:1.00},   /* 침대 앞 러그 */
+    kitchen: {x:985, y:690, s:0.92},   /* 아일랜드 오른쪽 마루 */
+    homegym: {x:600, y:630, s:0.92},   /* 매트 왼쪽 앞 */
+    dressroom: {x:640, y:690, s:0.92}  /* 가운데 러그 */
+  };
   function petSrc(kind){
     var f = PET_IMG[kind] || '';
     if(!f) return '';
+    if(isWide()) return asset(f.replace('.png', '-wide.png'));
     return (window.__MAZT_FILE__ || f.indexOf('data:') === 0) ? f : f + PET_VER;
   }
   function petTransform(room, kind){
@@ -2983,8 +3156,19 @@
       transform: 'translate(' + dx.toFixed(2) + '%, ' + dy.toFixed(2) + '%) scale(' + sp.s + ')'
     };
   }
+  function petTransformWide(room, kind){
+    var a = PET_WIDE_ANCHOR;
+    var sp = PET_SPOT_WIDE[room] || PET_SPOT_WIDE.living;
+    var dx = (sp.x - a.x) / WIDE_W * 100;
+    var dy = (sp.y - a.y) / WIDE_H * 100;
+    return {
+      origin: (a.x / WIDE_W * 100).toFixed(2) + '% ' + (a.y / WIDE_H * 100).toFixed(2) + '%',
+      transform: 'translate(' + dx.toFixed(2) + '%, ' + dy.toFixed(2) + '%) scale(' + sp.s + ')'
+    };
+  }
   function paintPet(){
     var kind = petKind();
+    var wide = isWide();
     $$('#view-room .room').forEach(function(roomEl){
       var stage = roomEl.querySelector('.stage');
       if(!stage) return;
@@ -2997,7 +3181,8 @@
       }
       var want = petSrc(kind);
       if(el.getAttribute('src') !== want) el.setAttribute('src', want);
-      var t = petTransform(roomEl.getAttribute('data-room') || 'living', kind);
+      var roomName = roomEl.getAttribute('data-room') || 'living';
+      var t = wide ? petTransformWide(roomName, kind) : petTransform(roomName, kind);
       el.style.transformOrigin = t.origin;
       el.style.transform = t.transform;
       el.classList.add('on');
@@ -3034,12 +3219,52 @@
     return roomQueuedKind();
   }
   function roomSrc(){
+    /* 맥북 와이드 거실 — 방 그림은 한 장(빈 소파)이고, 소파 위 아바타는 투명 PNG 레이어가 따로 올라온다 */
+    if(isWide()) return asset(WIDE_ROOM_IMG.living);
     var kind = roomPlayingKind();
     /* 내려받은 앱 파일에는 기본 방 두 장만 담긴다 — 음악도 없으니 그대로 기본 방 */
     if(window.__MAZT_FILE__) kind = '';
     var set = ROOM_IMG[kind] || ROOM_IMG.base;
     var f = settings.cast === 'f' ? set.f : set.m;
     return (window.__MAZT_FILE__ || f.indexOf('data:') === 0) ? f : f + ROOM_VER;
+  }
+  /* 와이드 거실 소파 아바타 — 지금 뮤지션(또는 기본)의 레이어를 위에 한 장 더 얹어 서서히 덮는다 */
+  var wideAvToken = 0;
+  function roomSyncWide(){
+    var img = $('#wideAvLiv');
+    if(!img) return;
+    var want = wideLivingAvSrc(roomPlayingKind());
+    if(img.getAttribute('src') === want){ img.classList.add('on'); return; }
+    var token = ++wideAvToken;
+    var probe = new Image();
+    probe.onload = function(){
+      probe.onload = probe.onerror = null; probe.removeAttribute('src'); probe = null;
+      if(token !== wideAvToken) return;
+      if(!img.parentNode) return;
+      img.src = want;
+      requestAnimationFrame(function(){ if(token === wideAvToken) img.classList.add('on'); });
+    };
+    probe.onerror = function(){
+      probe.onload = probe.onerror = null; probe.removeAttribute('src'); probe = null;
+      if(token === wideAvToken) img.classList.remove('on');
+    };
+    probe.src = want;
+  }
+  /* 와이드 주방·홈짐·거실 아바타 레이어를 지금 성별·뮤지션에 맞춰 갈아 끼운다 */
+  function paintWideAvatars(){
+    var kit = $('#wideAvKit');
+    if(kit){
+      var kw = wideRoomAvSrc('kitchen');
+      if(kit.getAttribute('src') !== kw) kit.src = kw;
+      kit.classList.add('on');
+    }
+    var gym = $('#wideAvGym');
+    if(gym){
+      var gw = wideRoomAvSrc('homegym');
+      if(gym.getAttribute('src') !== gw) gym.src = gw;
+      gym.classList.add('on');
+    }
+    roomSyncWide();
   }
   /* 아이폰 메모리(Jetsam) — 남/여 모든 뮤지션 방 8장(~42MB)을 미리 받아 두지 않는다.
      방 그림은 소파 주인이 바뀔 때 roomSync()가 한 장씩만 받아 오고, 침대 그림은
@@ -3057,6 +3282,7 @@
     try{ if(top.hasAttribute('src')) top.removeAttribute('src'); }catch(e){}
   }
   function roomSync(){
+    if(isWide()){ roomSyncWide(); return; }
     var img = $('#roomLiv .rimg');
     if(!img) return;
     var want = roomSrc();
@@ -3789,8 +4015,10 @@
   }
 
   /* 거실 조명 — LP 턴테이블의 앰버 램프와 회전판 반사, 벽 액자 위 갤러리 조명.
-     방 그림(864×1536)에 그대로 겹치도록 그림 좌표로 그린다. */
+     방 그림(864×1536)에 그대로 겹치도록 그림 좌표로 그린다.
+     와이드 거실(1344×756)에서는 같은 빛을 와이드 좌표(턴테이블 1155,578 · 벽 액자 1052,240)로 그린다. */
   function lightsSvg(){
+    if(isWide()) return lightsSvgWide();
     return '<svg viewBox="0 0 864 1536" preserveAspectRatio="none">' +
       '<defs>' +
         '<radialGradient id="lpHalo" cx="50%" cy="50%" r="50%">' +
@@ -3859,6 +4087,73 @@
     '</svg>';
   }
 
+  /* 와이드 거실용 조명 SVG — 1344×756 좌표계 (같은 defs 를 그대로 쓴다) */
+  function lightsSvgWide(){
+    return '<svg viewBox="0 0 1344 756" preserveAspectRatio="none">' +
+      '<defs>' +
+        '<radialGradient id="lpHalo" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="0%" stop-color="#FFA24E" stop-opacity=".38"/>' +
+          '<stop offset="45%" stop-color="#FF8C3C" stop-opacity=".16"/>' +
+          '<stop offset="100%" stop-color="#D0703A" stop-opacity="0"/>' +
+        '</radialGradient>' +
+        '<radialGradient id="lpCore" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="0%" stop-color="#FFBB6E" stop-opacity=".66"/>' +
+          '<stop offset="40%" stop-color="#FF933F" stop-opacity=".30"/>' +
+          '<stop offset="100%" stop-color="#E07438" stop-opacity="0"/>' +
+        '</radialGradient>' +
+        '<radialGradient id="lpSpill" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="0%" stop-color="#FFA24E" stop-opacity=".46"/>' +
+          '<stop offset="60%" stop-color="#DE7032" stop-opacity=".14"/>' +
+          '<stop offset="100%" stop-color="#E07840" stop-opacity="0"/>' +
+        '</radialGradient>' +
+        '<radialGradient id="lpLabel" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="0%" stop-color="#FF9C74" stop-opacity=".9"/>' +
+          '<stop offset="52%" stop-color="#FF5B3C" stop-opacity=".5"/>' +
+          '<stop offset="100%" stop-color="#B43020" stop-opacity="0"/>' +
+        '</radialGradient>' +
+        '<linearGradient id="lpSheen" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="#FFE8C6" stop-opacity="0"/>' +
+          '<stop offset="50%" stop-color="#FFF6E6" stop-opacity=".9"/>' +
+          '<stop offset="100%" stop-color="#FFE8C6" stop-opacity="0"/>' +
+        '</linearGradient>' +
+        '<radialGradient id="frWash" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="0%" stop-color="#FFCB84" stop-opacity=".38"/>' +
+          '<stop offset="46%" stop-color="#FFB062" stop-opacity=".18"/>' +
+          '<stop offset="100%" stop-color="#FFBD74" stop-opacity="0"/>' +
+        '</radialGradient>' +
+        '<linearGradient id="frBar" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0%" stop-color="#FFD9A2" stop-opacity="0"/>' +
+          '<stop offset="18%" stop-color="#FFE7C4" stop-opacity=".95"/>' +
+          '<stop offset="82%" stop-color="#FFE7C4" stop-opacity=".95"/>' +
+          '<stop offset="100%" stop-color="#FFD9A2" stop-opacity="0"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="frGlass" x1="0.1" y1="0" x2="0.55" y2="1">' +
+          '<stop offset="0%" stop-color="#FFE6C4" stop-opacity=".30"/>' +
+          '<stop offset="55%" stop-color="#FFD8AC" stop-opacity=".10"/>' +
+          '<stop offset="100%" stop-color="#FFD8AC" stop-opacity="0"/>' +
+        '</linearGradient>' +
+        '<filter id="ltSoft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.4"/></filter>' +
+      '</defs>' +
+      '<g class="lt lt-lp">' +
+        '<ellipse cx="1155" cy="578" rx="112" ry="50" fill="url(#lpHalo)"/>' +
+        '<ellipse cx="1155" cy="574" rx="68" ry="32" fill="url(#lpCore)"/>' +
+        '<ellipse cx="1155" cy="602" rx="66" ry="8" fill="url(#lpSpill)"/>' +
+        '<ellipse cx="1155" cy="574" rx="60" ry="27" fill="none" stroke="#FFD3A0" stroke-opacity=".5"' +
+          ' stroke-width="2.0" stroke-dasharray="26 74" stroke-dashoffset="22" filter="url(#ltSoft)"/>' +
+        '<ellipse class="sheen" cx="1155" cy="574" rx="58" ry="26" fill="none" stroke="url(#lpSheen)"' +
+          ' stroke-width="2.2" pathLength="100" stroke-dasharray="14 86" filter="url(#ltSoft)"/>' +
+        '<ellipse cx="1163" cy="572.5" rx="15" ry="4.2" fill="url(#lpLabel)"/>' +
+        '<circle cx="1228" cy="553" r="2.2" fill="#FFE0B4" opacity=".9" filter="url(#ltSoft)"/>' +
+      '</g>' +
+      '<g class="lt lt-fr">' +
+        '<ellipse cx="1052" cy="240" rx="48" ry="52" fill="url(#frWash)"/>' +
+        '<ellipse cx="1052" cy="212" rx="36" ry="11" fill="url(#frWash)"/>' +
+        '<rect x="1030" y="207" width="44" height="3" rx="1.5" fill="url(#frBar)" filter="url(#ltSoft)"/>' +
+        '<rect x="1038" y="216" width="28" height="50" rx="1" fill="url(#frGlass)"/>' +
+      '</g>' +
+    '</svg>';
+  }
+
   /* ---------------- 방 네 개 — 침실 · 거실 · 주방 · 홈짐 ----------------
      한 줄(.rooms)에 네 방을 이어 붙이고 좌우로 밀어 넘긴다. 거실은 두 번째. */
   var ROOM_ORDER = ['bedroom', 'dressroom', 'living', 'kitchen', 'homegym'];
@@ -3866,7 +4161,7 @@
   var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym', dressroom:'dressing room'};
   /* 드레스룸 시안 B(확정) — 우드 벽면 옷장(왼쪽·가운데) + 우측 창가 화장대·향수 트레이 */
   var DRESS_LAYOUT = 'b';
-  var ASSET_VER = '?v=20261219b';
+  var ASSET_VER = '?v=20261219c';
   function asset(src){
     if(window.__MAZT_FILE__ || String(src).indexOf('data:') === 0) return src;
     return src + ASSET_VER;
@@ -3930,12 +4225,18 @@
       (kind ? ' src="' + petSrc(kind) + '"' : '') + ' alt="" aria-hidden="true">';
   }
 
-  /* 침실 — 왼쪽 침대(눕기 → 폰 보는 캐릭터 + 야경 위 문구) · 오른쪽 따뜻한 옷장 · 오른쪽 아래 묘목 */
+  /* 와이드 모드에서만 붙는 투명 아바타 레이어(소파·스툴·벤치). 모바일에선 아예 DOM 에 넣지 않는다 */
+  function wideAvTag(id){
+    return isWide() ? '<img class="av-wide" id="' + id + '" alt="" aria-hidden="true">' : '';
+  }
+
+  /* 침실 — 왼쪽 침대(누워서 문구 보기) · 오른쪽 금색 액자(앨범) */
   function bedroomPanelHTML(){
+    var wd = isWide();
     return '<section class="room" id="roomBed" data-room="bedroom">' +
       '<div class="room-bg" aria-hidden="true"></div>' +
       '<div class="stage' + (settings.xmasTree ? ' lit' : '') + '" id="stageBed">' +
-        '<img class="rimg" src="' + asset('bedroom.png') + '" alt="">' +
+        '<img class="rimg" src="' + asset(wd ? WIDE_ROOM_IMG.bedroom : 'bedroom.png') + '" alt="">' +
         '<img class="rimg bed-top" id="bedTop" alt="" aria-hidden="true">' +
         lightsOverlayHTML('bedroom') +
         '<img class="lights-overlay plant-lights" alt="" aria-hidden="true">' +
@@ -3946,8 +4247,8 @@
           '<p class="bq-text qtext" id="bedQuoteText" data-max="16" data-min="12"></p>' +
           '<p class="bq-src" id="bedQuoteSrc"></p>' +
         '</div>' +
-        '<button class="hs hs-bed" data-act="bed-lie" data-glow="bed" aria-label="침대 — 누워서 문구 보기"></button>' +
-        '<button class="hs hs-bed-album" data-act="open-photos" aria-label="벽 액자 — 앨범"></button>' +
+        '<button class="hs hs-bed" data-act="bed-lie" data-glow="bed" data-tip="침대 · 문구 보기" aria-label="침대 — 누워서 문구 보기"></button>' +
+        '<button class="hs hs-bed-album" data-act="open-photos" data-tip="앨범 · 포토카드" aria-label="벽 액자 — 앨범"></button>' +
       '</div>' +
       '<div class="bed-bar" id="bedBar">' +
         '<button type="button" data-act="bed-prev">이전 문구</button>' +
@@ -3961,59 +4262,63 @@
     '</section>';
   }
 
-  /* 주방 — 왼쪽 상부장 아래 따뜻한 빛 · 조리대(레시피북) */
+  /* 주방 — 아일랜드 바 스툴 아바타 · 오른쪽 레시피 선반(레시피북) */
   function kitchenPanelHTML(){
     return '<section class="room" id="roomKit" data-room="kitchen">' +
       '<div class="room-bg" aria-hidden="true"></div>' +
       '<div class="stage' + (settings.xmasTree ? ' lit' : '') + '" id="stageKit">' +
         '<img class="rimg" src="' + avatarRoomSrc('kitchen') + '" alt="">' +
+        wideAvTag('wideAvKit') +
         lightsOverlayHTML('kitchen') +
         petOverlayHTML('kitchen') +
         '<div class="lofi-tint" aria-hidden="true"></div>' +
         '<div class="film" aria-hidden="true"></div>' +
-        '<button class="hs hs-stove" data-act="open-recipes" data-glow="stove" aria-label="조리대 — 레시피북 열기"></button>' +
+        '<button class="hs hs-stove" data-act="open-recipes" data-glow="stove" data-tip="레시피북" aria-label="조리대 — 레시피북 열기"></button>' +
       '</div>' + footHTML('kitchen') +
     '</section>';
   }
 
-  /* 홈짐 — 왼쪽 덤벨랙 · 가운데 벤치 · 오른쪽 파워랙(누르면 운동 기록장) */
+  /* 홈짐 — 덤벨랙 · 벤치 아바타 · 파워랙(누르면 운동 기록장) */
   function homegymPanelHTML(){
     return '<section class="room" id="roomGym" data-room="homegym">' +
       '<div class="room-bg" aria-hidden="true"></div>' +
       '<div class="stage' + (settings.xmasTree ? ' lit' : '') + '" id="stageGym">' +
         '<img class="rimg" src="' + avatarRoomSrc('homegym') + '" alt="">' +
+        wideAvTag('wideAvGym') +
         lightsOverlayHTML('homegym') +
         petOverlayHTML('homegym') +
         '<div class="lofi-tint" aria-hidden="true"></div>' +
         '<div class="film" aria-hidden="true"></div>' +
-        '<button class="hs hs-rack" data-act="open-workouts" data-glow="rack" aria-label="파워랙 — 운동 기록장"></button>' +
+        '<button class="hs hs-rack" data-act="open-workouts" data-glow="rack" data-tip="운동 기록장" aria-label="파워랙 — 운동 기록장"></button>' +
       '</div>' + footHTML('homegym') +
     '</section>';
   }
 
   /* 드레스룸 — 왼쪽 옷장(있는 옷·코디) · 향수장(내 향수 + 레이어링 추천) */
   function dressroomPanelHTML(){
+    var wd = isWide();
     return '<section class="room lay-' + DRESS_LAYOUT + '" id="roomDress" data-room="dressroom">' +
       '<div class="room-bg" aria-hidden="true"></div>' +
       '<div class="stage' + (settings.xmasTree ? ' lit' : '') + '" id="stageDress">' +
-        '<img class="rimg" src="' + asset('dressroom.png') + '" alt="">' +
+        '<img class="rimg" src="' + asset(wd ? WIDE_ROOM_IMG.dressroom : 'dressroom.png') + '" alt="">' +
         lightsOverlayHTML('dressroom') +
         petOverlayHTML('dressroom') +
         '<div class="lofi-tint" aria-hidden="true"></div>' +
         '<div class="film" aria-hidden="true"></div>' +
-        '<button class="hs hs-dress-closet" data-act="open-closet" data-glow="dcloset" aria-label="옷장 — 있는 옷과 코디"></button>' +
-        '<button class="hs hs-dress-perfume" data-act="open-perfume" data-glow="dperfume" aria-label="향수장 — 내 향수와 레이어링 추천"></button>' +
-        '<button class="hs hs-dress-perfume pf-v2" data-act="open-perfume" data-glow="dperfume" aria-label="화장대 — 향수장" tabindex="-1"></button>' +
+        '<button class="hs hs-dress-closet" data-act="open-closet" data-glow="dcloset" data-tip="옷장" aria-label="옷장 — 있는 옷과 코디"></button>' +
+        '<button class="hs hs-dress-perfume" data-act="open-perfume" data-glow="dperfume" data-tip="향수장" aria-label="향수장 — 내 향수와 레이어링 추천"></button>' +
+        '<button class="hs hs-dress-perfume pf-v2" data-act="open-perfume" data-glow="dperfume" data-tip="향수장" aria-label="화장대 — 향수장" tabindex="-1"></button>' +
       '</div>' + footHTML('dressroom') +
     '</section>';
   }
 
-  /* 거실 — 책장 · 사진첩 · TV · LP (기존 기능 그대로) */
+  /* 거실 — 책장 · 로우 테이블(게시판) · TV · LP · 트리 */
   function livingPanelHTML(){
     return '<section class="room" id="roomLiv" data-room="living">' +
       '<div class="room-bg" aria-hidden="true"></div>' +
       '<div class="stage' + (settings.xmasTree ? ' tree-lit lit' : '') + '" id="stage">' +
         '<img class="rimg" src="' + roomSrc() + '" alt="">' +
+        wideAvTag('wideAvLiv') +
         '<img class="tree-overlay t-off" src="' + treeSrc('off') + '" alt="" aria-hidden="true">' +
         '<img class="tree-overlay t-on"' + (settings.xmasTree ? ' src="' + treeSrc('on') + '"' : '') +
           ' alt="" aria-hidden="true">' +
@@ -4026,13 +4331,14 @@
         '<div class="film" aria-hidden="true"></div>' +
         '<div class="lights" aria-hidden="true">' + lightsSvg() + '</div>' +
         '<img class="board-img" src="' + asset('board-living.png') + '" alt="" aria-hidden="true">' +
-        '<button class="hs hs-shelf" data-act="open-books" data-glow="shelf" aria-label="책"></button>' +
-        '<button class="hs hs-board hs-board-all" data-act="board-open" aria-label="게시판 — 전체 보드 보기"></button>' +
-        '<button class="hs hs-board hs-board-1" data-act="board-open" data-zone="review" aria-label="게시판 — 감상평"></button>' +
-        '<button class="hs hs-board hs-board-2" data-act="board-open" data-zone="quote" aria-label="게시판 — 대사"></button>' +
-        '<button class="hs hs-board hs-board-3" data-act="board-open" data-zone="memo" aria-label="게시판 — 메모"></button>' +
-        '<button class="hs hs-tv" data-act="open-movies" data-glow="tv" aria-label="영상"></button>' +
-        '<button class="hs hs-lp" data-act="open-lps" data-glow="lp" aria-label="음악"></button>' +
+        '<button class="hs hs-shelf" data-act="open-books" data-glow="shelf" data-tip="책장" aria-label="책"></button>' +
+        '<button class="hs hs-board hs-board-all" data-act="board-open" data-tip="게시판" aria-label="게시판 — 전체 보드 보기"></button>' +
+        '<button class="hs hs-board hs-board-1" data-act="board-open" data-zone="review" data-tip="감상평" aria-label="게시판 — 감상평"></button>' +
+        '<button class="hs hs-board hs-board-2" data-act="board-open" data-zone="quote" data-tip="대사" aria-label="게시판 — 대사"></button>' +
+        '<button class="hs hs-board hs-board-3" data-act="board-open" data-zone="memo" data-tip="메모" aria-label="게시판 — 메모"></button>' +
+        '<button class="hs hs-tv" data-act="open-movies" data-glow="tv" data-tip="영화" aria-label="영상"></button>' +
+        '<button class="hs hs-lp" data-act="open-lps" data-glow="lp" data-tip="LP" aria-label="음악"></button>' +
+        '<button class="hs hsw-tree" data-act="toggle-tree" data-tip="트리" aria-label="트리 — 불 켜기/끄기"></button>' +
       '</div>' + footHTML('living') +
     '</section>';
   }
@@ -4054,6 +4360,10 @@
       '<div class="rooms" id="rooms">' +
         bedroomPanelHTML() + dressroomPanelHTML() + livingPanelHTML() + kitchenPanelHTML() + homegymPanelHTML() +
       '</div>' +
+      '<button type="button" class="wnav wprev" data-act="room-prev" aria-label="이전 방">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 5.6 8.2 12l6.4 6.4"/></svg></button>' +
+      '<button type="button" class="wnav wnext" data-act="room-next" aria-label="다음 방">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 5.6 15.8 12l-6.4 6.4"/></svg></button>' +
       '<div class="room-tabs" id="roomTabs" role="tablist" aria-label="방">' + tabs + '</div>';
 
     document.body.classList.add('on-room');
@@ -4069,6 +4379,7 @@
     roomGo(state.room, false);
     paintTree();
     paintPet();
+    if(isWide()) paintWideAvatars();
     paintRoomTrace();
     roomSettle(true);
     if(state.bedPhone) bedApply();
@@ -4085,12 +4396,13 @@
     if(!vr) return;
     var w = vr.clientWidth, h = vr.clientHeight;
     if(!w || !h) return;
-    /* 세로로 긴 폰 화면은 그림을 잘라내지 않고 통으로 보여 주고(위아래는 같은 그림을 번진 배경으로),
-       가로가 넓은 화면은 방이 화면을 가득 채우도록 그린다. */
-    var sContain = Math.min(w / IMG_W, h / IMG_H);
-    var sCover = Math.max(w / IMG_W, h / IMG_H);
+    /* 세로로 긴 폰 화면(9:16)은 그림을 잘라내지 않고 통으로, 가로가 넓은 맥북 화면(16:9)은
+       와이드 방 그림이 화면을 가득 채우도록 그린다. */
+    var IW = isWide() ? WIDE_W : IMG_W, IH = isWide() ? WIDE_H : IMG_H;
+    var sContain = Math.min(w / IW, h / IH);
+    var sCover = Math.max(w / IW, h / IH);
     var s = Math.min(sCover, sContain * ROOM_ZOOM);
-    var sw = IMG_W * s, sh = IMG_H * s;
+    var sw = IW * s, sh = IH * s;
     $$('#view-room .room').forEach(function(p){
       var stage = p.querySelector('.stage');
       if(!stage) return;
@@ -4103,15 +4415,24 @@
     sizeSky();
   }
 
-  /* -------- 방 넘기기 (좌우 스와이프 · 하단 인디케이터) -------- */
+  /* -------- 방 넘기기 (좌우 스와이프 · 키보드 ←/→ · 양옆 화살표 · 하단 인디케이터) -------- */
   function paintRoomTabs(){
     var cur = roomIndexOf(state.room);
     var box = $('#roomTabs');
-    if(!box) return;
-    $$('.room-tab', box).forEach(function(b, i){
-      b.classList.toggle('on', i === cur);
-      b.setAttribute('aria-selected', String(i === cur));
-    });
+    if(box){
+      $$('.room-tab', box).forEach(function(b, i){
+        b.classList.toggle('on', i === cur);
+        b.setAttribute('aria-selected', String(i === cur));
+      });
+    }
+    var prev = $('.wnav.wprev'), next = $('.wnav.wnext');
+    if(prev){ prev.classList.toggle('off', cur <= 0); prev.setAttribute('aria-disabled', String(cur <= 0)); }
+    if(next){ next.classList.toggle('off', cur >= ROOM_ORDER.length - 1); next.setAttribute('aria-disabled', String(cur >= ROOM_ORDER.length - 1)); }
+  }
+  function roomStep(dir){
+    var i = roomIndexOf(state.room);
+    var next = Math.max(0, Math.min(ROOM_ORDER.length - 1, i + (dir < 0 ? -1 : 1)));
+    if(next !== i) roomGo(ROOM_ORDER[next], true);
   }
   var roomSettleTimer = 0;
   /* 스와이프·전환 중에는 이웃 방을 보여 주고, 끝나면 화면 밖 방은visibility:hidden 으로 내려 그리기를 멈춘다 */
@@ -5540,6 +5861,14 @@
         b.setAttribute('aria-pressed', String(on));
       });
     }
+    var vmSeg = $('#setViewMode');
+    if(vmSeg){
+      $$('button', vmSeg).forEach(function(b){
+        var on = (b.dataset.v || 'auto') === (settings.viewMode || 'auto');
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
   }
   /* 재생 방식 — 랜덤(섞어서) / 순서대로(목록 차례대로). 다음 곡부터 바로 적용된다 */
   function setPlayOrder(v){
@@ -5597,12 +5926,46 @@
 
   /* 주방·홈짐 방 그림 — 성별을 바꾸면 아바타가 그려진 그림으로 갈아 끼운다 */
   function paintRoomCast(){
+    if(isWide()){ paintWideAvatars(); return; }
     [['#roomKit', 'kitchen'], ['#roomGym', 'homegym']].forEach(function(pair){
       var img = $(pair[0] + ' .rimg');
       if(!img) return;
       var want = avatarRoomSrc(pair[1]);
       if(img.getAttribute('src') !== want) img.setAttribute('src', want);
     });
+  }
+
+  /* ---------------- 화면 모드 — 자동 / 폰(9:16) / 맥북 와이드(16:9) ----------------
+     html.wide 클래스가 붙으면 와이드 방·오버레이·데스크톱 모달 CSS가 켜진다. */
+  function syncWideClass(){
+    var w = isWide();
+    var root = document.documentElement;
+    var had = root.classList.contains('wide');
+    if(had === w) return false;
+    root.classList.toggle('wide', w);
+    return true;
+  }
+  function applyViewMode(){
+    var changed = syncWideClass();
+    if(!changed) return;
+    if(state.view === 'room'){ renderRoom(false); }
+    var bst = $('#boardStage');
+    if(bst && !bst.hidden){ boardGeomSetup(); paintBoard(); boardApplyCam(false); }
+    sizeWeather(); sizeSky();
+  }
+  function maybeReevalWide(){
+    var w = isWide();
+    if(document.documentElement.classList.contains('wide') === w) return;
+    applyViewMode();
+  }
+  function setViewMode(v){
+    var nv = (v === 'mobile' || v === 'wide') ? v : 'auto';
+    if((settings.viewMode || 'auto') === nv){ paintSettings(); return; }
+    settings.viewMode = nv;
+    saveSettings();
+    paintSettings();
+    applyViewMode();
+    toast(nv === 'wide' ? '🖥️ 맥북 와이드 뷰로 전환했어요' : (nv === 'mobile' ? '📱 폰 뷰로 전환했어요' : '화면 넓이에 맞춰 자동으로 전환돼요'));
   }
 
   /* ================= 앱 파일(.html) 내보내기 =================
@@ -5654,6 +6017,8 @@
 
   function cleanDocHtml(){
     var doc = document.documentElement.cloneNode(true);
+    /* 내보낸 앱 파일은 폰(9:16) 그림만 품고 있으니, 맥북에서 내보내더라도 와이드 클래스를 지운다 */
+    if(doc.classList) doc.classList.remove('wide');
     ['view-room', 'view-collection', 'view-detail', 'view-quotes', 'view-album', 'view-recipes', 'view-workouts'].forEach(function(id){
       var el = doc.querySelector('#' + id);
       if(el){
@@ -10384,6 +10749,16 @@
     quote:  { x:530, y:350,  w:430, h:760 },
     memo:   { x:250, y:1150, w:430, h:760 }
   };
+  /* 맥북 와이드 보드 — 구역 3장을 가로로 나란히 놓는 1960×1180 캔버스.
+     1440×900 에서도 세 장이 나란히 시원하게 보이고, 한 장을 누르면 그 종이로 줌인한다. */
+  var BD_WIDE_W = 1960, BD_WIDE_H = 1180;
+  var BD_GEO_WIDE = {
+    review: { x:70,   y:235, w:540, h:860 },
+    quote:  { x:710,  y:185, w:540, h:900 },
+    memo:   { x:1350, y:240, w:540, h:850 }
+  };
+  function bdDims(){ return isWide() ? {w:BD_WIDE_W, h:BD_WIDE_H} : {w:BD_W, h:BD_H}; }
+  function bdGeoOf(id){ return isWide() ? (BD_GEO_WIDE[id] || BD_GEO_WIDE.review) : (BD_GEO[id] || BD_GEO.review); }
   var BD_MEMO_TONES = ['tone-y', 'tone-p', 'tone-b', 'tone-m'];
 
   function boardZone(id){ for(var i = 0; i < BOARD_ZONES.length; i++){ if(BOARD_ZONES[i].id === id) return BOARD_ZONES[i]; } return null; }
@@ -10503,9 +10878,12 @@
     boardChrome();
   }
   function boardGeomSetup(){
+    var world = $('#bdWorld');
+    var d = bdDims();
+    if(world){ world.style.width = d.w + 'px'; world.style.height = d.h + 'px'; }
     BOARD_ZONES.forEach(function(z){
       var el = $('#bdWorld .bd-zone[data-zone="' + z.id + '"]');
-      var g = BD_GEO[z.id]; if(!el || !g) return;
+      var g = bdGeoOf(z.id); if(!el || !g) return;
       el.style.left = g.x + 'px'; el.style.top = g.y + 'px';
       el.style.width = g.w + 'px'; el.style.height = g.h + 'px';
     });
@@ -10547,14 +10925,17 @@
   function boardCamFor(zone){
     var vw = window.innerWidth || 390, vh = window.innerHeight || 844;
     var ins = boardSafeInsets();
-    var topPad = 64 + ins.top, botPad = 42 + ins.bottom;
+    var wide = isWide();
+    var d = bdDims();
+    var topPad = (wide ? 76 : 64) + ins.top, botPad = (wide ? 40 : 42) + ins.bottom;
     var availH = Math.max(200, vh - topPad - botPad);
     if(!zone){
-      var s = Math.min((vw - 20) / BD_W, availH / BD_H);
-      return { s:s, tx:(vw - BD_W * s) / 2, ty: topPad + (availH - BD_H * s) / 2 };
+      var sx = wide ? (vw - 56) / d.w : (vw - 20) / d.w;
+      var s = Math.min(sx, availH / d.h);
+      return { s:s, tx:(vw - d.w * s) / 2, ty: topPad + (availH - d.h * s) / 2 };
     }
-    var g = BD_GEO[zone] || BD_GEO.review;
-    var sz = Math.min((vw - 24) / g.w, availH / g.h);
+    var g = bdGeoOf(zone);
+    var sz = Math.min((vw - (wide ? 56 : 24)) / g.w, availH / g.h);
     return {
       s: sz,
       tx: vw / 2 - (g.x + g.w / 2) * sz,
@@ -10934,6 +11315,7 @@
      스르륵 겹쳐 오르고, 통창 밤하늘에 저장된 문구 하나가 은은하게 떠오른다.
      화면은 확대·암전 없이 그대로 — 얼굴과 폰 불빛이 보이는 구도를 지킨다. */
   function bedCastFile(){
+    if(isWide()) return settings.cast === 'f' ? 'bedroom-wide-phone-f.png' : 'bedroom-wide-phone-m.png';
     return settings.cast === 'f' ? 'bedroom-phone-f.png' : 'bedroom-phone-m.png';
   }
 
@@ -11834,7 +12216,7 @@
     if(!list.length){
       return h + '<div class="wo-empty">아직 적은 기록이 없어요.<br>오늘 운동을 하나 남겨 두면 여기 쌓여요.</div>';
     }
-    h += list.map(function(w){
+    h += '<div class="wo-list">' + list.map(function(w){
       var sub = woSummary(w);
       return '<div class="wo-item">' +
         '<button type="button" class="wo-main" data-act="wo-edit" data-id="' + esc(w.id) + '">' +
@@ -11847,7 +12229,7 @@
           '<button type="button" class="wo-del" data-act="wo-del" data-id="' + esc(w.id) + '">삭제</button>' +
         '</span>' +
       '</div>';
-    }).join('');
+    }).join('') + '</div>';
     return h;
   }
 
@@ -12200,6 +12582,9 @@
       /* 현관 · 세 방 */
       case 'enter-home': enterHome(); break;
       case 'room-tab': roomGo(t.dataset.v, true); break;
+      case 'room-prev': roomStep(-1); break;
+      case 'room-next': roomStep(1); break;
+      case 'toggle-tree': setXmasTree(!settings.xmasTree); break;
       case 'bed-lie': bedLie(); break;
       case 'bed-cat': bedSetCat(t.dataset.v); break;
       case 'bed-cats': bedAllCats(); break;
@@ -12458,6 +12843,7 @@
       case 'set-light-style': setLightStyle(t.dataset.v); break;
       case 'set-bg-keep': setBgKeep(!settings.bgKeep); break;
       case 'set-pet': setPet(t.dataset.v); break;
+      case 'set-viewmode': setViewMode(t.dataset.v); break;
 
       /* 사진첩 */
       case 'album-add': pickAlbumPhotos(); break;
@@ -13060,7 +13446,27 @@
     if(!$('#copySheet').hidden){ closeCopySheet(); return; }
     if(!$('#coverSheet').hidden){ closeCoverSheet(); return; }
     if(!$('#itemSheet').hidden){ closeItemSheet(); return; }
+    if(!$('#perfumeSheet').hidden){ closeSheetEl('perfumeSheet'); return; }
+    if(!$('#perfumeForm').hidden){ closeSheetEl('perfumeForm'); return; }
+    if(state.bedPhone){ bedClose(); return; }
     if(state.confirm){ state.confirm = null; refresh(); }
+  });
+
+  /* 맥북·데스크톱 와이드 모드 — 키보드 ← / → 방 이동·게시판 이동, Esc 는 위에서 처리 */
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if(!document.documentElement.classList.contains('wide')) return;
+    if(e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target;
+    var tag = t && t.tagName ? String(t.tagName).toLowerCase() : '';
+    if(tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable)) return;
+    if($('#boardStage') && !$('#boardStage').hidden) return;
+    if(!$('#mzDlg').hidden) return;
+    var ws = $$('.sheet-wrap');
+    for(var i = 0; i < ws.length; i++){ if(!ws[i].hidden) return; }
+    if(state.view !== 'room' || state.bedPhone || state.atEntrance) return;
+    e.preventDefault();
+    roomStep(e.key === 'ArrowRight' ? 1 : -1);
   });
 
   document.addEventListener('visibilitychange', function(){
@@ -13083,6 +13489,7 @@
   window.addEventListener('resize', function(){
     clearTimeout(rTimer);
     rTimer = setTimeout(function(){
+      maybeReevalWide();
       if(state.view === 'room'){ layoutRoom(); }
       var bst = $('#boardStage'); if(bst && !bst.hidden) boardApplyCam(false);
       if(window.innerWidth !== lastW){ lastW = window.innerWidth; }
@@ -13090,7 +13497,7 @@
     }, 140);
   });
   window.addEventListener('orientationchange', function(){
-    setTimeout(function(){ if(state.view === 'room') layoutRoom(); var bst = $('#boardStage'); if(bst && !bst.hidden) boardApplyCam(false); fitAll(); }, 260);
+    setTimeout(function(){ maybeReevalWide(); if(state.view === 'room') layoutRoom(); var bst = $('#boardStage'); if(bst && !bst.hidden) boardApplyCam(false); fitAll(); }, 260);
   });
 
   /* 독립 페이지(레시피북·운동 기록장) — 화면 왼쪽 끝에서 오른쪽으로 스와이프하면 방으로 돌아간다 */
@@ -13122,6 +13529,7 @@
     seedMovieIfNeeded();
     albumSeed();
     loadSettings();
+    syncWideClass();
     migrateBgmIndices();
     migrateBgmIndices2();
     bgmBind();
