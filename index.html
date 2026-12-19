@@ -1061,8 +1061,8 @@
     -webkit-tap-highlight-color:transparent;
   }
   .set-seg button.on{background:var(--ink);color:var(--paper)}
-  #setPet button{padding:7px 12px;font-size:10.5px;letter-spacing:.02em}
-  @media (max-width:360px){ #setPet button{padding:7px 8px;font-size:10px} }
+  #setPet button{padding:7px 9px;font-size:10px;letter-spacing:0;white-space:nowrap}
+  @media (max-width:360px){ #setPet button{padding:7px 6px;font-size:9.5px} }
   .set-vol{display:flex;align-items:center;gap:10px;flex:1 1 auto;max-width:180px;min-width:0}
   .set-vol input[type=range]{
     -webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;background:transparent;outline:none;
@@ -2575,6 +2575,7 @@
         <button type="button" data-act="set-pet" data-v="corgi" aria-pressed="false">🐕 산타 코기</button>
         <button type="button" data-act="set-pet" data-v="cat" aria-pressed="false">🐈 루돌프 코숏</button>
         <button type="button" data-act="set-pet" data-v="owl" aria-pressed="false">🦉 눈올빼미</button>
+        <button type="button" data-act="set-pet" data-v="utang" aria-pressed="false">🦧 우탕이</button>
       </div>
     </div>
     <div class="set-row" id="autoBgmRow">
@@ -3092,7 +3093,7 @@
       if(typeof s.vol === 'number' && isFinite(s.vol)) settings.vol = Math.min(1, Math.max(0, s.vol));
       if(s.playOrder === 'order' || s.playOrder === 'shuffle') settings.playOrder = s.playOrder;
       if(s.xmasTree === true || s.xmasTree === '1') settings.xmasTree = true;
-      if(s.pet === 'corgi' || s.pet === 'cat' || s.pet === 'owl') settings.pet = s.pet;
+      if(s.pet === 'corgi' || s.pet === 'cat' || s.pet === 'owl' || s.pet === 'utang') settings.pet = s.pet;
       if(s.lights === '1' || s.lights === '2') settings.lights = s.lights;
       if(s.bgKeep === true || s.bgKeep === '1') settings.bgKeep = true;
       if(s.viewMode === 'mobile' || s.viewMode === 'wide') settings.viewMode = s.viewMode;
@@ -3259,6 +3260,17 @@
      그림은 그대로 두고, 방마다 가구와 겹치지 않는 바닥 자리로 옮겨 놓는다(transform). */
   var PET_VER = '?v=20261219c';
   var PET_IMG = {corgi:'pet-corgi.png', cat:'pet-cat.png', owl:'pet-owl.png'};
+  /* 우탕이 — 방마다 포즈가 달라 방별 투명 PNG를 따로 쓴다(그림이 방 자리 그대로라 이동 변환은 없다).
+     파일 이름을 그대로 적어 두어 내보내기(.html)가 사진을 안에 품을 수 있게 한다. */
+  var PET_UTANG_ROOMS = ['bedroom','dressroom','living','kitchen','homegym'];
+  var PET_UTANG_IMG = {
+    bedroom:'pet-utang-bedroom.png', dressroom:'pet-utang-dressroom.png', living:'pet-utang-living.png',
+    kitchen:'pet-utang-kitchen.png', homegym:'pet-utang-homegym.png'
+  };
+  var PET_UTANG_WIDE = {
+    bedroom:'pet-utang-wide-bedroom.png', dressroom:'pet-utang-wide-dressroom.png', living:'pet-utang-wide-living.png',
+    kitchen:'pet-utang-wide-kitchen.png', homegym:'pet-utang-wide-homegym.png'
+  };
   /* 그림 안에서 개·고양이·올빼미가 놓여 있는 자리(가운데·바닥) — 864x1536 기준 */
   var PET_ANCHOR = {corgi:{x:327, y:1416}, cat:{x:353, y:1377}, owl:{x:355, y:1269}};
   /* 방마다 놓을 자리와 크기 — 모두 바닥·러그 위에 발이 닿는 자리(앵커 = 발밑 가운데) */
@@ -3270,7 +3282,7 @@
     dressroom: {x:470, y:1440, s:0.92}  /* 러그 가운데 */
   };
   function petKind(){
-    return (settings.pet === 'corgi' || settings.pet === 'cat' || settings.pet === 'owl') ? settings.pet : '';
+    return (settings.pet === 'corgi' || settings.pet === 'cat' || settings.pet === 'owl' || settings.pet === 'utang') ? settings.pet : '';
   }
   /* 와이드(1344×756) 반려동물 — 와이드 방 그림 위에 얹는 전용 투명 PNG. 기준 앵커는 바닥 닿는 자리 */
   var PET_WIDE_ANCHOR = {corgi:{x:500, y:600}, cat:{x:500, y:600}, owl:{x:601, y:707}};
@@ -3281,13 +3293,19 @@
     homegym: {x:600, y:630, s:0.92},   /* 매트 왼쪽 앞 */
     dressroom: {x:640, y:690, s:0.92}  /* 가운데 러그 */
   };
-  function petSrc(kind){
+  function petSrc(kind, room){
+    if(kind === 'utang'){
+      var r = roomName(room || 'living');
+      var u = (isWide() ? PET_UTANG_WIDE[r] : PET_UTANG_IMG[r]) || PET_UTANG_IMG.living;
+      return (window.__MAZT_FILE__ || u.indexOf('data:') === 0) ? u : asset(u);
+    }
     var f = PET_IMG[kind] || '';
     if(!f) return '';
     if(isWide()) return asset(f.replace('.png', '-wide.png'));
     return (window.__MAZT_FILE__ || f.indexOf('data:') === 0) ? f : f + PET_VER;
   }
   function petTransform(room, kind){
+    if(kind === 'utang') return {origin:'50% 50%', transform:'none'};
     var a = PET_ANCHOR[kind] || PET_ANCHOR.corgi;
     var sp = PET_SPOT[room] || PET_SPOT.living;
     var dx = (sp.x - a.x) / IMG_W * 100;
@@ -3298,6 +3316,7 @@
     };
   }
   function petTransformWide(room, kind){
+    if(kind === 'utang') return {origin:'50% 50%', transform:'none'};
     var a = PET_WIDE_ANCHOR[kind] || PET_WIDE_ANCHOR.corgi;
     var sp = PET_SPOT_WIDE[room] || PET_SPOT_WIDE.living;
     var dx = (sp.x - a.x) / WIDE_W * 100;
@@ -3320,23 +3339,24 @@
         el.removeAttribute('src');
         return;
       }
-      var want = petSrc(kind);
+      var rm = roomEl.getAttribute('data-room') || 'living';
+      var want = petSrc(kind, rm);
       if(el.getAttribute('src') !== want) el.setAttribute('src', want);
-      var roomName = roomEl.getAttribute('data-room') || 'living';
-      var t = wide ? petTransformWide(roomName, kind) : petTransform(roomName, kind);
+      var t = wide ? petTransformWide(rm, kind) : petTransform(rm, kind);
       el.style.transformOrigin = t.origin;
       el.style.transform = t.transform;
       el.classList.add('on');
     });
   }
   function setPet(v){
-    settings.pet = (v === 'corgi' || v === 'cat' || v === 'owl') ? v : 'none';
+    settings.pet = (v === 'corgi' || v === 'cat' || v === 'owl' || v === 'utang') ? v : 'none';
     saveSettings();
     paintSettings();
     paintPet();
     toast(settings.pet === 'corgi' ? '🐕 산타 코기를 불러왔어요 — 어느 방으로 가도 따라와요'
         : (settings.pet === 'cat' ? '🐈 루돌프 코숏을 불러왔어요 — 어느 방으로 가도 따라와요'
-        : (settings.pet === 'owl' ? '🦉 눈올빼미를 불러왔어요 — 어느 방으로 가도 따라와요' : '반려동물을 치웠어요')));
+        : (settings.pet === 'owl' ? '🦉 눈올빼미를 불러왔어요 — 어느 방으로 가도 따라와요'
+        : (settings.pet === 'utang' ? '🦧 우탕이를 불러왔어요 — 어느 방으로 가도 따라와요' : '반려동물을 치웠어요'))));
   }
   /* 아직 재생 전(아이폰 자동재생 차단으로 bgm.playing 이 false 인 첫 화면)에도
      지금 걸려 있는 곡의 뮤지션이 소파에 앉아 있도록 — 대기 중인 곡의 아티스트 */
@@ -4366,7 +4386,7 @@
   function petOverlayHTML(room){
     var kind = petKind();
     return '<img class="pet-overlay' + (kind ? ' on' : '') + '"' +
-      (kind ? ' src="' + petSrc(kind) + '"' : '') + ' alt="" aria-hidden="true">';
+      (kind ? ' src="' + petSrc(kind, room) + '"' : '') + ' alt="" aria-hidden="true">';
   }
 
   /* 와이드 모드에서만 붙는 투명 아바타 레이어(소파·스툴·벤치). 모바일에선 아예 DOM 에 넣지 않는다 */
@@ -6261,6 +6281,11 @@
     ['pet-corgi.png', 'image/png'],
     ['pet-cat.png', 'image/png'],
     ['pet-owl.png', 'image/png'],
+    ['pet-utang-bedroom.png', 'image/png'],
+    ['pet-utang-dressroom.png', 'image/png'],
+    ['pet-utang-living.png', 'image/png'],
+    ['pet-utang-kitchen.png', 'image/png'],
+    ['pet-utang-homegym.png', 'image/png'],
     /* 'bedroom-blur.jpg' 안에 'room-blur.jpg' 가 들어 있어( bed+room-blur.jpg ) 더 긴 이름을 먼저 바꾼다 */
     ['bedroom-blur.jpg', 'image/jpeg'],
     ['kitchen-blur.jpg', 'image/jpeg'],
