@@ -142,10 +142,11 @@
   /* ---- 재생 밑에 한 줄 : 지금 곡 (아티스트 · 곡 제목) ---- */
   .mus-pill{position:relative}
   .now-title{
-    position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);
-    display:block;max-width:72vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    /* 재생 캡슐의 오른쪽 끝에 맞춰 오른쪽 정렬 — 긴 곡 제목은 화면 밖으로 잘리지 않고 끝에서 말줄임 */
+    position:absolute;top:calc(100% + 7px);right:0;left:auto;transform:none;
+    display:block;max-width:72vw;max-width:min(74vw, calc(100vw - 30px));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     font-family:var(--sans);font-size:10px;font-weight:500;letter-spacing:.07em;line-height:1.25;
-    text-align:center;color:rgba(43,35,27,.42);
+    text-align:right;color:rgba(43,35,27,.42);
     pointer-events:none;-webkit-tap-highlight-color:transparent;
     opacity:0;transition:opacity .45s ease, color .35s ease;
   }
@@ -231,7 +232,7 @@
   #roomBed .room-bg{background-image:url(bedroom-blur.jpg)}
   #roomKit .room-bg{background-image:url(kitchen-blur.jpg)}
   #roomGym .room-bg{background-image:url(homegym-blur.jpg)}
-  #roomDress .room-bg{background-image:url(dressroom-blur.jpg)}
+  #roomDress .room-bg{background-image:url(dressroom-blur.jpg?v=20261219f)}
   .room::after{
     content:'';position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(118% 74% at 50% 44%, rgba(0,0,0,0) 40%, rgba(0,0,0,.66) 100%);
@@ -679,6 +680,16 @@
   .entrance-go::after{
     content:'';display:block;height:1px;margin-top:9px;background:rgba(255,240,220,.24);
   }
+  /* 보조 버튼 — 이번에는 MAZT BGM 을 자동으로 틀지 않고 입장해 폰·맥북의 원래 음악(애플뮤직·유튜브 등)을 유지한다 */
+  .entrance-quiet{
+    position:absolute;left:50%;bottom:calc(4px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;
+    appearance:none;border:0;background:transparent;cursor:pointer;
+    font-family:var(--sans);font-size:9.5px;letter-spacing:.14em;text-indent:.14em;
+    color:rgba(255,240,220,.42);padding:7px 14px;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .entrance-quiet::before{content:'♪ ';opacity:.7}
+  .entrance-quiet:active{color:rgba(255,240,220,.8)}
   @keyframes entrancePulse{0%,100%{opacity:.46}50%{opacity:1}}
   body.at-entrance .topbar{opacity:0;pointer-events:none;transition:opacity .5s ease}
   body.at-entrance .room-tabs{opacity:0;pointer-events:none}
@@ -1552,6 +1563,13 @@
   .cl-min.solid{background:var(--ink);border-color:var(--ink);color:var(--paper)}
   .cl-src{display:block;font-size:9px;letter-spacing:.04em;color:var(--ink-3);margin-top:2px}
   .cl-hint{font-size:9.5px;line-height:1.5;color:var(--ink-3);margin:-6px 0 10px;letter-spacing:.01em}
+  /* 옷장 검색 — 브랜드 + 상세 검색어 두 칸 */
+  .bsearch-row.cl-2col{gap:8px}
+  .bsearch-row.cl-2col .bs-input{border-bottom:1px solid var(--line-2);padding:7px 2px}
+  .bsearch-row.cl-2col .cl-brand-in{flex:0 1 34%;max-width:132px;min-width:84px}
+  .bsearch-row.cl-2col .cl-q-in{flex:1 1 0}
+  .bsearch-row.cl-2col .bs-go{flex:0 0 auto;padding:6px 2px}
+  .cl-res-cap{font-size:9.5px;color:var(--ink-3);letter-spacing:.02em;margin:0 0 6px}
   .wd-shot-prev{
     flex:0 0 68px;width:68px;aspect-ratio:3/4;border-radius:9px;overflow:hidden;
     appearance:none;border:0;padding:0;cursor:pointer;background:linear-gradient(160deg,var(--paper-2),var(--field));
@@ -1646,7 +1664,10 @@
   .pf-alt b{font-weight:500;color:var(--ink-2)}
   .pf-save-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 2px}
   .pf-ext{margin:18px 0 0;padding-top:2px;border-top:1px solid var(--line)}
-  .pf-ext-h{font-size:10px;letter-spacing:.06em;color:var(--ink-3);margin:0 0 4px}
+  .pf-ext-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:10px;letter-spacing:.06em;color:var(--ink-3);margin:0 0 4px}
+  .pf-ext-h em{font-style:normal;font-size:9px;letter-spacing:.04em;color:var(--ink-3);opacity:.8}
+  .pf-new{flex:0 0 auto;font-style:normal;font-family:var(--sans);font-size:8.5px;letter-spacing:.05em;color:var(--accent);border:1px solid currentColor;border-radius:999px;padding:0 5px;line-height:1.6;opacity:.85;margin-left:5px}
+  .pf-cat{margin-top:16px}
   .pf-ext-s{font-size:10.5px;line-height:1.55;color:var(--ink-3);margin:0 0 8px}
   .pf-part{padding:10px 0;border-top:1px solid var(--line)}
   .pf-part:first-of-type{border-top:0}
@@ -2284,6 +2305,7 @@
   html.wide .entrance-img{object-fit:contain;object-position:50% 50%;z-index:1}
   html.wide .entrance-door{left:50%;top:0;width:auto;height:100%;aspect-ratio:864/1536;transform:translateX(-50%);border-radius:0;z-index:2}
   html.wide .entrance-go{z-index:3;font-size:12.5px;letter-spacing:.42em;color:rgba(255,240,220,.72)}
+  html.wide .entrance-quiet{z-index:3;font-size:10.5px;bottom:calc(8px + env(safe-area-inset-bottom))}
   html.wide .entrance.opening .entrance-img{transform:scale(1.5)}
 
 </style>
@@ -2328,6 +2350,7 @@
   <img class="entrance-img" id="entranceImg" alt="">
   <button type="button" class="entrance-door" data-act="enter-home" aria-label="문을 열고 들어가기"></button>
   <button type="button" class="entrance-go" data-act="enter-home">들어가기</button>
+  <button type="button" class="entrance-quiet" data-act="enter-quiet">내 음악 유지하고 입장</button>
 </div>
 
 <!-- 침실 폰 모드 — 침대에 누우면 아래에서 올라오는 스마트폰 화면 -->
@@ -2514,7 +2537,7 @@
     <div class="set-row" id="autoBgmRow">
       <div class="set-label">
         <span>▶ 입장 시 BGM 자동 재생</span>
-        <em>켜 두면 현관문을 열고 들어갈 때 MAZT 배경음악이 바로 시작돼요. 꺼 두면(기본) 애플뮤직·유튜브처럼 원래 듣던 음악을 끊지 않고, 우측 상단 ▶ 버튼이나 LP 턴테이블을 눌러야 MAZT 음악이 시작돼요.</em>
+        <em>기본은 켜짐 — 현관문을 열고 들어갈 때 MAZT 배경음악이 바로 시작돼요. 꺼 두면 애플뮤직·유튜브처럼 원래 듣던 음악을 끊지 않고, 우측 상단 ▶ 버튼이나 LP 턴테이블을 눌러야 MAZT 음악이 시작돼요. 현관의 ‘내 음악 유지하고 입장’을 누르면 설정과 상관없이 이번에는 음악을 틀지 않고 들어가요.</em>
       </div>
       <button type="button" class="sw" id="setAutoBgm" data-act="set-auto-bgm" role="switch" aria-checked="false" aria-label="입장 시 BGM 자동 재생"></button>
     </div>
@@ -2976,6 +2999,7 @@
     closetTab:'wear',
     closetCat:'all',
     closetQ:'',
+    closetBrand:'',
     closetRows:null,
     wearId:null,
     outfitId:null,
@@ -3007,7 +3031,7 @@
      lights: 꼬마전구 모양 1(알록달록 창틀) / 2(웜골드 커튼) — xmasTree 가 불 켜기 스위치.
      bgKeep: 화면을 나가도 음악을 계속 들을지(백그라운드 재생). */
   var SETTINGS_KEY = 'meta:settings';
-  var settings = {cast:'m', vol:0.42, playOrder:'shuffle', xmasTree:false, pet:'none', lights:'1', bgKeep:false, viewMode:'auto', autoBgm:false};
+  var settings = {cast:'m', vol:0.42, playOrder:'shuffle', xmasTree:false, pet:'none', lights:'1', bgKeep:false, viewMode:'auto', autoBgm:true, autoBgmUser:false};
   /* 맥북·데스크톱 16:9 와이드 모드 — 화면 모드(viewMode): auto | mobile | wide
      auto 는 가로가 1024px 이상이면서 세로보다 넓을 때(맥북·데스크톱 가로 창)만 와이드로 그린다.
      아이폰 세로 화면(390×844 등)은 언제나 기존 9:16 방 그대로다. */
@@ -3029,11 +3053,14 @@
       if(s.lights === '1' || s.lights === '2') settings.lights = s.lights;
       if(s.bgKeep === true || s.bgKeep === '1') settings.bgKeep = true;
       if(s.viewMode === 'mobile' || s.viewMode === 'wide') settings.viewMode = s.viewMode;
-      if(s.autoBgm === true || s.autoBgm === '1') settings.autoBgm = true;
+      /* 입장 시 BGM 자동 재생은 기본 ON. 사용자가 설정 스위치로 직접 고른 값(autoBgmUser)만 따르고,
+         예전 기본 OFF 버전이 남긴 autoBgm:false 는 무시해 기본 ON 으로 되돌린다 */
+      if(s.autoBgmUser === true) settings.autoBgm = (s.autoBgm === true || s.autoBgm === '1');
+      else settings.autoBgm = true;
     }
   }
   function saveSettings(){
-    lsSet(SETTINGS_KEY, JSON.stringify({cast:settings.cast, vol:settings.vol, playOrder:settings.playOrder, xmasTree:!!settings.xmasTree, pet:settings.pet || 'none', lights:settings.lights || '1', bgKeep:!!settings.bgKeep, viewMode:settings.viewMode || 'auto', autoBgm:!!settings.autoBgm}));
+    lsSet(SETTINGS_KEY, JSON.stringify({cast:settings.cast, vol:settings.vol, playOrder:settings.playOrder, xmasTree:!!settings.xmasTree, pet:settings.pet || 'none', lights:settings.lights || '1', bgKeep:!!settings.bgKeep, viewMode:settings.viewMode || 'auto', autoBgm:!!settings.autoBgm, autoBgmUser:!!settings.autoBgmUser}));
   }
   /* ------------------------------------------------------------------
      거실 그림 — 성별(남자방/여자방) × 지금 소파에 앉아 있는 뮤지션.
@@ -3191,14 +3218,13 @@
   var PET_IMG = {corgi:'pet-corgi.png', cat:'pet-cat.png', owl:'pet-owl.png'};
   /* 그림 안에서 개·고양이·올빼미가 놓여 있는 자리(가운데·바닥) — 864x1536 기준 */
   var PET_ANCHOR = {corgi:{x:327, y:1416}, cat:{x:353, y:1377}, owl:{x:355, y:1269}};
-  /* 방마다 놓을 자리와 크기 — 침대 앞 러그 · 아일랜드 앞 바닥 · 홈짐 매트 앞쪽 */
+  /* 방마다 놓을 자리와 크기 — 모두 바닥·러그 위에 발이 닿는 자리(앵커 = 발밑 가운데) */
   var PET_SPOT = {
-    living:  {x:327, y:1416, s:1.00},
-    bedroom: {x:424, y:1382, s:1.02},
-    kitchen: {x:296, y:1470, s:0.92},
-    /* 홈짐 — 매트 앞이 아니라 하단 앞쪽 마룻바닥. 벤치 앞 빈 바닥에 앉아 있게 */
-    homegym: {x:345, y:1436, s:0.90},
-    dressroom: {x:410, y:1452, s:0.92}
+    living:  {x:352, y:1312, s:1.00},   /* 커피테이블 앞 러그 위 */
+    bedroom: {x:372, y:1282, s:1.00},   /* 침대 발치 러그 위, 살짝 왼쪽 */
+    kitchen: {x:105, y:1430, s:0.78},   /* 아일랜드 왼쪽 모서리 옆, 불 들어온 마룻바닥 */
+    homegym: {x:335, y:1245, s:0.92},   /* 검은 매트 위, 벤치 왼쪽 앞 */
+    dressroom: {x:470, y:1440, s:0.92}  /* 러그 가운데 */
   };
   function petKind(){
     return (settings.pet === 'corgi' || settings.pet === 'cat' || settings.pet === 'owl') ? settings.pet : '';
@@ -4234,7 +4260,7 @@
   var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym', dressroom:'dressing room'};
   /* 드레스룸 시안 B(확정) — 우드 벽면 옷장(왼쪽·가운데) + 우측 창가 화장대·향수 트레이 */
   var DRESS_LAYOUT = 'b';
-  var ASSET_VER = '?v=20261219e';
+  var ASSET_VER = '?v=20261219f';
   function asset(src){
     if(window.__MAZT_FILE__ || String(src).indexOf('data:') === 0) return src;
     return src + ASSET_VER;
@@ -4715,11 +4741,24 @@
     else bgmSync();
     bgmDisarm();
   }
-  function enterHome(){
+  /* ‘내 음악 유지하고 입장’ — 이번 탭 세션 동안은 MAZT BGM 을 자동으로 틀지 않는다 (sessionStorage) */
+  var QUIET_ENTER_KEY = 'mazt:quietEnter';
+  function quietEnterOn(){ try{ return sessionStorage.getItem(QUIET_ENTER_KEY) === '1'; }catch(e){ return false; } }
+  function quietEnterClear(){ try{ sessionStorage.removeItem(QUIET_ENTER_KEY); }catch(e){} }
+  function enterHome(quiet){
     var el = $('#entrance');
     if(!el || el.hidden || el.classList.contains('opening')) return;
-    /* 입장 시 BGM 자동 재생 — 기본 OFF. 꺼 두면 원래 듣던 외부 앱 음악을 끊지 않는다 */
-    if(settings.autoBgm) audioUnlockFromGesture();
+    if(quiet){
+      /* 보조 버튼으로 입장 — 오디오 잠금을 풀지 않고 BGM 도 시작하지 않는다. 외부 앱 음악은 그대로 */
+      try{ sessionStorage.setItem(QUIET_ENTER_KEY, '1'); }catch(e){}
+      bgmDisarm();
+      bgm.want = false;
+      bgmPaint();
+    } else if(settings.autoBgm){
+      /* 입장 시 BGM 자동 재생 — 기본 ON. 설정에서 꺼 두면 원래 듣던 외부 앱 음악을 끊지 않는다 */
+      quietEnterClear();
+      audioUnlockFromGesture();
+    }
     state.atEntrance = false;
     el.classList.add('opening');
     document.body.classList.remove('at-entrance');
@@ -5135,7 +5174,7 @@
      소리가 나지만, AudioContext 는 ambient 오디오라 무음이면 OS가 묵음 처리한다.
      AudioContext 가 없거나 디코드가 실패하는 화면에서는 <audio> 로 내려간다.
      어느 경로에서든 '다음 곡'은 반드시 다음 트랙으로 넘어간다. */
-  var BGM_VER = '?v=20261219a';
+  var BGM_VER = '?v=20261219b';
   var TRACKS = [
     /* DJ Ee — 로파이 6곡 (한 사람이 만든 것처럼 같은 질감으로 통일) */
     {src:'bgm/track1.mp3' + BGM_VER, title:'Warm Vinyl',      sub:'따뜻한 바이닐',        kind:'lofi'},
@@ -5219,7 +5258,7 @@
     {kind:'yuri',  name:'YURI',    ko:'시티팝',    pick:'YURI'},
     {kind:'blur',  name:'BLUR',    ko:'다크 드림팝', pick:'BLUR'},
     {kind:'jaeseok', name:'재석',  ko:'90년대 포크', pick:'재석'},
-    {kind:'hagg',  name:'해그',    ko:'1집 · 겨울 호그스미드', pick:'해그', cover:'hagg-album-cover.png'}
+    {kind:'hagg',  name:'HAGG',   ko:'1집 · 겨울 호그스미드', pick:'HAGG', cover:'hagg-album-cover.png'}
   ];
   var BGM_OFF_KEY = 'bgm:off';
   var BGM_SHIFT_KEY = 'bgm:idx2';      /* 2집 6곱을 6번 뒤에 넣을 때 곱 번호를 한 번만 밀어 준다 */
@@ -5316,6 +5355,7 @@
     var next = !!on;
     if(!!settings.autoBgm === next){ paintSettings(); return; }
     settings.autoBgm = next;
+    settings.autoBgmUser = true;
     saveSettings();
     paintSettings();
     toast(next ? '▶ 입장할 때 MAZT 음악이 바로 시작돼요' : '▶ 입장해도 원래 듣던 음악을 그대로 둬요');
@@ -5836,6 +5876,7 @@
 
   function bgmPlay(){
     bgm.want = true;
+    quietEnterClear();
     lsDel(BGM_OFF_KEY);
     if(bgKeepOn()){
       var a0 = bgmEl();
@@ -5920,9 +5961,9 @@
     }
     /* 듣던 곡이 없거나 모두 꺼 두었으면 기본 방 */
     if(!onTracks().length){ bgmPaint(); return; }
-    /* 입장 시 BGM 자동 재생 OFF(기본) — 외부 앱 음악을 끊지 않도록 아무것도 자동으로 트지 않는다.
-       재생은 우측 상단 ▶ 버튼 · LP 턴테이블 · 플레이리스트에서 직접 누를 때만 시작한다. */
-    if(!settings.autoBgm){ bgm.want = false; bgmPaint(); return; }
+    /* 입장 시 BGM 자동 재생은 기본 ON. 설정에서 꺼 두었거나 현관의 ‘내 음악 유지하고 입장’으로
+       들어온 세션이면 자동으로 트지 않고, ▶ 버튼 · LP · 플레이리스트에서 직접 누를 때만 시작한다. */
+    if(!settings.autoBgm || quietEnterOn()){ bgm.want = false; bgmPaint(); return; }
     bgm.want = !bgmOff();
     bgmPaint();
     if(!bgm.want) return;
@@ -5950,7 +5991,7 @@
     bgm.armed = true;
     var go = function(ev){
       var t = ev && ev.target;
-      if(t && t.closest && t.closest('.mus-pill')) return;
+      if(t && t.closest && (t.closest('.mus-pill') || t.closest('.entrance-quiet'))) return;
       bgmDisarm();
       if(bgmOff() || !bgm.want) return;
       if(bgKeepOn()){
@@ -9710,12 +9751,14 @@
   }
   function closetSearchHTML(){
     return '<div class="bsearch" id="closetSearch">' +
-      '<div class="bsearch-row">' +
-        '<input type="text" class="bs-input" id="closetQ" inputmode="search" enterkeyhint="search" autocomplete="off"' +
-          ' aria-label="옷 제품 검색" placeholder="제품 검색 — 룰루레몬 조거, Acne Studios" value="' + esc(state.closetQ) + '">' +
+      '<div class="bsearch-row cl-2col">' +
+        '<input type="text" class="bs-input cl-brand-in" id="closetBrand" inputmode="search" enterkeyhint="search" autocomplete="off"' +
+          ' aria-label="브랜드" placeholder="브랜드" value="' + esc(state.closetBrand || '') + '">' +
+        '<input type="text" class="bs-input cl-q-in" id="closetQ" inputmode="search" enterkeyhint="search" autocomplete="off"' +
+          ' aria-label="상세 검색어" placeholder="제품명 · 품번 · 모델명" value="' + esc(state.closetQ || '') + '">' +
         '<button type="button" class="bs-go" data-act="closet-go">찾기</button>' +
       '</div>' +
-      '<p class="cl-hint">브랜드는 한글 이름으로 찾으면 더 잘 나와요 · 예: 룰루레몬, 아크네 스튜디오</p>' +
+      '<p class="cl-hint">브랜드와 상세 검색어를 나눠 적으면 정확해요 · 예: 룰루레몬 + ABC 조거, 아크네 + 2023M</p>' +
       '<div class="cl-res" id="closetRes"></div>' +
     '</div>';
   }
@@ -9811,7 +9854,7 @@
       box.innerHTML = '<p class="bs-note">' + esc(st.note || '검색 결과가 없어요. 브랜드 이름을 한글로 넣어 보세요.') + '</p>';
       return;
     }
-    box.innerHTML = rows.map(function(row, i){
+    box.innerHTML = '<p class="cl-res-cap">관련도 높은 상위 ' + rows.length + '개' + (st.capped ? ' · 결과가 많아 상위만 추렸어요' : '') + '</p>' + rows.map(function(row, i){
       var thumb = row.thumb
         ? '<img src="api/cover-proxy?url=' + encodeURIComponent(row.thumb) + '" alt="" loading="lazy">'
         : '';
@@ -9841,28 +9884,33 @@
     state.closetTab = (tab === 'wish' || tab === 'outfit') ? tab : 'wear';
     state.closetCat = 'all';
     state.closetRows = null;
+    state.closetBrand = '';
     state.closetQ = '';
     paintCloset();
     openSheetEl('closetSheet');
   }
 
-  /* 제품 검색 — 서버(/api/search-clothes)가 무신사·다음 쇼핑·글로벌 웹을 훑어 이름·브랜드·가격·섬네일을 준다 */
+  /* 제품 검색 — 서버(/api/search-clothes)가 무신사·다음 쇼핑·글로벌 웹을 훑어 이름·브랜드·가격·섬네일을 준다.
+     브랜드와 상세 검색어(제품명·품번·모델명)를 나눠 보내면 서버가 브랜드 일치 결과 위주로 추려 최대 12건만 돌려준다. */
   function clothSearch(){
-    var inp = $('#closetQ');
-    var q = ((inp && inp.value) || state.closetQ || '').trim();
-    state.closetQ = q;
-    if(!q){
-      state.closetRows = {rows:[], note:'찾고 싶은 옷 이름이나 브랜드를 적어 주세요.'};
+    var bInp = $('#closetBrand'), qInp = $('#closetQ');
+    var brand = ((bInp && bInp.value) || state.closetBrand || '').trim();
+    var detail = ((qInp && qInp.value) || state.closetQ || '').trim();
+    state.closetBrand = brand;
+    state.closetQ = detail;
+    if(!brand && !detail){
+      state.closetRows = {rows:[], note:'브랜드나 제품명·품번을 적어 주세요. 예: 룰루레몬 + ABC 조거'};
       paintClosetRes();
       return;
     }
+    var q = (brand + ' ' + detail).trim();
     state.closetRows = {loading:true};
     paintClosetRes();
-    fetch('api/search-clothes?q=' + encodeURIComponent(q), {headers:{'Accept':'application/json'}})
+    fetch('api/search-clothes?q=' + encodeURIComponent(q) + '&brand=' + encodeURIComponent(brand) + '&detail=' + encodeURIComponent(detail), {headers:{'Accept':'application/json'}})
       .then(function(r){ if(!r.ok) throw new Error('bad'); return r.json(); })
       .then(function(d){
-        var rows = (d && d.clothes) || [];
-        state.closetRows = {rows:rows, note:(d && d.note) || ''};
+        var rows = ((d && d.clothes) || []).slice(0, 12);
+        state.closetRows = {rows:rows, note:(d && d.note) || '', capped: (((d && d.count) || rows.length) >= 12)};
         paintClosetRes();
       })
       .catch(function(){
@@ -10092,9 +10140,9 @@
      5번째 방(드레스룸) 옆 향수장. 기본 탭은 내 향수장(검색 추가·직접 입력),
      두 번째 탭은 날씨 × 오늘의 옷(칩 또는 저장된 코디/옷)으로 내 향수장 안의 조합과
      밖에서 얹기 좋은 짝꿍을 한 줄 무드 + 분사 순서·비율로 보여 준다.
-     LAYER ARCHIVE 135종 요약(perfumes-data.js 약 38KB)은 향수장을 처음 열 때만 불러온다. */
+     LAYER ARCHIVE 134종 요약(perfumes-data.js 약 38KB)은 향수장을 처음 열 때만 불러온다. */
   var PF_STORE = 'perfume:';
-  var PF_DATA_VER = '?v=20261219a';
+  var PF_DATA_VER = '?v=20261219b';
   var PF_SEED_KEY = 'perfume:seed';
   var PF_SEED_IDS = [];
   var PF_FAMILIES = ['우디','그린','시트러스','플로럴','레더·스모키','스파이시','앰버·구르망','머스크'];
@@ -10207,8 +10255,8 @@
     if(lsGet(PF_SEED_KEY) === '1' && lsGet('perfume:seed_cleared') !== '1'){
       lsSet('perfume:seed_cleared', '1');
       var cur = pfShelfRaw();
-      var legacy = ['byredo-wood-immortelle', 'diptyque-lombre-dans-leau', 'atelier-no01-monk-in-leather'];
-      if(cur.length === 3 && cur.every(function(it){ return legacy.indexOf(it.pid || it.id) >= 0; })){
+      var legacy = ['byredo-wood-immortelle', 'diptyque-lombre-dans-leau'];
+      if(cur.length === 2 && cur.every(function(it){ return legacy.indexOf(it.pid || it.id) >= 0; })){
         cur.forEach(function(it){ lsDel(PF_STORE + (it.id || it.pid)); });
       }
       return;
@@ -10560,14 +10608,17 @@
 
     /* 내 향수장 밖에서 얹기 좋은 짝꿍 — 조합의 무거운 쪽(또는 단독 향) 위에 얹을 한 병 */
     var anchor = list.length === 2 ? (list[0].hv >= list[1].hv ? list[0] : list[1]) : list[0];
+    /* 기준 향을 하나 골라 둔 경우엔 그 향 위에 얹을 도감 짝꿍을 찾는다 */
+    if(base) anchor = base;
     var havePids = {};
     shelf.forEach(function(p){ havePids[p.pid || p.key] = 1; });
     var ext = pfCatalog().filter(function(c){ return !havePids[c.pid]; }).map(function(c){
       var cp = pfToPerf(c);
-      var sc = pfPairScore(anchor, cp) * 0.86 + pfWeatherContrib(cp, wf) * 0.42 + pfToneBonus(cp, tid) * 0.42 - (pfConflict(cp, wf) ? 5 : 0);
-      return { p:cp, s:sc };
-    }).filter(function(x){ return pfPairScore(anchor, x.p) >= 72; }).sort(function(x, y){ return y.s - x.s; }).slice(0, 2);
-    var extOut = ext.map(function(x){
+      var ps = pfPairScore(anchor, cp);
+      var sc = ps * 0.86 + pfWeatherContrib(cp, wf) * 0.42 + pfToneBonus(cp, tid) * 0.42 - (pfConflict(cp, wf) ? 5 : 0);
+      return { p:cp, s:sc, ps:ps };
+    }).filter(function(x){ return x.ps >= 72; }).sort(function(x, y){ return y.s - x.s; });
+    var extOut = pfPickDiverse(ext, 3).map(function(x){
       var cp = x.p;
       var w = pfWhyExt(anchor, cp);
       var how;
@@ -10576,8 +10627,55 @@
       return { p:cp, why:w, how:how };
     });
 
+    /* 안 가진 향수 중 날씨·옷 맞춤 — 도감 전체에서 고르게 한 병 */
+    var cat = pfCatWxPicks();
+
     return { weather:wf, weatherLabel:wf.label, outfit:ot, outfitLabel:ot.label, toneLabel:ot.toneLabel,
-      mode:mode, list:list, sig:sig, line:line, why:why, spray:spray, alt:alt, ext:extOut, anchor:anchor };
+      mode:mode, list:list, sig:sig, line:line, why:why, spray:spray, alt:alt, ext:extOut, anchor:anchor, base:base, cat:cat };
+  }
+
+  /* 후보를 점수 순으로 받아 브랜드·계열이 겹치지 않게 고르고, 모자라면 남은 후보로 채운다 */
+  function pfPickDiverse(list, n){
+    var out = [], brand = {}, fam = {}, i, it;
+    for(i = 0; i < list.length && out.length < n; i++){
+      it = list[i];
+      if(brand[it.p.brand] || fam[it.p.family]) continue;
+      out.push(it); brand[it.p.brand] = 1; fam[it.p.family] = 1;
+    }
+    for(i = 0; i < list.length && out.length < n; i++){
+      it = list[i]; if(out.indexOf(it) >= 0 || brand[it.p.brand]) continue;
+      out.push(it); brand[it.p.brand] = 1;
+    }
+    for(i = 0; i < list.length && out.length < n; i++){ it = list[i]; if(out.indexOf(it) < 0) out.push(it); }
+    return out;
+  }
+  /* 안 가진 향수 중 추천 — 도감 134종(시판 22개 브랜드)을 고르게 베이스로 오늘 날씨×옷에 맞는 한 병 */
+  function pfCatWxPicks(){
+    var havePids = {};
+    pfShelfRaw().forEach(function(o){ havePids[o.pid || o.id] = 1; });
+    var wf = pfWeather(state.pfWeather || pfAutoWeather());
+    var ot = pfOutfitTone(state.pfOutfit || 'formal');
+    var tid = ot.id;
+    var all = pfCatalog().filter(function(c){ return !havePids[c.pid]; }).map(function(c){
+      var cp = pfToPerf(c);
+      return { p:cp, s: pfSingleTotal(cp, wf, tid) - (pfConflict(cp, wf) ? 6 : 0) };
+    }).sort(function(x, y){ return y.s - x.s; });
+    return { wf:wf, ot:ot, list: pfPickDiverse(all, 3) };
+  }
+  function pfCatWxHTML(cat){
+    if(!cat || !cat.list.length) return '';
+    var html = '<div class="pf-ext pf-cat">' +
+      '<div class="pf-ext-h"><span>안 가진 향수 중 오늘의 추천</span><em>미보유 · 도감 ' + pfCatalog().length + '종</em></div>' +
+      '<p class="pf-ext-s">' + esc(cat.wf.label) + ' × ' + esc(cat.ot.toneLabel) + '에 어울리는, 아직 내 향수장에 없는 한 병. 담으면 바로 오늘의 조합에 넣어 드려요.</p>' +
+      cat.list.map(function(it){
+        var cp = it.p;
+        return '<div class="pf-part"><div class="pf-part-top"><div class="pf-part-n"><b>' + esc(cp.name) + '</b><em class="pf-new">미보유</em>' +
+          '<span>' + esc([cp.brand, cp.family].filter(Boolean).join(' · ')) + '</span></div>' +
+          '<button type="button" class="pf-ext-add" data-act="pf-ext-add" data-pid="' + esc(cp.pid || cp.id) + '">+ 내 향수장에 담기</button></div>' +
+          (cp.mood ? '<p class="pf-part-w">' + esc(cp.mood) + '</p>' : '') +
+        '</div>';
+      }).join('') + '</div>';
+    return html;
   }
 
   /* -------- 화면 -------- */
@@ -10609,7 +10707,7 @@
         '<input type="text" class="bs-input" id="pfQ" inputmode="search" enterkeyhint="search" autocomplete="off" aria-label="향수 찾기" placeholder="향수 이름 · 브랜드로 찾기 — 우드 이모텔, 딥디크" value="' + esc(state.pfQ) + '">' +
         '<button type="button" class="bs-go" data-act="pf-find">찾기</button>' +
       '</div>' +
-      '<p class="cl-hint">135종 향수 도감에서 찾아 담거나, 아래에서 직접 적어 넣어요</p>' +
+      '<p class="cl-hint">134종 향수 도감에서 찾아 담거나, 아래에서 직접 적어 넣어요</p>' +
     '</div>';
     if(state.pfRes){
       if(state.pfRes.note){
@@ -10644,10 +10742,13 @@
         '</div>';
       }).join('') + '</div>';
     }
+    /* 안 가진 향수 중 오늘 날씨·옷에 맞는 도감 한 병 — 내 향수장 밖에서도 추천 */
+    var cat = pfCatWxPicks();
+    if(cat.list.length) html += pfCatWxHTML(cat);
     html += '<div class="wd-more"><button class="btn link" data-act="pf-custom-new">+ 직접 입력해서 담기</button></div>';
     return html;
   }
-  /* 도감 135종의 인기 시그니처 조합 — 내 향수장이 비어 있을 때도 구경하고 바로 담는다 */
+  /* 도감 134종의 인기 시그니처 조합 — 내 향수장이 비어 있을 때도 구경하고 바로 담는다 */
   function pfSigTop(n){
     var out = [];
     if(!pfSigMap) return out;
@@ -10659,12 +10760,20 @@
       out.push({ a:a, b:b, score:s.score || 0, note:s.note || '' });
     });
     out.sort(function(x, y){ return (y.score - x.score) || 0; });
-    return out.slice(0, n || 6);
+    /* 한 향이 여러 조합으로 독식하지 않게 — 겹치지 않는 향끼리 먼저 고르고, 모자라면 남은 조합으로 채운다 */
+    var pick = [], used = {}, i, it;
+    for(i = 0; i < out.length && pick.length < (n || 6); i++){
+      it = out[i];
+      if(used[it.a.pid] || used[it.b.pid]) continue;
+      pick.push(it); used[it.a.pid] = 1; used[it.b.pid] = 1;
+    }
+    for(i = 0; i < out.length && pick.length < (n || 6); i++){ if(pick.indexOf(out[i]) < 0) pick.push(out[i]); }
+    return pick;
   }
   function pfSigHTML(){
     var list = pfSigTop(6);
     if(!list.length) return '';
-    var html = '<div class="pf-sig-h"><b>도감 인기 시그니처 조합</b><em>135종 · TOP ' + list.length + '</em></div>';
+    var html = '<div class="pf-sig-h"><b>도감 인기 시그니처 조합</b><em>134종 · TOP ' + list.length + '</em></div>';
     html += list.map(function(s){
       return '<div class="pf-sig">' + pfSwatch(s.a.tone) +
         '<span class="pf-sig-t"><span class="pf-sig-n">' + esc(s.a.name) + ' + ' + esc(s.b.name) + '</span>' +
@@ -10717,6 +10826,7 @@
     var shelf = pfShelfRaw();
     if(!shelf.length){
       html += '<div class="pf-empty">아직 내 향수장이 비어 있어요.<br>도감의 인기 시그니처 조합을 구경하고 한 번에 담아 보세요 — 담으면 오늘 날씨·옷에 맞춘 레이어링을 바로 골라 드려요.</div>';
+      html += pfCatWxHTML(pfCatWxPicks());
       html += pfSigHTML();
       html += '<div class="wd-more"><button class="btn link" data-act="pf-tab" data-v="shelf">내 향수장에서 직접 고르기</button></div>';
       return html;
@@ -10756,15 +10866,17 @@
       '</div>' +
     '</div>';
     if(rec.ext && rec.ext.length){
-      html += '<div class="pf-ext"><div class="pf-ext-h">내 향수장 밖에서 얹기 좋은 짝꿍</div>' +
-        '<p class="pf-ext-s">' + esc(rec.anchor.name) + ' 위에 얹어 줄, 향수 도감 135종 중 한 병.</p>' +
+      html += '<div class="pf-ext"><div class="pf-ext-h"><span>' + (rec.base ? '‘' + esc(rec.anchor.name) + '’ 위에 얹을 도감 짝꿍' : '내 향수장 밖에서 얹기 좋은 짝꿍') + '</span><em>미보유</em></div>' +
+        '<p class="pf-ext-s">' + esc(rec.anchor.name) + ' 위에 얹어 줄, 향수 도감 ' + pfCatalog().length + '종 중 한 병.</p>' +
         rec.ext.map(function(e){
-          return '<div class="pf-part"><div class="pf-part-top"><div class="pf-part-n"><b>' + esc(e.p.name) + '</b><span>' + esc([e.p.brand, e.p.family].filter(Boolean).join(' · ')) + '</span></div>' +
+          return '<div class="pf-part"><div class="pf-part-top"><div class="pf-part-n"><b>' + esc(e.p.name) + '</b><em class="pf-new">미보유</em><span>' + esc([e.p.brand, e.p.family].filter(Boolean).join(' · ')) + '</span></div>' +
             '<button type="button" class="pf-ext-add" data-act="pf-ext-add" data-pid="' + esc(e.p.pid || e.p.id) + '">+ 내 향수장에 담기</button></div>' +
             '<p class="pf-part-w">' + esc(e.why) + '</p>' +
             '<p class="pf-part-h">' + esc(e.how) + '</p></div>';
         }).join('') + '</div>';
     }
+    /* 안 가진 향수 중 날씨·옷 맞춤 — 내 향수장 밖 도감에서도 오늘의 한 병 */
+    if(rec.cat && rec.cat.list.length) html += pfCatWxHTML(rec.cat);
     return html;
   }
   function paintPerfume(){
@@ -12804,7 +12916,8 @@
       case 'item-to-wish': itemToWish(); break;
 
       /* 현관 · 세 방 */
-      case 'enter-home': enterHome(); break;
+      case 'enter-home': enterHome(false); break;
+      case 'enter-quiet': enterHome(true); break;
       case 'room-tab': roomGo(t.dataset.v, true); break;
       case 'room-prev': roomStep(-1); break;
       case 'room-next': roomStep(1); break;
@@ -13594,7 +13707,7 @@
     if(e.key !== 'Enter') return;
     var t = e.target;
     if(!t) return;
-    if(t.id === 'closetQ'){ e.preventDefault(); clothSearch(); return; }
+    if(t.id === 'closetQ' || t.id === 'closetBrand'){ e.preventDefault(); clothSearch(); return; }
     if(t.id === 'pfQ'){ e.preventDefault(); pfFind(); return; }
     if(t.id === 'recipeQ'){ e.preventDefault(); recipeFind(); return; }
     if(t.id === 'collQ'){ e.preventDefault(); collGo(); return; }
@@ -13825,7 +13938,7 @@
       var r = pfRec();
       return r ? { loaded:true, mode:r.mode, names:r.list.map(function(p){ return p.name; }),
         line:r.line, ratio:r.spray.ratio, weather:r.weatherLabel, outfit:r.outfit.label, tone:r.toneLabel,
-        ext:r.ext.map(function(e){ return e.p.name; }), alt:r.alt ? r.alt.text : null } : { loaded:true, mode:null };
+        ext:r.ext.map(function(e){ return e.p.name; }), cat:r.cat ? r.cat.list.map(function(x){ return x.p.brand + ' ' + x.p.name; }) : [], anchor:r.anchor ? r.anchor.name : null, alt:r.alt ? r.alt.text : null } : { loaded:true, mode:null };
     };
   }
 

@@ -887,6 +887,102 @@ MUSINSA_SEARCH = "https://www.musinsa.com/search/goods?keyword="
 DAUM_TOT = "https://search.daum.net/search?w=tot&q="
 BING_SEARCH = "https://www.bing.com/search?q="
 CLOTHES_MAX = 20
+CLOTHES_RESULT_MAX = 12   # 화면에 보여 주는 상위 결과 — 8~12개 안팎으로 깔끔하게
+
+# 브랜드 이름 매칭 — 한글·영문 표기가 달라도 같은 브랜드로 본다 (브랜드 칸에 적은 말로 결과를 추린다)
+BRAND_ALIASES = {
+    "룰루레몬": ("lululemon", "lulu"),
+    "아크네": ("acne", "acnestudios"),
+    "아크네 스튜디오": ("acne", "acnestudios"),
+    "나이키": ("nike",),
+    "아디다스": ("adidas",),
+    "뉴발란스": ("newbalance",),
+    "자라": ("zara",),
+    "유니클로": ("uniqlo",),
+    "코스": ("cos",),
+    "무신사": ("musinsa", "musinsastandard"),
+    "랄프로렌": ("ralphlauren", "polo"),
+    "폴로": ("polo", "ralphlauren"),
+    "파타고니아": ("patagonia",),
+    "노스페이스": ("northface", "thenorthface"),
+    "디스커버리": ("discovery",),
+    "컬럼비아": ("columbia",),
+    "아크테릭스": ("arcteryx",),
+    "스톤아일랜드": ("stoneisland",),
+    "스투시": ("stussy",),
+    "슈프림": ("supreme",),
+    "커먼프로젝트": ("commonprojects",),
+    "메종키츠네": ("maisonkitsune", "kitsune"),
+    "디올": ("dior",),
+    "구찌": ("gucci",),
+    "프라다": ("prada",),
+    "몽클레어": ("moncler",),
+    "버버리": ("burberry",),
+    "캐나다구스": ("canadagoose",),
+    "살로몬": ("salomon",),
+    "호카": ("hoka",),
+    "반스": ("vans",),
+    "컨버스": ("converse",),
+    "닥터마틴": ("drmartens", "docmartens"),
+    "챔피온": ("champion",),
+    "아미": ("ami", "amiparis"),
+    "코치": ("coach",),
+    "마르지엘라": ("margiela", "maisonmargiela"),
+    "메종마르지엘라": ("margiela", "maisonmargiela"),
+    "입생로랑": ("ysl", "saintlaurent"),
+    "생로랑": ("saintlaurent", "ysl"),
+    "발렌시아가": ("balenciaga",),
+    "보테가": ("bottega",),
+    "셀린느": ("celine",),
+    "루이비통": ("louisvuitton",),
+    "에르메스": ("hermes",),
+    "로에베": ("loewe",),
+    "르메르": ("lemaire",),
+    "아워레가시": ("ourlegacy",),
+    "스튜디오니콜슨": ("studionicholson",),
+    "유니폼브릿지": ("uniformbridge",),
+    "에잇세컨즈": ("8seconds",),
+    "스파오": ("spao",),
+    "탑텐": ("topten",),
+    "빈폴": ("beanpole",),
+    "헤지스": ("hazzys",),
+    "카하트": ("carhartt",),
+    "디키즈": ("dickies",),
+    "노티카": ("nautica",),
+    "타미힐피거": ("tommyhilfiger", "tommy"),
+    "캘빈클라인": ("calvinklein", "ck"),
+    "리바이스": ("levis",),
+}
+
+
+def _brand_keys(brand):
+    """브랜드 칸에 적은 말(+한영 별칭)을 정규화한 비교용 키 목록"""
+    raw = (brand or "").strip()
+    k = _cloth_key(raw)
+    keys = [k] if k else []
+    for name, aliases in BRAND_ALIASES.items():
+        nk = _cloth_key(name)
+        if nk and k and (nk in k or k in nk):
+            for a in aliases:
+                ak = _cloth_key(a)
+                if ak and ak not in keys:
+                    keys.append(ak)
+    return keys
+
+
+def _brand_match(row, keys):
+    if not keys:
+        return False
+    b = _cloth_key(row.get("brand"))
+    t = _cloth_key(row.get("title"))
+    for k in keys:
+        if not k:
+            continue
+        if b and (k in b or b in k):
+            return True
+        if k in t:
+            return True
+    return False
 
 # 제품 이름·카테고리에서 옷의 종류를 짐작한다
 CLOTH_CAT_WORDS = [
@@ -1307,20 +1403,26 @@ def _platform_clothes(q):
 
 @app.get("/api/search-clothes")
 def search_clothes():
-    """옷 제품 검색 — 여러 쇼핑 플랫폼을 함께 훑어 최소 5건(최대 CLOTHES_MAX)을 돌려준다.
+    """옷 제품 검색 — 브랜드 + 상세 검색어(제품명·품번·모델명)를 나눠 받는다.
 
+    브랜드가 있으면 그 브랜드와 일치하는 결과 위주로 추리고, 관련도 높은 상위
+    CLOTHES_RESULT_MAX(12)건만 돌려준다.
     무신사(__NEXT_DATA__) · 다음 쇼핑 · SSF샵 → 국내 결과가 빈약하면
     29CM·W컨셉·네이버(site: 검색)와 글로벌 웹(Bing RSS/HTML)까지 넓히고,
     그래도 5건이 안 되면 브랜드 이름만으로 한 번 더 찾아 채운다.
     """
-    q = (request.args.get("q") or "").strip()[:60]
+    q = (request.args.get("q") or "").strip()[:80]
+    brand = (request.args.get("brand") or "").strip()[:40]
+    detail = (request.args.get("detail") or "").strip()[:60]
+    if not q:
+        q = " ".join(x for x in (brand, detail) if x)
     if not q:
         return jsonify(clothes=[], error="empty query"), 400
 
-    key = _key("search", "clothes4", q.lower())
+    key = _key("search", "clothes5", (q + "|" + brand).lower())
     payload = _cache_read("search", key, SEARCH_TTL)
     if payload:
-        return jsonify(clothes=payload.get("clothes", []), query=q, cached=True)
+        return jsonify(clothes=payload.get("clothes", []), query=q, brand=brand, cached=True)
 
     def collect(rows, fn, *args):
         try:
@@ -1344,6 +1446,14 @@ def search_clothes():
     if first_token and first_token != q and len([r for r in rows if r.get("thumb")]) < 5:
         for fn in (_musinsa_clothes, _daum_clothes):
             collect(rows, fn, first_token)
+    # 브랜드 칸을 따로 줬으면 브랜드만으로도 한 번 더 (예: 브랜드 ‘룰루레몬’ + 상세 ‘ABC 조거’)
+    if brand and brand != q and len([r for r in rows if r.get("thumb")]) < 8:
+        for fn in (_musinsa_clothes, _daum_clothes):
+            collect(rows, fn, brand)
+    # 상세어만으로도 한 번 더
+    if detail and detail != q and len([r for r in rows if r.get("thumb")]) < 5:
+        for fn in (_musinsa_clothes, _daum_clothes):
+            collect(rows, fn, detail)
 
     seen = set()
     uniq = []
@@ -1353,6 +1463,13 @@ def search_clothes():
             continue
         seen.add(k)
         uniq.append(row)
+
+    # 브랜드가 입력됐으면 그 브랜드와 일치/연관된 결과 위주로 추린다 (너무 적으면 전체에서 관련도 순으로)
+    bkeys = _brand_keys(brand) if brand else []
+    if bkeys:
+        branded = [row for row in uniq if _brand_match(row, bkeys)]
+        if len(branded) >= 3:
+            uniq = branded
 
     # 썸네일이 있고 질의와 맞는 것을 먼저, 플랫폼이 한 곳에 몰리지 않게 번갈아 담는다
     relevant, rest = [], []
@@ -1375,22 +1492,23 @@ def search_clothes():
     lanes += [queues[k] for k in queues if k not in order]
 
     top = []
-    while len(top) < CLOTHES_MAX and any(lanes):
+    limit = CLOTHES_RESULT_MAX
+    while len(top) < limit and any(lanes):
         for lane in lanes:
-            if lane and len(top) < CLOTHES_MAX:
+            if lane and len(top) < limit:
                 top.append(lane.pop(0))
-    if len(top) < CLOTHES_MAX:
+    if len(top) < limit:
         for rank, row in rest:
-            if len(top) >= CLOTHES_MAX:
+            if len(top) >= limit:
                 break
             top.append(row)
     if top:
         _cache_write("search", key, "clothes", top)
-        return jsonify(clothes=top, query=q, count=len(top))
+        return jsonify(clothes=top, query=q, brand=brand, count=len(top))
 
     stale = _cache_read("search", key, None)
     if stale:
-        return jsonify(clothes=stale.get("clothes", []), query=q, cached=True, stale=True)
+        return jsonify(clothes=stale.get("clothes", []), query=q, brand=brand, cached=True, stale=True)
     return jsonify(clothes=[], query=q,
                    note="검색 결과가 없어요. 브랜드 이름을 한글로 넣어 보세요 (예: 룰루레몬, 아크네 스튜디오).")
 
