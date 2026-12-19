@@ -1562,7 +1562,7 @@
   .cl-min:active{background:var(--paper-2)}
   .cl-min.solid{background:var(--ink);border-color:var(--ink);color:var(--paper)}
   .cl-src{display:block;font-size:9px;letter-spacing:.04em;color:var(--ink-3);margin-top:2px}
-  .cl-hint{font-size:9.5px;line-height:1.5;color:var(--ink-3);margin:-6px 0 10px;letter-spacing:.01em}
+  .cl-hint{font-size:9.5px;line-height:1.5;color:var(--ink-3);margin:8px 2px 10px;letter-spacing:.01em}
   /* 옷장 검색 — 브랜드 + 상세 검색어 두 칸 */
   .bsearch-row.cl-2col{gap:8px}
   .bsearch-row.cl-2col .bs-input{border-bottom:1px solid var(--line-2);padding:7px 2px}
@@ -2158,58 +2158,69 @@
   html.wide .stage.bed-phone{transform:scale(1.04) translate(1.4%,-.6%)}
   html.wide .bed-quote,html.wide .bed-phone-ui,html.wide .bed-handle,html.wide .bed-bar{display:none !important}
   .bed-mood{display:none}
+  /* 맥북 와이드 침실 무드 — 반투명 박스 없이 밤 침실(창가 야경·침대·반려동물) 위에
+     세리프 문구와 하단 미니멀 컨트롤만 은은하게 띄운다. 가독성용 옅은 비네팅·그라데이션만 허용. */
   html.wide .bed-mood{
-    display:flex;position:absolute;inset:0;z-index:6;align-items:center;justify-content:center;
-    padding:24px;pointer-events:none;opacity:0;
-    background:radial-gradient(52% 56% at 50% 46%, rgba(5,6,16,.60) 0%, rgba(5,6,16,.26) 58%, rgba(5,6,16,.02) 100%);
+    display:block;position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;
+    background:
+      radial-gradient(36% 30% at 66% 31%, rgba(4,6,18,.50) 0%, rgba(4,6,18,.22) 55%, rgba(4,6,18,0) 82%),
+      linear-gradient(180deg, rgba(4,6,18,.34) 0%, rgba(4,6,18,0) 16%, rgba(4,6,18,0) 60%, rgba(4,6,18,.66) 100%);
     transition:opacity .8s ease;
   }
   html.wide .bed-mood.on{opacity:1;pointer-events:auto}
-  .bm-card{
-    width:min(760px,72vw);padding:44px 58px 30px;border-radius:26px;text-align:center;position:relative;
-    background:linear-gradient(180deg, rgba(20,18,34,.76) 0%, rgba(11,11,22,.82) 100%);
-    border:1px solid rgba(255,241,222,.13);
-    box-shadow:0 42px 96px -30px rgba(0,0,0,.86), inset 0 1px 0 rgba(255,255,255,.07);
-    -webkit-backdrop-filter:blur(16px) saturate(1.05);backdrop-filter:blur(16px) saturate(1.05);
-  }
-  .bm-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:rgba(255,226,186,.56);margin:0 0 22px}
-  .bm-quote{min-height:196px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 8px;transition:opacity .3s ease}
+  .bm-card{position:absolute;inset:0;width:auto;margin:0;padding:0;border:0;border-radius:0;text-align:center;
+    background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .bm-eyebrow{position:absolute;left:44%;right:10%;top:14.2%;margin:0;
+    font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:rgba(255,226,186,.62);
+    text-shadow:0 1px 12px rgba(2,3,10,.85)}
+  .bm-quote{position:absolute;left:44%;right:10%;top:18.6%;min-height:0;padding:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    transition:opacity .3s ease;z-index:1}
   .bm-quote.bm-out{opacity:0}
-  .bm-text{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.82;letter-spacing:-.004em;
-    color:#f1e9db;word-break:keep-all;text-shadow:0 2px 18px rgba(2,3,10,.7);white-space:pre-wrap;margin:0}
-  .bm-text .ln{display:block}
-  .bm-src{margin:20px 0 0;font-family:var(--sans);font-size:13px;letter-spacing:.14em;color:rgba(214,210,202,.56);word-break:keep-all}
+  .bm-text{width:100%;font-family:var(--serif);font-weight:400;font-size:29px;line-height:1.8;letter-spacing:-.004em;
+    color:#f4eee2;word-break:keep-all;margin:0;
+    text-shadow:0 2px 20px rgba(2,3,10,.92),0 1px 4px rgba(2,3,10,.75)}
+  .bm-text .ln{display:block;white-space:pre;min-height:1.04em}
+  .bm-text.wrapped .ln{white-space:pre-wrap;overflow-wrap:break-word}
+  .bm-src{margin:18px 0 0;font-family:var(--sans);font-size:13px;letter-spacing:.16em;
+    color:rgba(232,226,214,.70);word-break:keep-all;text-shadow:0 1px 12px rgba(2,3,10,.85)}
   .bm-src.empty{letter-spacing:.04em}
-  .bm-cats{display:flex;justify-content:center;gap:8px;margin:24px 0 0;flex-wrap:wrap}
+  .bm-cats{position:absolute;left:0;right:0;bottom:calc(116px + env(safe-area-inset-bottom));margin:0;padding:0 24px;
+    display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
   .bm-cats button{
-    appearance:none;cursor:pointer;padding:8px 16px;border-radius:999px;
-    border:1px solid rgba(255,241,222,.16);background:rgba(255,241,222,.04);
-    color:rgba(255,240,222,.60);font-family:var(--sans);font-size:12.5px;font-weight:500;letter-spacing:.04em;
+    appearance:none;cursor:pointer;padding:7px 15px;border-radius:999px;
+    border:1px solid rgba(255,241,222,.15);background:rgba(10,10,22,.24);
+    color:rgba(255,240,222,.66);font-family:var(--sans);font-size:12px;font-weight:500;letter-spacing:.04em;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
     transition:background .2s ease,color .2s ease,border-color .2s ease;-webkit-tap-highlight-color:transparent;
   }
   .bm-cats button small{opacity:.56;font-size:11px;margin-left:5px;letter-spacing:0}
-  .bm-cats button:hover{background:rgba(255,241,222,.10);color:#fff5e6}
-  .bm-cats button.on{background:rgba(255,214,150,.92);border-color:rgba(255,214,150,.92);color:#231a10}
-  .bm-cats button.on small{opacity:.66}
+  .bm-cats button:hover{background:rgba(255,241,222,.14);color:#fff5e6}
+  .bm-cats button.on{background:rgba(255,214,150,.20);border-color:rgba(255,214,150,.56);color:#ffe9c8}
+  .bm-cats button.on small{opacity:.72}
   .bm-cats button.empty{opacity:.42}
-  .bm-nav{display:flex;align-items:center;justify-content:center;gap:22px;margin:24px 0 0}
+  .bm-nav{position:absolute;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));margin:0;
+    display:flex;align-items:center;justify-content:center;gap:24px}
   .bm-arrow{
-    appearance:none;cursor:pointer;width:46px;height:46px;border-radius:50%;
-    border:1px solid rgba(255,241,222,.18);background:rgba(12,9,6,.36);color:rgba(255,241,222,.86);
-    font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;
+    appearance:none;cursor:pointer;width:40px;height:40px;border-radius:50%;
+    border:1px solid rgba(255,241,222,.20);background:rgba(10,10,22,.26);color:rgba(255,241,222,.88);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;
     transition:background .2s ease,transform .2s ease,opacity .2s ease;-webkit-tap-highlight-color:transparent;
   }
-  .bm-arrow:hover{background:rgba(44,32,20,.78);transform:scale(1.06)}
-  .bm-arrow:disabled{opacity:.25;cursor:default;transform:none}
-  .bm-count{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:rgba(255,241,222,.46);min-width:64px}
-  .bm-acts{display:flex;justify-content:center;align-items:center;gap:22px;margin:22px 0 0;padding-top:18px;border-top:1px solid rgba(255,241,222,.09)}
+  .bm-arrow:hover{background:rgba(44,32,20,.72);transform:scale(1.06)}
+  .bm-arrow:disabled{opacity:.28;cursor:default;transform:none}
+  .bm-count{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:rgba(255,241,222,.62);min-width:64px;
+    text-shadow:0 1px 10px rgba(0,0,0,.7)}
+  .bm-acts{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));margin:0;padding:0;border:0;
+    display:flex;justify-content:center;align-items:center;gap:30px}
   .bm-acts button{
     appearance:none;border:0;background:transparent;cursor:pointer;padding:6px 4px;
-    font-family:var(--sans);font-size:13px;font-weight:500;letter-spacing:.14em;color:rgba(255,241,222,.58);
-    transition:color .2s ease;-webkit-tap-highlight-color:transparent;
+    font-family:var(--sans);font-size:12.5px;font-weight:500;letter-spacing:.16em;color:rgba(255,241,222,.64);
+    text-shadow:0 1px 10px rgba(0,0,0,.8);transition:color .2s ease;-webkit-tap-highlight-color:transparent;
   }
   .bm-acts button:hover{color:#fff5e6}
-  .bm-acts button.bm-close{color:rgba(255,226,186,.82)}
+  .bm-acts button.bm-close{color:rgba(255,226,186,.88)}
 
   /* --- 와이드 방 핫스팟 좌표 (1344×756 기준) --- */
   html.wide .hs-shelf{left:14.8%;top:6.5%;width:13.2%;height:59%}
@@ -2281,16 +2292,48 @@
   html.wide .grab{display:none}
   html.wide .wd-sheet > .sheet-head{top:-22px;padding-top:22px;margin-top:-22px}
   html.wide .pl-sheet,html.wide #setSheet .sheet{max-width:680px;width:min(680px,100%)}
+  /* 설정 시트 — 맨 아래 설명 줄까지 여유 있게 보이도록 하단 여백을 넉넉히 (폰·맥북 공통) */
+  #setSheet .sheet{padding-bottom:calc(38px + env(safe-area-inset-bottom))}
+  html.wide #setSheet .sheet{padding-bottom:52px}
+  html.wide #setSheet .set-row{padding-top:12px;padding-bottom:12px}
+  html.wide #setSheet .set-row:first-of-type{padding-top:4px}
+  html.wide #setSheet .set-row:last-of-type{padding-bottom:12px}
 
-  /* 기록 페이지 — 넓은 화면에 맞춰 폭·그리드·여백을 늘린다 */
-  html.wide .page{max-width:1060px;padding:calc(78px + env(safe-area-inset-top)) 36px calc(110px + env(safe-area-inset-bottom))}
-  html.wide .page-head h1{font-size:24px}
-  html.wide .grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:34px 24px}
+  /* 기록 페이지 — 맥북·데스크톱에서는 종이 결 배경 위에 본문을 가운데로 정돈한다 */
+  html.wide body:not(.on-room){
+    background:
+      radial-gradient(95% 62% at 50% -14%, rgba(255,251,242,.62), rgba(255,251,242,0) 62%),
+      radial-gradient(72% 52% at 50% 114%, rgba(160,106,56,.13), rgba(160,106,56,0) 72%),
+      var(--paper);
+    background-attachment:fixed;
+  }
+  @media (prefers-color-scheme: dark){
+    html.wide body:not(.on-room){
+      background:
+        radial-gradient(95% 62% at 50% -14%, rgba(255,236,200,.07), rgba(255,236,200,0) 62%),
+        radial-gradient(72% 52% at 50% 114%, rgba(200,154,91,.07), rgba(200,154,91,0) 72%),
+        var(--paper);
+      background-attachment:fixed;
+    }
+  }
+  html.wide .view:not(#view-room) .page{
+    max-width:1040px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+    padding:calc(92px + env(safe-area-inset-top)) 40px calc(92px + env(safe-area-inset-bottom));
+  }
+  html.wide .page-head{margin:0 0 30px;gap:14px}
+  html.wide .page-head h1{font-size:26px;letter-spacing:-.01em}
+  html.wide .page-head .ph-crumb{font-size:13px}
+  html.wide .grid{display:flex;flex-wrap:wrap;justify-content:center;gap:46px 30px;margin-top:6px}
+  html.wide .grid > *{flex:0 0 calc((100% - 90px) / 4);width:calc((100% - 90px) / 4);min-width:0}
+  html.wide .cell-t{font-size:15px;margin-top:13px}
+  html.wide .cell-s{font-size:12px;margin-top:4px}
   html.wide .al-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
-  html.wide .rc-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px;align-items:start}
+  html.wide .rc-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 26px;align-items:start}
   html.wide .wo-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 30px}
   html.wide .qfeed{column-count:2;column-gap:38px}
   html.wide .qfeed .q,html.wide .qfeed .month{break-inside:avoid;-webkit-column-break-inside:avoid}
+  html.wide .view .empty,html.wide .view .wd-empty{text-align:center;padding:42px 0 22px}
+  html.wide .view .empty p{margin:0 auto}
 
   /* 와이드 거실 게시판 — 3구역을 가로로 나란히 놓는 1960×1180 보드 (좌표는 JS bdDims/bdGeoOf) */
   html.wide .bd-string,html.wide .bd-deco{display:none}
@@ -3301,7 +3344,9 @@
     var on = onTracks(), i, c;
     /* 켜 둔 곡이 하나도 없으면 재생할 것이 없으니 기본 혼자 방 */
     if(!on.length) return '';
-    if(bgm.idx >= 0 && trackOn(bgm.idx)){
+    /* ▶로 바로 틀었거나 듣다 멈춘 곡이 있으면 — 그 곡이 체크(켜 둔 곡)되어 있지 않아도
+       소파에는 지금 곡의 뮤지션이 앉는다 (예: 체크 안 된 HAGG 곡을 ▶로 틀면 해그가 앉음) */
+    if(bgm.idx >= 0){
       c = TRACKS[bgm.idx];
       if(c && ROOM_IMG[c.room || c.kind]) return c.room || c.kind;
     }
@@ -4336,7 +4381,7 @@
       '<div class="bm-card" role="group" aria-label="침실 문구">' +
         '<p class="bm-eyebrow" id="bmEyebrow">MAZT · 밤</p>' +
         '<div class="bm-quote" id="bmQuote">' +
-          '<p class="bm-text" id="bmText"></p>' +
+          '<p class="bm-text" id="bmText" data-max="28" data-min="19"></p>' +
           '<p class="bm-src" id="bmSrc"></p>' +
         '</div>' +
         '<div class="bm-cats" id="bmCats"></div>' +
@@ -6739,7 +6784,7 @@
         '</div>' +
         tools + body +
       '</div>';
-    setBrand('앨범', true);
+    setBrand('MAZT', false);
   }
 
   /* 사진 한 장 보기 — 앨범은 폴더를 쓰지 않으므로 폴더 고르는 줄은 숨긴다 */
@@ -7190,7 +7235,7 @@
         (all.length ? collSearchHTML(kind) : '') +
         body +
       '</div>';
-    setBrand(head.t, true);
+    setBrand('MAZT', false);
   }
   /* 서랍 검색 실행 — 화면을 다시 그리고 입력칸에 그대로 초점을 둔다 */
   function collGo(){
@@ -7541,7 +7586,7 @@
 
     bindDetail(item, kind);
     rafFit($('#view-detail'));
-    setBrand(kind === 'book' ? '책' : kind === 'lp' ? '음악' : '영상', true);
+    setBrand('MAZT', false);
   }
 
   var pending = {fn:null, t:null};
@@ -7650,7 +7695,7 @@
       '</div>';
 
     rafFit($('#view-quotes'));
-    setBrand('문구 모음', true);
+    setBrand('MAZT', false);
   }
 
   /* ================= copy / image card ================= */
@@ -11397,7 +11442,7 @@
           : '') +
         recipeListHTML() +
       '</div>';
-    setBrand('레시피북', true);
+    setBrand('MAZT', false);
   }
   function paintRecipeList(){
     if(state.view === 'recipes'){ renderRecipes(); return; }
@@ -11804,6 +11849,7 @@
         var lines = String(quoteDisplayText(q) || '').split(/\r?\n/);
         tx.innerHTML = lines.map(function(l){ return '<span class="ln">' + esc(l) + '</span>'; }).join('');
         tx.style.opacity = '';
+        fitText(tx);
       }
     }
     if(srcEl){
@@ -12723,7 +12769,7 @@
         woPRHTML() +
         woListHTML() +
       '</div>';
-    setBrand('운동 기록장', true);
+    setBrand('MAZT', false);
   }
   function openWorkouts(){
     if(navGuard()) return;
