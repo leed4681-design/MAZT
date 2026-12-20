@@ -75,8 +75,9 @@ ALLOWED_HOSTS = {
     "thumb.wikimedia.org",
     "image.tmdb.org",
     "search1.kakaocdn.net",
-    # 옷장 제품 검색 — 무신사 · 다음 쇼핑 썸네일
+    # 옷장 제품 검색 — 무신사 · 29CM · 다음 쇼핑 썸네일
     "image.msscdn.net",
+    "img.29cm.co.kr",
     "search1.daumcdn.net",
 }
 
@@ -896,6 +897,10 @@ def load():
 # 제품명 · 브랜드 · 가격 · 썸네일을 돌려준다. 썸네일은 cover-proxy 로 한 번 받아 두고
 # 있는 옷에 담을 때는 cover-data 로 dataURL 로 바꿔 iOS 에서도 깨지지 않게 한다.
 MUSINSA_SEARCH = "https://www.musinsa.com/search/goods?keyword="
+MUSINSA_API = "https://api.musinsa.com/api2/dp/v2/plp/goods"
+CM29_SEARCH = "https://search-api.29cm.co.kr/api/v4/products"
+CM29_IMAGE_BASE = "https://img.29cm.co.kr"
+CM29_PRODUCT_BASE = "https://www.29cm.co.kr/products/"
 DAUM_TOT = "https://search.daum.net/search?w=tot&q="
 BING_SEARCH = "https://www.bing.com/search?q="
 CLOTHES_MAX = 24
@@ -1000,8 +1005,8 @@ def _brand_match(row, keys):
 # 성별 표기 — 제목·브랜드에 여성/남성 전용 표시가 있으면 골라낸다 (남녀공용·유니섹스는 유지)
 CLOTHES_FEMALE_KOR_RE = re.compile(r"여성|우먼|우먼스|레이디|레이디스|\(여\)|\[여\]")
 CLOTHES_MALE_KOR_RE = re.compile(r"남성|맨즈|\(남\)|\[남\]")
-CLOTHES_FEMALE_LAT_RE = re.compile(r"(?<![A-Za-z])(?:WMNS|WOMEN(?:'S|S)?|WOMAN(?:'S|S)?|LADIES)(?![A-Za-z])|(?<![A-Za-z])W(?=\s|[-/])")
-CLOTHES_MALE_LAT_RE = re.compile(r"(?<![A-Za-z])MEN(?:'S|S)?(?![A-Za-z])|(?<![A-Za-z])M(?=\s|[-/])")
+CLOTHES_FEMALE_LAT_RE = re.compile(r"(?<![A-Za-z])(?:WMNS|WOMEN(?:'S|S)?|WOMAN(?:'S|S)?|LADIES)(?![A-Za-z])|(?<![A-Za-z])W(?=\s|[-/])|\((?:W|F)\)")
+CLOTHES_MALE_LAT_RE = re.compile(r"(?<![A-Za-z])MEN(?:'S|S)?(?![A-Za-z])|(?<![A-Za-z])M(?=\s|[-/])|\(M\)")
 
 # 검색어 안에 브랜드가 들어 있으면 그 브랜드를 뽑아 낸다 (예: ‘아크네 니트’ → 아크네)
 # 흔한 브랜드 이름 목록은 제목 앞머리 브랜드 추출에도 쓴다 (긴 이름부터 맞춘다)
@@ -1167,9 +1172,76 @@ def _cloth_row(title, brand, price, thumb, link, cat, source, label):
     }
 
 
+def _musinsa_api_clothes(q, gender=""):
+    """무신사 PLP 검색 API(v2) — 로그인 없이 JSON 으로 상품 목록을 바로 받는다.
+    gender 가 ‘M’/‘F’ 면 gf=M/F, 전체는 gf=A. 실패하면 빈 목록(→ HTML 폴백)."""
+    try:
+        resp = requests.get(
+            MUSINSA_API,
+            params={
+                "gf": gender if gender in ("M", "F") else "A",
+                "keyword": q,
+                "sortCode": "POPULAR",
+                "isUsed": "false",
+                "page": 1,
+                "size": 60,
+                "caller": "SEARCH",
+            },
+            headers={
+                "User-Agent": DESKTOP_UA,
+                "Accept": "application/json, text/plain, */*",
+                "Accept-Language": "ko-KR,ko;q=0.9",
+                "Referer": "https://www.musinsa.com/",
+                "Origin": "https://www.musinsa.com",
+            },
+            timeout=TIMEOUT,
+        )
+        if resp.status_code != 200:
+            return []
+        payload = resp.json()
+    except (requests.RequestException, ValueError):
+        return []
+    items = ((payload.get("data") or {}).get("list")) or []
+    if not isinstance(items, list):
+        return []
+
+    beauty_query = any(w in q for w in BEAUTY_WORDS)
+    rows = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        cat1 = it.get("displayCategoryDepth1Name") or ""
+        if "뷰티" in cat1 and not beauty_query:
+            continue
+        title = it.get("goodsName") or ""
+        brand = it.get("brandName") or it.get("brand") or ""
+        price = it.get("finalPrice") or it.get("price") or it.get("normalPrice") or 0
+        thumb = it.get("thumbnail") or ""
+        if not thumb:
+            continue
+        link = it.get("goodsLinkUrl") or ""
+        if not link and it.get("goodsNo"):
+            link = "https://www.musinsa.com/products/%s" % it.get("goodsNo")
+        cat = _cloth_cat(cat1, it.get("displayCategoryDepth2Name"),
+                         it.get("displayCategoryDepth3Name"),
+                         it.get("displayCategoryDepth4Name"), title)
+        row = _cloth_row(title, brand, price, thumb, link, cat, "musinsa", "무신사")
+        if row:
+            gtext = _clean(it.get("displayGenderText") or "")
+            if gtext:
+                row["gender"] = gtext
+            if _cloth_gender_hit(row, gender):
+                continue
+            rows.append(row)
+    return rows
+
+
 def _musinsa_clothes(q, gender=""):
-    """무신사 검색 결과(__NEXT_DATA__) — 국내·글로벌 패션 브랜드가 함께 들어 있다.
-    gender 가 ‘M’/‘F’ 면 무신사 성별 탭(gf=M/F)으로 남성/여성 상품만 받는다."""
+    """무신사 검색 결과 — PLP 검색 API(v2)를 먼저 쓰고, 막히면 예전 __NEXT_DATA__ HTML 로 폴백.
+    gender 가 ‘M’/‘F’ 면 무신사 성별(gf=M/F)으로 남성/여성 상품만 받는다."""
+    rows = _musinsa_api_clothes(q, gender=gender)
+    if rows:
+        return rows
     url = MUSINSA_SEARCH + quote(q)
     if gender in ("M", "F"):
         url += "&gf=" + gender
@@ -1230,6 +1302,97 @@ def _musinsa_clothes(q, gender=""):
             if _cloth_gender_hit(row, gender):
                 continue
             rows.append(row)
+    return rows
+
+
+# 29CM 카테고리 중 옷 검색과 무관한 비(非)패션 대분류 — 뷰티 검색어가 아니면 뺀다
+CM29_NON_FASHION_CATS = ("뷰티", "어스", "컬처", "푸드", "리빙", "홈", "도서", "음반", "반려", "키친", "가구", "조명")
+
+
+def _29cm_search_items(q, gender=""):
+    """29CM 공개 검색 API(v4) 호출 — 상품 item 목록을 그대로 돌려준다. 실패하면 None."""
+    params = {"keyword": q, "page": 1}
+    if gender in ("M", "F"):
+        params["gender"] = gender
+    try:
+        resp = requests.get(
+            CM29_SEARCH,
+            params=params,
+            headers={
+                "User-Agent": DESKTOP_UA,
+                "Accept": "application/json",
+                "Accept-Language": "ko-KR,ko;q=0.9",
+                "Referer": "https://www.29cm.co.kr/",
+            },
+            timeout=TIMEOUT,
+        )
+        if resp.status_code != 200:
+            return None
+        payload = resp.json()
+    except (requests.RequestException, ValueError):
+        return None
+    items = payload.get("data")
+    if not isinstance(items, list):
+        return None
+    return items
+
+
+def _29cm_clothes(q, gender="", items=None):
+    """29CM 공개 검색 API(v4) — 로그인 없이 JSON 으로 상품 목록을 받는다.
+    imageUrl 은 ‘/item/...’ 같은 상대 경로라 img.29cm.co.kr 을 붙이고, 상품 링크는
+    https://www.29cm.co.kr/products/<itemNo> 로 만든다.
+    gender 가 ‘M’/‘F’ 면 29CM 성별 필터(gender=M/F)로 남성/여성 상품만 받는다."""
+    if items is None:
+        items = _29cm_search_items(q, gender=gender)
+    if not items:
+        return []
+
+    beauty_query = any(w in q for w in BEAUTY_WORDS)
+    rows = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        title = _clean(it.get("itemName") or "")
+        if not title or len(title) < 2:
+            continue
+        cat_names = []
+        g_flags = set()
+        for c in it.get("frontCategoryInfo") or []:
+            if not isinstance(c, dict):
+                continue
+            lname = _clean(c.get("categoryLargeName") or "")
+            if lname:
+                cat_names.append(lname)
+                if "남성" in lname:
+                    g_flags.add("M")
+                elif "여성" in lname or "우먼" in lname:
+                    g_flags.add("F")
+        if cat_names and not beauty_query and all(
+                any(bad in n for bad in CM29_NON_FASHION_CATS) for n in cat_names):
+            continue      # 뷰티·도서·리빙 등 옷이 아닌 상품만 있는 결과는 뺀다
+        img = it.get("imageUrl") or ""
+        if img and not img.startswith("http"):
+            img = CM29_IMAGE_BASE + (img if img.startswith("/") else "/" + img)
+        if not img:
+            continue
+        sale = it.get("saleInfoV2") or {}
+        price = (it.get("lastSalePrice") or sale.get("totalSellPrice")
+                 or sale.get("sellPrice") or it.get("consumerPrice") or 0)
+        brand = it.get("frontBrandNameKor") or it.get("frontBrandNameEng") or ""
+        link = CM29_PRODUCT_BASE + str(it.get("itemNo") or "")
+        cat = _cloth_cat(" ".join(cat_names), title)
+        row = _cloth_row(title, brand, price, img, link, cat, "29cm", "29CM")
+        if not row:
+            continue
+        if g_flags == {"M"}:
+            row["gender"] = "남성"
+        elif g_flags == {"F"}:
+            row["gender"] = "여성"
+        if _cloth_gender_hit(row, gender):
+            continue
+        rows.append(row)
+        if len(rows) >= CLOTHES_MAX:
+            break
     return rows
 
 
@@ -1479,8 +1642,8 @@ def _cloth_rank(row, q, bkeys=None):
     return (tier, 0 if row.get("thumb") else 1, 0 if (bmatch or not bkeys) else 1, src)
 
 
-SOURCE_ORDER = ("musinsa", "daum", "ssf", "platform", "web")
-SOURCE_PRIORITY = {"musinsa": 0, "daum": 1, "ssf": 2, "platform": 3, "web": 4}
+SOURCE_ORDER = ("musinsa", "29cm", "daum", "ssf", "platform", "web")
+SOURCE_PRIORITY = {"musinsa": 0, "29cm": 1, "daum": 2, "ssf": 3, "platform": 4, "web": 5}
 
 
 def _spread_sources(pairs):
@@ -1601,7 +1764,7 @@ def search_clothes():
     CLOTHES_RESULT_MAX(36)건만 돌려준다.
     gender=M/F 면 무신사는 gf=M/F 로 남성/여성 전용만 받고, 다른 소스(다음 쇼핑·SSF·
     플랫폼·웹) 결과에서도 반대 성별 표기가 붙은 상품은 걸러 낸다(남녀공용·유니섹스는 유지).
-    무신사(__NEXT_DATA__) · 다음 쇼핑 · SSF샵 → 국내 결과가 빈약하면
+    무신사(PLP 검색 API → __NEXT_DATA__ 폴백) · 29CM(공개 검색 API) · 다음 쇼핑 · SSF샵 → 국내 결과가 빈약하면
     29CM·W컨셉·네이버(site: 검색)와 글로벌 웹(Bing RSS/HTML)까지 넓히고,
     그래도 5건이 안 되면 브랜드 이름만으로 한 번 더 찾아 채운다.
     """
@@ -1616,7 +1779,7 @@ def search_clothes():
     if not q:
         return jsonify(clothes=[], error="empty query"), 400
 
-    key = _key("search", "clothes6", (q + "|" + brand + "|" + gender).lower())
+    key = _key("search", "clothes7", (q + "|" + brand + "|" + gender).lower())
     payload = _cache_read("search", key, SEARCH_TTL)
     if payload:
         cached_rows = payload.get("clothes", [])
@@ -1630,6 +1793,34 @@ def search_clothes():
 
     rows = []
     collect(_musinsa_clothes, q, gender=gender)
+    # 29CM 공개 검색 API — 검색어 전체로 0건일 때(예: ‘아크네 니트’ → 0건)만
+    # 첫 단어(브랜드)로 한 번 더 찾는다. 성별 필터로 지워진 경우엔 다시 부르지 않는다.
+    cm29_raw = None
+    try:
+        cm29_raw = _29cm_search_items(q, gender=gender)
+    except Exception:
+        cm29_raw = None
+    if cm29_raw:
+        try:
+            rows.extend(_29cm_clothes(q, gender=gender, items=cm29_raw))
+        except Exception:
+            pass
+    else:
+        q_bkeys = _brand_keys(brand) if brand else _query_brand_keys(q)
+        first_word = q.split()[0] if q.split() else q
+        for alt in (first_word, brand):
+            if not alt or alt == q:
+                continue
+            alt_rows = []
+            try:
+                alt_rows = _29cm_clothes(alt, gender=gender)
+            except Exception:
+                alt_rows = []
+            if q_bkeys:
+                alt_rows = [r for r in alt_rows if _brand_match(r, q_bkeys)]
+            if alt_rows:
+                rows.extend(alt_rows)
+                break
     collect(_daum_clothes, q, brand=brand, gender=gender)
     collect(_ssf_clothes, q, gender=gender)
 
@@ -1654,14 +1845,17 @@ def search_clothes():
     first_token = q.split()[0] if q.split() else q
     if first_token and first_token != q and thumbs() < 5:
         collect(_musinsa_clothes, first_token, gender=gender)
+        collect(_29cm_clothes, first_token, gender=gender)
         collect(_daum_clothes, first_token, brand=brand, gender=gender)
     # 브랜드 칸을 따로 줬으면 브랜드만으로도 한 번 더 (예: 브랜드 ‘룰루레몬’ + 상세 ‘ABC 조거’)
     if brand and brand != q and thumbs() < 8:
         collect(_musinsa_clothes, brand, gender=gender)
+        collect(_29cm_clothes, brand, gender=gender)
         collect(_daum_clothes, brand, brand=brand, gender=gender)
     # 상세어만으로도 한 번 더
     if detail and detail != q and thumbs() < 5:
         collect(_musinsa_clothes, detail, gender=gender)
+        collect(_29cm_clothes, detail, gender=gender)
         collect(_daum_clothes, detail, brand=brand, gender=gender)
 
     # 무신사 외 소스(다음·SSF·플랫폼·웹)에 섞인 반대 성별 상품을 걸러 낸다
