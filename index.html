@@ -1813,6 +1813,76 @@
   }
   .pal-go:active{opacity:.65}
   @media (max-width:360px){ .pal-go{font-size:10.5px;padding:6px 8px} .pal-match{font-size:10.5px} }
+
+  /* 색조합 2027 윈터 룩북 — 카드 하단 남/여 룩 버튼 + 펼침 패널 + 확대 라이트박스 */
+  .pal-look-row{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    margin:2px 0 10px;padding-top:9px;border-top:1px dashed var(--line);
+  }
+  .pal-look-label{font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--pal-muted);text-transform:uppercase;line-height:1.3}
+  .pal-look-label em{font-style:normal}
+  .pal-look-btns{display:flex;gap:6px;flex:0 0 auto}
+  .pal-look-btn{
+    appearance:none;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);
+    font-family:var(--sans);font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:999px;
+    cursor:pointer;white-space:nowrap;line-height:1.2;-webkit-tap-highlight-color:transparent;
+    transition:background .15s ease,color .15s ease,border-color .15s ease;
+  }
+  .pal-look-btn:active{opacity:.65}
+  .pal-look-btn.on{background:var(--pal-green);border-color:var(--pal-green);color:#fff}
+  .pal-look-panel{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 10px}
+  .pal-look-panel.two{grid-template-columns:1fr 1fr;align-items:start}
+  .pal-look-fig{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow:0 8px 20px -16px rgba(40,25,10,.45)}
+  .pal-look-imgbtn{
+    display:block;width:100%;padding:0;border:0;background:#fff;cursor:zoom-in;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pal-look-imgbtn img{display:block;width:100%;height:auto}
+  .pal-look-panel:not(.two) .pal-look-imgbtn{display:flex;justify-content:center;background:#fff}
+  .pal-look-panel:not(.two) .pal-look-imgbtn img{width:auto;max-width:100%;max-height:min(58vh,620px)}
+  .pal-look-fig figcaption{
+    display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;padding:7px 9px 8px;
+    border-top:1px solid var(--line);background:var(--paper-2);
+    font-size:10.5px;color:var(--ink-2);line-height:1.3;
+  }
+  .pal-look-fig figcaption b{font-weight:700;color:var(--ink)}
+  .pal-look-fig figcaption span{font-size:9.5px;letter-spacing:.08em;font-weight:600;color:var(--pal-muted)}
+  .pal-look-fig figcaption i{font-style:normal;margin-left:auto;font-size:9.5px;color:var(--ink-3);white-space:nowrap}
+  @media (max-width:360px){ .pal-look-btn{font-size:10.5px;padding:5px 8px} .pal-look-label{font-size:9px} }
+  /* 확대 라이트박스 */
+  .pal-look-lb{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}
+  .pal-look-lb[hidden]{display:none}
+  .pal-look-lb-bd{position:absolute;inset:0;background:rgba(16,10,5,.72);opacity:0;transition:opacity .2s ease}
+  .pal-look-lb.open .pal-look-lb-bd{opacity:1}
+  .pal-look-lb-card{
+    position:relative;width:min(560px,100%);max-height:94vh;max-height:94svh;overflow-y:auto;
+    background:var(--card);border-radius:20px;padding:12px 14px 14px;
+    box-shadow:0 30px 80px -26px rgba(0,0,0,.8);
+    transform:translateY(12px) scale(.98);opacity:0;transition:transform .22s ease,opacity .2s ease;
+  }
+  .pal-look-lb.open .pal-look-lb-card{transform:none;opacity:1}
+  .pal-look-lb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .pal-look-lb-t{flex:1 1 auto;font-family:var(--serif);font-size:15px;font-weight:500;color:var(--ink);line-height:1.35;min-width:0}
+  .pal-look-lb-head .btn{flex:0 0 auto;white-space:nowrap}
+  .pal-look-lb-body{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;justify-content:center}
+  .pal-look-lb-body img{display:block;width:auto;max-width:100%;max-height:70vh;height:auto}
+  .pal-look-lb-foot{display:flex;flex-direction:column;gap:8px;margin-top:9px}
+  .pal-look-lb-cols{display:flex;flex-wrap:wrap;gap:5px}
+  .pal-look-lb-col{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:600;color:var(--ink-2);
+    background:var(--paper-2);border:1px solid var(--line);border-radius:999px;padding:3px 8px 3px 4px}
+  .pal-look-lb-col i{width:12px;height:12px;border-radius:50%;border:1px solid rgba(0,0,0,.14);flex:0 0 auto}
+  .pal-look-lb-sw{display:flex;gap:6px}
+  .pal-look-lb-sw button{
+    flex:1 1 0;appearance:none;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);
+    font-family:var(--sans);font-size:11.5px;font-weight:600;padding:8px 10px;border-radius:10px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pal-look-lb-sw button[hidden]{display:none}
+  .pal-look-lb-sw button.on{background:var(--pal-green);border-color:var(--pal-green);color:#fff}
+  @media (min-width:900px){
+    .pal-look-lb-card{width:min(600px,100%)}
+  }
   /* 내 색조합 폼 */
   .pal-form-rows{display:flex;flex-direction:column;gap:8px;margin-top:2px}
   .pal-frow{display:flex;align-items:center;gap:7px}
@@ -3333,6 +3403,25 @@
   </div>
 </div>
 
+<!-- 색조합 룩북 확대 라이트박스 -->
+<div class="pal-look-lb" id="palLookLb" hidden role="dialog" aria-modal="true" aria-labelledby="palLookLbCap">
+  <div class="pal-look-lb-bd" data-act="pal-look-lb-close"></div>
+  <div class="pal-look-lb-card">
+    <div class="pal-look-lb-head">
+      <span class="pal-look-lb-t" id="palLookLbCap"></span>
+      <button type="button" class="btn" data-act="pal-look-lb-close">닫기</button>
+    </div>
+    <div class="pal-look-lb-body"><img id="palLookLbImg" alt=""></div>
+    <div class="pal-look-lb-foot">
+      <div class="pal-look-lb-cols" id="palLookLbCols"></div>
+      <div class="pal-look-lb-sw" id="palLookLbSw">
+        <button type="button" data-act="pal-look-lb-g" data-g="m" aria-pressed="false">👔 남자 룩</button>
+        <button type="button" data-act="pal-look-lb-g" data-g="w" aria-pressed="false">👗 여자 룩</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- 옷 한 벌 상세 · 새 옷 -->
 <div class="sheet-wrap" id="wearSheet" hidden>
   <div class="sheet-backdrop" data-act="close-wear"></div>
@@ -3808,6 +3897,7 @@
     paletteColsOpen:false,
     paletteEditId:null,
     palRowActive:0,
+    palLook:null,
     /* 레시피북 */
     recipeQ:'',
     recipeId:null,
@@ -5085,7 +5175,7 @@
   var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym', dressroom:'dressing room'};
   /* 드레스룸 시안 B(확정) — 우드 벽면 옷장(왼쪽·가운데) + 우측 창가 화장대·향수 트레이 */
   var DRESS_LAYOUT = 'b';
-  var ASSET_VER = '?v=20261220c';
+  var ASSET_VER = '?v=20261221a';
   function asset(src){
     if(window.__MAZT_FILE__ || String(src).indexOf('data:') === 0) return src;
     return src + ASSET_VER;
@@ -10729,6 +10819,140 @@
   ];
   var PAL_SEC_ORDER = ['custom', 'classic', 'mood', 'ton', 'tin', 'fresh'];
   var PAL_SEC_LABEL = {custom:'내 색조합', classic:'클래식', mood:'무드', ton:'톤온톤', tin:'톤인톤', fresh:'⚡ 신선한 한 끗'};
+  /* 색조합 130종 2027 윈터 룩북 — 색조합 id 마다 남자(m)·여자(w) 대표 스타일 이름.
+     이미지가 아직 없는 칸은 null 로 두어 버튼을 숨긴다 (assets/palettes/{id}_{m,w}.webp). */
+  var PAL_LOOK = {
+    'cp_c1': {m:'MODERN CLASSIC', w:'MODERN TAILORED'},
+    'cp_c2': {m:'MODERN CLASSIC', w:'MODERN TAILORED'},
+    'cp_c3': {m:'MODERN CLASSIC', w:'MODERN TAILORED'},
+    'cp_c4': {m:'MODERN CLASSIC', w:'MODERN TAILORED'},
+    'cp_c5': {m:'MINIMAL MONOTONE', w:'MODERN TAILORED'},
+    'cp_c6': {m:'MODERN CLASSIC', w:'MODERN TAILORED'},
+    'cp_c7': {m:'MINIMAL MONOTONE', w:'QUIET LUXURY'},
+    'cp_c8': {m:'MODERN CLASSIC', w:'QUIET LUXURY'},
+    'cp_c9': {m:'MODERN CLASSIC', w:'QUIET LUXURY'},
+    'cp_c10': {m:'MODERN CLASSIC', w:'MODERN TAILORED'},
+    'cp_c11': {m:'MODERN CLASSIC', w:'MODERN TAILORED'},
+    'cp_c12': {m:'MODERN CLASSIC', w:'QUIET LUXURY'},
+    'cp_c13': {m:'MODERN CLASSIC', w:'QUIET LUXURY'},
+    'cp_c14': {m:'MINIMAL MONOTONE', w:'MODERN TAILORED'},
+    'cp_c15': {m:'MODERN CLASSIC', w:'MODERN TAILORED'},
+    'cp_c16': {m:'MODERN CLASSIC', w:'MODERN TAILORED'},
+    'cp_c17': {m:'MODERN CLASSIC', w:'QUIET LUXURY'},
+    'cp_c18': {m:'MODERN CLASSIC', w:'MODERN TAILORED'},
+    'cp_c19': {m:'MODERN CLASSIC', w:'QUIET LUXURY'},
+    'cp_c20': {m:'MODERN CLASSIC', w:'QUIET LUXURY'},
+    'cp_c21': {m:'MODERN CLASSIC', w:'QUIET LUXURY'},
+    'cp_c22': {m:'MODERN CLASSIC', w:'MODERN TAILORED'},
+    'cp_c23': {m:'MODERN CLASSIC', w:'QUIET LUXURY'},
+    'cp_c24': {m:'MODERN CLASSIC', w:'MODERN TAILORED'},
+    'cp_c25': {m:'MODERN CLASSIC', w:'QUIET LUXURY'},
+    'cp_m1': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m2': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m3': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m4': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_m5': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m6': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m7': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m8': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m9': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m10': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m11': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_m12': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m13': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_m14': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m15': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_m16': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_m17': {m:'MINIMAL MONOTONE', w:'MODERN TAILORED'},
+    'cp_m18': {m:'MINIMAL MONOTONE', w:'QUIET LUXURY'},
+    'cp_m19': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m20': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m21': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_m22': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_m23': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_m24': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_m25': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_t1': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_t2': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_t3': {m:'MINIMAL MONOTONE', w:'QUIET LUXURY'},
+    'cp_t4': {m:'MINIMAL MONOTONE', w:'MODERN TAILORED'},
+    'cp_t5': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_t6': {m:'MINIMAL MONOTONE', w:'MODERN TAILORED'},
+    'cp_t7': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_t8': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_t9': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_t10': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_t11': {m:'MINIMAL MONOTONE', w:'QUIET LUXURY'},
+    'cp_t12': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_t13': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_t14': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_t15': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_t16': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_t17': {m:'MINIMAL MONOTONE', w:'QUIET LUXURY'},
+    'cp_t18': {m:'MINIMAL MONOTONE', w:'QUIET LUXURY'},
+    'cp_t19': {m:'MINIMAL MONOTONE', w:'QUIET LUXURY'},
+    'cp_t20': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_t21': {m:'MINIMAL MONOTONE', w:'QUIET LUXURY'},
+    'cp_t22': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_t23': {m:'SOFT CITY BOY', w:'QUIET LUXURY'},
+    'cp_t24': {m:'SOFT CITY BOY', w:'EFFORTLESS CHIC'},
+    'cp_n1': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_n2': {m:'MINIMAL MONOTONE', w:'QUIET LUXURY'},
+    'cp_n3': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_n4': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_n5': {m:'WINTER ATHLEISURE', w:'WINTER CASUAL'},
+    'cp_n6': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_n7': {m:'MINIMAL MONOTONE', w:'QUIET LUXURY'},
+    'cp_n8': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_n9': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_n10': {m:'MINIMAL MONOTONE', w:'QUIET LUXURY'},
+    'cp_n11': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_n12': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_n13': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_n14': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_n15': {m:'WINTER ATHLEISURE', w:'WINTER CASUAL'},
+    'cp_n16': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_n17': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_n18': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_n19': {m:'WINTER ATHLEISURE', w:'EFFORTLESS CHIC'},
+    'cp_n20': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_n21': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_n22': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_n23': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_n24': {m:'WINTER ATHLEISURE', w:'WINTER CASUAL'},
+    'cp_f1': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_f2': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_f3': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_f4': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_f5': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_f6': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_f7': {m:'MINIMAL MONOTONE', w:'QUIET LUXURY'},
+    'cp_f8': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_f9': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_f10': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_f11': {m:'WINTER CASUAL', w:'WINTER CASUAL'},
+    'cp_f12': {m:'WINTER ATHLEISURE', w:'WINTER CASUAL'},
+    'cp_f13': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_f14': {m:'WINTER ATHLEISURE', w:'WINTER ATHLEISURE'},
+    'cp_f15': {m:'WINTER CASUAL', w:null},
+    'cp_f16': {m:null, w:null},
+    'cp_f17': {m:null, w:null},
+    'cp_f18': {m:null, w:null},
+    'cp_f19': {m:null, w:null},
+    'cp_f20': {m:null, w:null},
+    'cp_f21': {m:null, w:null},
+    'cp_f22': {m:null, w:null},
+    'cp_f23': {m:null, w:null},
+    'cp_f24': {m:null, w:null},
+    'cp_f25': {m:null, w:null},
+    'cp_f26': {m:null, w:null},
+    'cp_f27': {m:null, w:null},
+    'cp_f28': {m:null, w:null},
+    'cp_f29': {m:null, w:null},
+    'cp_f30': {m:null, w:null},
+    'cp_f31': {m:null, w:null},
+    'cp_f32': {m:null, w:null}
+  };
   var BASE_PALETTES = [
     /* ---- 클래식 25 ---- */
     {id:'cp_c1', cat:'classic', colorKeys:['navy', 'camel', 'white'], title:'네이비 × 카멜 × 화이트', matchLabel:'네이비·카멜',
@@ -11542,6 +11766,7 @@
     if(!box) return;
     var list = paletteVisibleList();
     box.innerHTML = palListHTML(list);
+    palLookSync(false);
     var active = palQueryTokens().length || palColorLabel() !== '' || ((state.paletteFilter || 'all') !== 'all');
     var hit = $('#palHit');
     if(hit){
@@ -11677,6 +11902,7 @@
       '<div class="pal-swatches" role="img" aria-label="' + esc(aria) + '">' + sw + '</div>' +
       (roles ? '<div class="pal-roles">' + roles + '</div>' : '') +
       (p.desc ? '<p class="pal-desc">' + esc(p.desc) + '</p>' : '') +
+      palLookHTML(p) +
       '<div class="pal-foot">' +
         '<span class="pal-match">' + esc(palMatchText(p)) + '</span>' +
         '<button type="button" class="pal-go" data-act="pal-to-outfit" data-id="' + esc(p.id) + '">이 색으로 코디 짜기 →</button>' +
@@ -11728,6 +11954,150 @@
       '<p class="pal-hit" id="palHit"' + (active ? '' : ' hidden') + '>' + (active ? esc(palHitText(list.length)) : '') + '</p>' +
       '<div class="pal-list" id="palList"></div>' +
     '</div>';
+  }
+  /* ---- 색조합 2027 윈터 룩북 — 카드 안 펼침 패널 + 확대 라이트박스 ---- */
+  var palLookLbState = null;
+  function palLookInfo(id){
+    if(!PAL_LOOK) return null;
+    var o = PAL_LOOK[String(id || '')];
+    if(!o || (!o.m && !o.w)) return null;
+    return o;
+  }
+  function palLookUrl(id, g){
+    return 'assets/palettes/' + encodeURIComponent(String(id)) + '_' + g + '.webp' + ASSET_VER;
+  }
+  function palLookHTML(p){
+    var lk = palLookInfo(p && p.id);
+    if(!lk) return '';
+    var cur = (state.palLook && state.palLook.id === p.id) ? state.palLook : null;
+    var btns = '';
+    if(lk.m){
+      var onM = !!(cur && cur.m);
+      btns += '<button type="button" class="pal-look-btn' + (onM ? ' on' : '') + '" data-act="pal-look" data-id="' + esc(p.id) + '" data-g="m"' +
+        ' aria-pressed="' + (onM ? 'true' : 'false') + '" aria-label="' + esc(p.title || '색조합') + ' 남자 2027 윈터 룩북 보기">👔 남자 룩</button>';
+    }
+    if(lk.w){
+      var onW = !!(cur && cur.w);
+      btns += '<button type="button" class="pal-look-btn' + (onW ? ' on' : '') + '" data-act="pal-look" data-id="' + esc(p.id) + '" data-g="w"' +
+        ' aria-pressed="' + (onW ? 'true' : 'false') + '" aria-label="' + esc(p.title || '색조합') + ' 여자 2027 윈터 룩북 보기">👗 여자 룩</button>';
+    }
+    return '<div class="pal-look-row">' +
+      '<span class="pal-look-label"><em>2027 winter lookbook</em></span>' +
+      '<span class="pal-look-btns">' + btns + '</span>' +
+    '</div>';
+  }
+  function palLookPanelHTML(id){
+    var ps = state.palLook;
+    var lk = palLookInfo(id);
+    if(!ps || ps.id !== id || !lk) return '';
+    var p = paletteGet(id) || {};
+    var gs = [];
+    if(ps.m && lk.m) gs.push('m');
+    if(ps.w && lk.w) gs.push('w');
+    if(!gs.length) return '';
+    var figs = gs.map(function(g){
+      var label = g === 'm' ? '남자' : '여자';
+      var style = g === 'm' ? lk.m : lk.w;
+      var alt = (p.title || '색조합') + ' — ' + label + ' 2027 윈터 룩북 ' + style;
+      return '<figure class="pal-look-fig">' +
+        '<button type="button" class="pal-look-imgbtn" data-act="pal-look-zoom" data-id="' + esc(id) + '" data-g="' + g + '" aria-label="' + esc(alt) + ' 크게 보기">' +
+          '<img loading="lazy" decoding="async" src="' + esc(palLookUrl(id, g)) + '" alt="' + esc(alt) + '">' +
+        '</button>' +
+        '<figcaption><b>' + label + '</b><span>' + esc(style) + '</span><i>탭해서 크게 보기</i></figcaption>' +
+      '</figure>';
+    }).join('');
+    return '<div class="pal-look-panel' + (gs.length > 1 ? ' two' : '') + '" data-look-for="' + esc(id) + '">' + figs + '</div>';
+  }
+  function palLookSync(scroll){
+    var box = $('#palList');
+    if(!box) return;
+    var olds = box.querySelectorAll('.pal-look-panel');
+    for(var i = 0; i < olds.length; i++){ if(olds[i].parentNode) olds[i].parentNode.removeChild(olds[i]); }
+    var btns = box.querySelectorAll('.pal-look-btn');
+    for(var j = 0; j < btns.length; j++){
+      var b = btns[j], bid = b.getAttribute('data-id'), bg = b.getAttribute('data-g');
+      var on = !!(state.palLook && state.palLook.id === bid && state.palLook[bg]);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if(!state.palLook) return;
+    var card = box.querySelector('.pal-card[data-pid="' + String(state.palLook.id).replace(/"/g, '') + '"]');
+    if(!card){ state.palLook = null; return; }
+    var row = card.querySelector('.pal-look-row');
+    if(!row) return;
+    var tmp = document.createElement('div');
+    tmp.innerHTML = palLookPanelHTML(state.palLook.id);
+    var panel = tmp.firstChild;
+    if(!panel) return;
+    row.parentNode.insertBefore(panel, row.nextSibling);
+    if(scroll && panel.scrollIntoView){
+      try{ panel.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){}
+    }
+  }
+  function palLookToggle(id, g){
+    var lk = palLookInfo(id);
+    if(!lk) return;
+    var cur = (state.palLook && state.palLook.id === id) ? state.palLook : {id:id, m:false, w:false};
+    if(g !== 'm' && g !== 'w') g = lk.m ? 'm' : 'w';
+    if(g === 'm' && !lk.m) g = 'w';
+    if(g === 'w' && !lk.w) g = 'm';
+    if(!lk[g]) return;
+    cur[g] = !cur[g];
+    if(!cur.m && !cur.w) cur = null;
+    state.palLook = cur;
+    palLookSync(true);
+  }
+  function palLookPaintLb(){
+    var st = palLookLbState;
+    if(!st) return;
+    var p = paletteGet(st.id) || {};
+    var lk = palLookInfo(st.id);
+    if(!lk) return;
+    var g = (st.g === 'w' && lk.w) ? 'w' : 'm';
+    st.g = g;
+    var label = g === 'm' ? '남자' : '여자';
+    var style = g === 'm' ? lk.m : lk.w;
+    var img = $('#palLookLbImg');
+    if(img){
+      img.src = palLookUrl(st.id, g);
+      img.alt = (p.title || '색조합') + ' — ' + label + ' 2027 윈터 룩북 ' + style;
+    }
+    var cap = $('#palLookLbCap');
+    if(cap) cap.textContent = (p.title || '색조합') + ' · ' + label + ' 룩북 · ' + style;
+    var sw = $('#palLookLbSw');
+    if(sw){
+      var mb = sw.querySelector('[data-g="m"]'), wb = sw.querySelector('[data-g="w"]');
+      if(mb){ mb.hidden = !lk.m; mb.classList.toggle('on', g === 'm'); mb.setAttribute('aria-pressed', g === 'm' ? 'true' : 'false'); }
+      if(wb){ wb.hidden = !lk.w; wb.classList.toggle('on', g === 'w'); wb.setAttribute('aria-pressed', g === 'w' ? 'true' : 'false'); }
+    }
+    var cols = $('#palLookLbCols');
+    if(cols){
+      cols.innerHTML = (p.colors || []).map(function(c){
+        return '<span class="pal-look-lb-col"><i style="background:' + esc(c.hex || '#888888') + '"></i>' +
+          esc(c.name || '') + (c.pct != null ? ' ' + esc(String(c.pct)) + '%' : '') + '</span>';
+      }).join('');
+    }
+  }
+  function palLookZoom(id, g){
+    var lk = palLookInfo(id);
+    if(!lk) return;
+    if(g !== 'm' && g !== 'w') g = lk.m ? 'm' : 'w';
+    if(!lk[g]) g = lk.m ? 'm' : 'w';
+    if(!lk[g]) return;
+    palLookLbState = {id:id, g:g};
+    palLookPaintLb();
+    var lb = $('#palLookLb');
+    if(lb){
+      lb.hidden = false;
+      requestAnimationFrame(function(){ lb.classList.add('open'); });
+    }
+  }
+  function palLookLbClose(){
+    var lb = $('#palLookLb');
+    if(!lb) return;
+    lb.classList.remove('open');
+    palLookLbState = null;
+    setTimeout(function(){ if(lb && !lb.classList.contains('open')) lb.hidden = true; }, 220);
   }
   function palRandom(){
     var list = paletteVisibleList();
@@ -12143,6 +12513,8 @@
     state.paletteColor = 'all';
     state.paletteColsOpen = false;
     state.paletteEditId = null;
+    state.palLook = null;
+    if(typeof palLookLbClose === 'function' && palLookLbState) palLookLbClose();
     state.closetRows = null;
     state.closetBrand = '';
     state.closetQ = '';
@@ -17898,6 +18270,10 @@
       }
       case 'pal-random': palRandom(); break;
       case 'pal-to-outfit': paletteToOutfit(t.dataset.id); break;
+      case 'pal-look': palLookToggle(t.dataset.id, t.dataset.g); break;
+      case 'pal-look-zoom': palLookZoom(t.dataset.id, t.dataset.g); break;
+      case 'pal-look-lb-g': if(palLookLbState && (t.dataset.g === 'm' || t.dataset.g === 'w')){ palLookLbState.g = t.dataset.g; palLookPaintLb(); } break;
+      case 'pal-look-lb-close': palLookLbClose(); break;
       case 'pal-edit': openPaletteForm(t.dataset.id); break;
       case 'close-palette': state.paletteEditId = null; closeSheetEl('paletteSheet'); break;
       case 'pal-color-add': palAddRow(); break;
@@ -18851,6 +19227,7 @@
   document.addEventListener('keydown', function(e){
     if(e.key !== 'Escape') return;
     if(!$('#mzDlg').hidden){ closeDialog(false); return; }
+    if(palLookLbState){ palLookLbClose(); return; }
     if(!$('#boardStage').hidden){
       if(state.boardZone) boardZoomTo(null); else closeBoard();
       return;

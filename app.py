@@ -2581,7 +2581,7 @@ def weather():
 
 
 # ---------------------------------------------------------------- static files
-STATIC_DIRS = {"bgm"}
+STATIC_DIRS = {"bgm", "assets"}
 STATIC_EXT = {
     ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".ico",
     ".mp3", ".m4a", ".ogg", ".webmanifest", ".css", ".js", ".txt", ".json",
