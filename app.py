@@ -1197,9 +1197,11 @@ def _musinsa_api_clothes(q, gender=""):
             timeout=TIMEOUT,
         )
         if resp.status_code != 200:
+            app.logger.warning("musinsa api HTTP %s", resp.status_code)
             return []
         payload = resp.json()
-    except (requests.RequestException, ValueError):
+    except (requests.RequestException, ValueError) as exc:
+        app.logger.warning("musinsa api fail: %r", exc)
         return []
     items = ((payload.get("data") or {}).get("list")) or []
     if not isinstance(items, list):
@@ -1327,9 +1329,11 @@ def _29cm_search_items(q, gender=""):
             timeout=TIMEOUT,
         )
         if resp.status_code != 200:
+            app.logger.warning("29cm api HTTP %s", resp.status_code)
             return None
         payload = resp.json()
-    except (requests.RequestException, ValueError):
+    except (requests.RequestException, ValueError) as exc:
+        app.logger.warning("29cm api fail: %r", exc)
         return None
     items = payload.get("data")
     if not isinstance(items, list):
