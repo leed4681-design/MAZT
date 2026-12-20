@@ -1739,7 +1739,7 @@ def _parse_recipe_page(url):
     # 유튜브 — 봇 확인(LOGIN_REQUIRED)·403/429 로 시청 페이지를 못 받거나 껍데기만 올 때가 있어
     # 제목·채널·썸네일은 공식 oEmbed 로 받아 둔다 (설명란은 받았을 때만).
     author = ""
-    if is_yt and (not html or not yt_desc or not title or title.strip().lower() in ("youtube", "- youtube") or not photo):
+    if is_yt:
         od = _yt_oembed(url)
         if od.get("title") and (not html or not yt_desc or not title or title.strip().lower() in ("youtube", "- youtube")):
             title = od["title"]
