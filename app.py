@@ -172,7 +172,7 @@ def _host_allowed(host):
     return False
 
 
-def _fetch_image(url, max_bytes=MAX_SOURCE, referer="https://www.aladin.co.kr/"):
+def _fetch_image(url, max_bytes=MAX_SOURCE, referer="https://www.aladin.co.kr/", _try=0):
     try:
         resp = requests.get(
             url,
@@ -188,6 +188,11 @@ def _fetch_image(url, max_bytes=MAX_SOURCE, referer="https://www.aladin.co.kr/")
         return None
     try:
         if resp.status_code != 200:
+            # CDN 이 동시 요청을 잠깐 막을 때(429·5xx)는 한 번 더 시도한다
+            if _try < 1 and resp.status_code in (403, 429, 500, 502, 503, 504):
+                resp.close()
+                time.sleep(0.3)
+                return _fetch_image(url, max_bytes, referer, _try + 1)
             return None
         ctype = (resp.headers.get("content-type") or "").lower()
         if "image" not in ctype:
@@ -659,12 +664,17 @@ def _cover_variants(url):
     return out
 
 
-def _download_cover(url):
+def _download_cover(url, max_bytes=MAX_COVER):
     for candidate in _cover_variants(url):
-        blob = _fetch_image(candidate, MAX_COVER)
+        blob = _fetch_image(candidate, max_bytes)
         if blob:
             return blob
     return None
+
+
+# 옷장 검색 썸네일 호스트 — 무신사 _500.jpg 처럼 200~300KB 짜리 표지도 있어 따로 넉넉히 받는다
+CLOTHES_COVER_HOSTS = ("msscdn.net", "daumcdn.net", "ssfshop.com", "29cm.co.kr", "wconcept.co.kr", "pstatic.net")
+CLOTHES_COVER_MAX = 800 * 1024
 
 
 @app.get("/api/cover-proxy")
@@ -679,7 +689,9 @@ def cover_proxy():
     key = _key("cover", url) + ".img"
     blob = _read("covers", key)
     if not blob:
-        blob = _download_cover(url)
+        host = (parsed.hostname or "").lower()
+        cap = CLOTHES_COVER_MAX if any(host == h or host.endswith("." + h) for h in CLOTHES_COVER_HOSTS) else MAX_COVER
+        blob = _download_cover(url, cap)
         if not blob:
             return jsonify(error="image unavailable"), 502
         _write("covers", key, blob)
@@ -886,8 +898,8 @@ def load():
 MUSINSA_SEARCH = "https://www.musinsa.com/search/goods?keyword="
 DAUM_TOT = "https://search.daum.net/search?w=tot&q="
 BING_SEARCH = "https://www.bing.com/search?q="
-CLOTHES_MAX = 20
-CLOTHES_RESULT_MAX = 12   # 화면에 보여 주는 상위 결과 — 8~12개 안팎으로 깔끔하게
+CLOTHES_MAX = 24
+CLOTHES_RESULT_MAX = 36   # 화면에 보여 주는 상위 결과 — 넉넉히 담고 시트 안에서 스크롤
 
 # 브랜드 이름 매칭 — 한글·영문 표기가 달라도 같은 브랜드로 본다 (브랜드 칸에 적은 말로 결과를 추린다)
 BRAND_ALIASES = {
@@ -984,6 +996,125 @@ def _brand_match(row, keys):
             return True
     return False
 
+
+# 성별 표기 — 제목·브랜드에 여성/남성 전용 표시가 있으면 골라낸다 (남녀공용·유니섹스는 유지)
+CLOTHES_FEMALE_KOR_RE = re.compile(r"여성|우먼|우먼스|레이디|레이디스|\(여\)|\[여\]")
+CLOTHES_MALE_KOR_RE = re.compile(r"남성|맨즈|\(남\)|\[남\]")
+CLOTHES_FEMALE_LAT_RE = re.compile(r"(?<![A-Za-z])(?:WMNS|WOMEN(?:'S|S)?|WOMAN(?:'S|S)?|LADIES)(?![A-Za-z])|(?<![A-Za-z])W(?=\s|[-/])")
+CLOTHES_MALE_LAT_RE = re.compile(r"(?<![A-Za-z])MEN(?:'S|S)?(?![A-Za-z])|(?<![A-Za-z])M(?=\s|[-/])")
+
+# 검색어 안에 브랜드가 들어 있으면 그 브랜드를 뽑아 낸다 (예: ‘아크네 니트’ → 아크네)
+# 흔한 브랜드 이름 목록은 제목 앞머리 브랜드 추출에도 쓴다 (긴 이름부터 맞춘다)
+TITLE_BRAND_NAMES = tuple(sorted(set(list(BRAND_ALIASES) + [
+    "무신사스탠다드", "폴햄", "휠라", "리복", "아식스", "미즈노", "데상트", "르꼬끄",
+    "블랙야크", "케이투", "코오롱스포츠", "아이더", "밀레", "내셔널지오그래픽",
+    "마인드브릿지", "지오지아", "앤드지", "올젠", "크리스챤폴햄", "쉐시",
+    "커버낫", "아크메드라비", "마르디메크르디", "아더에러", "꼼데가르송",
+    "미우미우", "보테가베네타", "버켄스탁", "크록스", "클락스", "머렐", "온러닝",
+    "스파오", "탑텐", "에잇세컨즈", "유니클로", "자라", "코스", "게스", "리바이스",
+    "폴로 랄프 로렌", "랄프 로렌", "아크네스튜디오",
+]), key=len, reverse=True))
+BRAND_STOP_TOKENS = ("남성", "여성", "공용", "유니섹스", "맨즈", "우먼", "우먼스", "레이디", "레이디스")
+SEASON_TOKEN_RE = re.compile(r"^(?:(?:FW|SS|SP|AW|SF)?\d{2}(?:FW|SS|S/S|F/W)?|(?:FW|SS|SP|AW)\d{4})$", re.I)
+CLOTH_HEAD_STOP_WORDS = (
+    "니트", "스웨터", "가디건", "재킷", "자켓", "코트", "패딩", "다운", "점퍼", "후드", "후디",
+    "맨투맨", "셔츠", "티셔츠", "티셔", "팬츠", "바지", "청바지", "데님", "스커트", "원피스",
+    "슬랙스", "조거", "베스트", "블루종", "무스탕", "스트랩", "케이블", "라운드", "크루넥",
+    "브이넥", "하이넥", "터틀넥", "리브", "프린트", "기모", "오버핏", "릴렉스", "셋업", "세트",
+    "양말", "모자", "가방", "바람막이", "트레이닝", "레깅스", "상의", "하의", "아우터", "신발",
+)
+
+
+def _query_brand_keys(q):
+    """검색어 안에 브랜드가 분명히 들어 있으면 그 브랜드의 비교 키를 돌려준다."""
+    ql = (q or "").lower()
+    qk = _cloth_key(q)
+    if not qk:
+        return []
+    qtoks = set(re.findall(r"[0-9a-z]+", ql))
+    best = None      # (길이, 브랜드이름)
+    for name, aliases in BRAND_ALIASES.items():
+        nk = _cloth_key(name)
+        if nk and len(nk) >= 2 and nk in qk:
+            if best is None or len(nk) > best[0]:
+                best = (len(nk), name)
+        for a in aliases:
+            ak = _cloth_key(a)
+            if not ak:
+                continue
+            if ak in qtoks or (len(ak) >= 4 and ak in qk):
+                if best is None or len(ak) > best[0]:
+                    best = (len(ak), name)
+    if not best:
+        return []
+    return _brand_keys(best[1])
+
+
+def _cloth_gender_hit(row, gender):
+    """성별 필터(‘M’/‘F’)에서 골라내야 할 상품이면 True. 남녀공용·유니섹스는 남긴다."""
+    if gender not in ("M", "F"):
+        return False
+    gtext = (row.get("gender") or "").strip()
+    if gtext:
+        if gender == "M" and gtext.startswith("여성"):
+            return True
+        if gender == "F" and gtext.startswith("남성"):
+            return True
+    hay = (row.get("title") or "") + " " + (row.get("brand") or "")
+    if gender == "M":
+        return bool(CLOTHES_FEMALE_KOR_RE.search(hay) or CLOTHES_FEMALE_LAT_RE.search(hay))
+    return bool(CLOTHES_MALE_KOR_RE.search(hay) or CLOTHES_MALE_LAT_RE.search(hay))
+
+
+def _title_brand(title, brand=""):
+    """제목 앞머리에서 브랜드를 짐작한다 — 영문 대문자(‘ACNE STUDIOS …’)·한글 브랜드(‘아크네 스튜디오 …’)."""
+    t = _clean(title or "")
+    if not t:
+        return ""
+    bk = _cloth_key(brand)
+    if bk and bk in _cloth_key(t):
+        return brand.strip()
+    # 상점 이름이 앞에 붙은 제목은 떼고 본다 (예: ‘[AK수원점] 아크네스튜디오 …’)
+    probe = re.sub(r"^(?:\[[^\]]{1,24}\]\s*)+", "", t) or t
+    # 영문 대문자로 시작하는 브랜드 (대문자 토큰만 — ‘ACNE STUDIOS Men …’ → ACNE STUDIOS)
+    head = re.match(r"^([A-Z][A-Z0-9&'\.\-]*(?:\s+[A-Z][A-Z0-9&'\.\-]*){0,3})(?=\s)", probe)
+    if head:
+        return head.group(1).strip()
+    # 알려진 브랜드 이름이 맨 앞에 오면
+    for name in TITLE_BRAND_NAMES:
+        if not name:
+            continue
+        if re.match(r"^\s*" + re.escape(name) + r"(?:\s|$|[\(\[/·\-])", probe, re.I):
+            return name
+    # 띄어쓰기 없이 붙은 브랜드 (예: ‘아크네스튜디오’)
+    pk = _cloth_key(probe)
+    for name in TITLE_BRAND_NAMES:
+        nk = _cloth_key(name)
+        if len(nk) >= 4 and pk.startswith(nk):
+            return name
+    # 성별·시즌 표기 앞까지를 브랜드로 본다 (예: ‘아크네 스튜디오 FW26 남성 …’ → 아크네 스튜디오)
+    toks = t.split()
+    stop_at = None
+    for i, tok in enumerate(toks[:6]):
+        bare = re.sub(r"[\(\[].*?[\)\]]", "", tok).strip()
+        if (not bare) or bare in BRAND_STOP_TOKENS or SEASON_TOKEN_RE.match(bare) \
+                or CLOTHES_FEMALE_KOR_RE.search(bare) or CLOTHES_MALE_KOR_RE.search(bare):
+            stop_at = i
+            break
+    if stop_at is not None and 1 <= stop_at <= 3:
+        picked = []
+        for x in toks[:stop_at]:
+            if re.search(r"[가-힣]", x):
+                picked.append(x)
+            else:
+                break
+        cand = re.sub(r"[\(\[].*?[\)\]]", "", " ".join(picked)).strip()
+        if cand and len(cand) <= 20 and cand not in CLOTH_HEAD_STOP_WORDS:
+            first = cand.split()[0]
+            if first not in CLOTH_HEAD_STOP_WORDS and len(first) >= 2 and not first.isdigit():
+                return cand
+    return ""
+
 # 제품 이름·카테고리에서 옷의 종류를 짐작한다
 CLOTH_CAT_WORDS = [
     ("outer", ("아우터", "재킷", "자켓", "코트", "패딩", "다운", "점퍼", "가디건", "집업",
@@ -1035,11 +1166,15 @@ def _cloth_row(title, brand, price, thumb, link, cat, source, label):
     }
 
 
-def _musinsa_clothes(q):
-    """무신사 검색 결과(__NEXT_DATA__) — 국내·글로벌 패션 브랜드가 함께 들어 있다."""
+def _musinsa_clothes(q, gender=""):
+    """무신사 검색 결과(__NEXT_DATA__) — 국내·글로벌 패션 브랜드가 함께 들어 있다.
+    gender 가 ‘M’/‘F’ 면 무신사 성별 탭(gf=M/F)으로 남성/여성 상품만 받는다."""
+    url = MUSINSA_SEARCH + quote(q)
+    if gender in ("M", "F"):
+        url += "&gf=" + gender
     try:
         resp = requests.get(
-            MUSINSA_SEARCH + quote(q),
+            url,
             headers={
                 "User-Agent": DESKTOP_UA,
                 "Accept-Language": "ko-KR,ko;q=0.9",
@@ -1088,6 +1223,11 @@ def _musinsa_clothes(q):
                          it.get("displayCategoryDepth4Name"), title)
         row = _cloth_row(title, brand, price, thumb, link, cat, "musinsa", "무신사")
         if row:
+            gtext = _clean(it.get("displayGenderText") or "")
+            if gtext:
+                row["gender"] = gtext
+            if _cloth_gender_hit(row, gender):
+                continue
             rows.append(row)
     return rows
 
@@ -1099,8 +1239,9 @@ DAUM_MALL_RE = re.compile(r'class="txt_mallname">([^<]*)<')
 DAUM_THUMB_RE = re.compile(r'data-original-src="([^"]+)"')
 
 
-def _daum_clothes(q):
-    """다음 통합검색의 쇼핑 카드 — 여러 쇼핑몰(글로벌 브랜드 포함)의 상품이 섞여 나온다."""
+def _daum_clothes(q, brand="", gender=""):
+    """다음 통합검색의 쇼핑 카드 — 여러 쇼핑몰(글로벌 브랜드 포함)의 상품이 섞여 나온다.
+    브랜드 칸에 적은 말이나 제목 앞머리 한글 브랜드도 brand 에 채운다."""
     try:
         resp = requests.get(
             DAUM_TOT + quote(q),
@@ -1136,16 +1277,15 @@ def _daum_clothes(q):
         if thumb.startswith("data:"):
             thumb = ""
         cat = _cloth_cat(title)
-        brand = ""
-        # 제목 앞머리에 브랜드가 대문자로 붙는 경우가 많다 (예: ‘ACNE STUDIOS …’)
-        head = re.match(r"^([A-Z][A-Za-z&'\-\. ]{2,20})\s", title)
-        if head:
-            brand = head.group(1).strip()
-        row = _cloth_row(title, brand, price, thumb,
+        b = _title_brand(title, brand)
+        row = _cloth_row(title, b, price, thumb,
                          "https://search.daum.net/search?w=tot&q=" + quote(title),
                          cat, "daum", "다음쇼핑" + ((" · " + mall) if mall else ""))
-        if row:
-            rows.append(row)
+        if not row:
+            continue
+        if _cloth_gender_hit(row, gender):
+            continue
+        rows.append(row)
         if len(rows) >= CLOTHES_MAX:
             break
     return rows
@@ -1295,12 +1435,23 @@ def _cloth_key(text):
     return re.sub(r"[^0-9a-z가-힣]", "", (text or "").lower())
 
 
-def _cloth_rank(row, q):
+# 검색어에서 ‘종류·계절·성별’ 같은 수식어를 빼고 남는 핵심 말(브랜드·제품명) — 하나도 안 맞으면 관련도 최하위
+CLOTH_GENERIC_WORDS = set(CLOTH_HEAD_STOP_WORDS) | set(BRAND_STOP_TOKENS) | {
+    "가을", "겨울", "봄", "여름", "신상", "세일", "최신", "인기", "데일리", "출근", "캐주얼",
+    "남자", "여자", "남녀", "공용", "커플", "빅사이즈", "오버핏", "슬림", "정장", "캠핑", "등산",
+} | {w for _, words in CLOTH_CAT_WORDS for w in words}
+CLOTH_CAT_TOKENS = set(CLOTH_HEAD_STOP_WORDS) | {w for _, words in CLOTH_CAT_WORDS for w in words}
+
+
+def _cloth_rank(row, q, bkeys=None):
     qk = _cloth_key(q)
     tk = _cloth_key(row.get("title"))
     bk = _cloth_key(row.get("brand"))
     toks = [t for t in re.split(r"\s+", q.lower()) if t]
-    hit = sum(1 for t in toks if t in (row.get("title") or "").lower() or t in (row.get("brand") or "").lower())
+    hay = ((row.get("title") or "") + " " + (row.get("brand") or "")).lower()
+    hit = sum(1 for t in toks if t in hay)
+    core = [t for t in toks if t not in CLOTH_GENERIC_WORDS and not SEASON_TOKEN_RE.match(t) and len(t) >= 2]
+    cat_toks = [t for t in toks if t in CLOTH_CAT_TOKENS and len(t) >= 2]
     if qk and qk in bk:
         tier = 0
     elif qk and qk in tk:
@@ -1311,8 +1462,43 @@ def _cloth_rank(row, q):
         tier = 2
     else:
         tier = 3
-    src = {"musinsa": 0, "daum": 1, "web": 2}.get(row.get("source"), 3)
-    return (tier, 0 if row.get("thumb") else 1, src)
+    if core and not any(t in hay for t in core):
+        tier = 3                # 핵심 말이 하나도 안 맞으면 관련도 최하위
+    elif cat_toks and not any(t in hay for t in cat_toks):
+        tier = min(3, tier + 1)   # 종류 말(니트·바람막이 등)이 빠진 상품은 한 단계 뒤로
+    bmatch = 1 if (bkeys and _brand_match(row, bkeys)) else 0
+    if bkeys:
+        if bmatch:
+            tier = min(tier, 2)     # 브랜드가 분명한 검색 — 브랜드 일치 상품은 관련도 상위
+        else:
+            tier = 3                # 엉뚱한 타 브랜드 상품은 최하위
+    src = SOURCE_PRIORITY.get(row.get("source"), 5)
+    return (tier, 0 if row.get("thumb") else 1, 0 if (bmatch or not bkeys) else 1, src)
+
+
+SOURCE_ORDER = ("musinsa", "daum", "ssf", "platform", "web")
+SOURCE_PRIORITY = {"musinsa": 0, "daum": 1, "ssf": 2, "platform": 3, "web": 4}
+
+
+def _spread_sources(pairs):
+    """관련도 순으로 정렬된 (rank, row) 를 같은 등급 안에서 소스가 몰리지 않게 번갈아 펼친다."""
+    out = []
+    i, n = 0, len(pairs)
+    while i < n:
+        key = pairs[i][0][:3]           # (관련도, 썸네일, 브랜드 일치) 까지 같은 묶음
+        j = i
+        while j < n and pairs[j][0][:3] == key:
+            j += 1
+        lanes = {}
+        for rank, row in pairs[i:j]:
+            lanes.setdefault(row.get("source") or "web", []).append(row)
+        keys = [k for k in SOURCE_ORDER if k in lanes] + [k for k in lanes if k not in SOURCE_ORDER]
+        while any(lanes[k] for k in keys):
+            for k in keys:
+                if lanes[k]:
+                    out.append(lanes[k].pop(0))
+        i = j
+    return out
 
 
 
@@ -1328,7 +1514,7 @@ SSF_SALE = re.compile(r'class="sale"[^>]*>(.*?)</em>', re.S)
 DIGITS_RE = re.compile(r'[\d,]{3,}')
 
 
-def _ssf_clothes(q):
+def _ssf_clothes(q, gender=""):
     """SSF샵 검색 — 백화점 브랜드 상품 카드(이름·브랜드·가격·썸네일)를 그대로 읽는다."""
     try:
         resp = requests.get(
@@ -1376,8 +1562,11 @@ def _ssf_clothes(q):
             href = html_lib.unescape(m_href.group(1))
             link = href if href.startswith("http") else ("https://www.ssfshop.com" + href)
         row = _cloth_row(title, brand, price, thumb, link, _cloth_cat(title, brand), "ssf", "SSF샵")
-        if row:
-            rows.append(row)
+        if not row:
+            continue
+        if _cloth_gender_hit(row, gender):
+            continue
+        rows.append(row)
         if len(rows) >= CLOTHES_MAX:
             break
     return rows
@@ -1403,10 +1592,12 @@ def _platform_clothes(q):
 
 @app.get("/api/search-clothes")
 def search_clothes():
-    """옷 제품 검색 — 브랜드 + 상세 검색어(제품명·품번·모델명)를 나눠 받는다.
+    """옷 제품 검색 — 브랜드 + 상세 검색어(제품명·품번·모델명) + 성별(전체/남성/여성).
 
     브랜드가 있으면 그 브랜드와 일치하는 결과 위주로 추리고, 관련도 높은 상위
-    CLOTHES_RESULT_MAX(12)건만 돌려준다.
+    CLOTHES_RESULT_MAX(36)건만 돌려준다.
+    gender=M/F 면 무신사는 gf=M/F 로 남성/여성 전용만 받고, 다른 소스(다음 쇼핑·SSF·
+    플랫폼·웹) 결과에서도 반대 성별 표기가 붙은 상품은 걸러 낸다(남녀공용·유니섹스는 유지).
     무신사(__NEXT_DATA__) · 다음 쇼핑 · SSF샵 → 국내 결과가 빈약하면
     29CM·W컨셉·네이버(site: 검색)와 글로벌 웹(Bing RSS/HTML)까지 넓히고,
     그래도 5건이 안 되면 브랜드 이름만으로 한 번 더 찾아 채운다.
@@ -1414,46 +1605,65 @@ def search_clothes():
     q = (request.args.get("q") or "").strip()[:80]
     brand = (request.args.get("brand") or "").strip()[:40]
     detail = (request.args.get("detail") or "").strip()[:60]
+    gender = (request.args.get("gender") or "").strip().upper()[:1]
+    if gender not in ("M", "F"):
+        gender = ""
     if not q:
         q = " ".join(x for x in (brand, detail) if x)
     if not q:
         return jsonify(clothes=[], error="empty query"), 400
 
-    key = _key("search", "clothes5", (q + "|" + brand).lower())
+    key = _key("search", "clothes6", (q + "|" + brand + "|" + gender).lower())
     payload = _cache_read("search", key, SEARCH_TTL)
     if payload:
-        return jsonify(clothes=payload.get("clothes", []), query=q, brand=brand, cached=True)
+        cached_rows = payload.get("clothes", [])
+        return jsonify(clothes=cached_rows, query=q, brand=brand, gender=gender, count=len(cached_rows), cached=True)
 
-    def collect(rows, fn, *args):
+    def collect(fn, *args, **kwargs):
         try:
-            rows.extend(fn(*args))
+            rows.extend(fn(*args, **kwargs))
         except Exception:      # 한 곳이 막혀도 나머지 결과로 답한다
             pass
 
     rows = []
-    for fn in (_musinsa_clothes, _daum_clothes, _ssf_clothes):
-        collect(rows, fn, q)
+    collect(_musinsa_clothes, q, gender=gender)
+    collect(_daum_clothes, q, brand=brand, gender=gender)
+    collect(_ssf_clothes, q, gender=gender)
+
+    # 성별을 고른 검색에서 다음 쇼핑이 한쪽 성별뿐이면 성별 단어를 붙여 한 번 더 찾는다
+    def thumbs(src_skip_ssf=True):
+        # SSF샵 HTML 은 검색어와 무관한 인기 상품만 돌려줘서 빈약함 판단에서 뺀다
+        return len([r for r in rows if r.get("thumb") and not (src_skip_ssf and r.get("source") == "ssf")])
+
+    gword = "남성" if gender == "M" else ("여성" if gender == "F" else "")
+    if gword and gword not in q \
+            and len([r for r in rows if r.get("source") == "daum" and r.get("thumb")]) < 6:
+        collect(_daum_clothes, (q + " " + gword).strip(), brand=brand, gender=gender)
 
     # 국내 결과가 빈약하면 플랫폼(29CM·W컨셉·네이버)과 글로벌 웹까지 넓힌다
-    if len([r for r in rows if r.get("thumb")]) < 8:
-        collect(rows, _platform_clothes, q)
-    if len([r for r in rows if r.get("thumb")]) < 5:
-        collect(rows, _bing_rss, q)
-        collect(rows, _bing_web, q)
+    if thumbs() < 8:
+        collect(_platform_clothes, q)
+    if thumbs() < 5:
+        collect(_bing_rss, q)
+        collect(_bing_web, q)
 
     # 그래도 모자라면 브랜드 이름만으로 한 번 더 (예: ‘룰루레몬 조거’ → ‘룰루레몬’)
     first_token = q.split()[0] if q.split() else q
-    if first_token and first_token != q and len([r for r in rows if r.get("thumb")]) < 5:
-        for fn in (_musinsa_clothes, _daum_clothes):
-            collect(rows, fn, first_token)
+    if first_token and first_token != q and thumbs() < 5:
+        collect(_musinsa_clothes, first_token, gender=gender)
+        collect(_daum_clothes, first_token, brand=brand, gender=gender)
     # 브랜드 칸을 따로 줬으면 브랜드만으로도 한 번 더 (예: 브랜드 ‘룰루레몬’ + 상세 ‘ABC 조거’)
-    if brand and brand != q and len([r for r in rows if r.get("thumb")]) < 8:
-        for fn in (_musinsa_clothes, _daum_clothes):
-            collect(rows, fn, brand)
+    if brand and brand != q and thumbs() < 8:
+        collect(_musinsa_clothes, brand, gender=gender)
+        collect(_daum_clothes, brand, brand=brand, gender=gender)
     # 상세어만으로도 한 번 더
-    if detail and detail != q and len([r for r in rows if r.get("thumb")]) < 5:
-        for fn in (_musinsa_clothes, _daum_clothes):
-            collect(rows, fn, detail)
+    if detail and detail != q and thumbs() < 5:
+        collect(_musinsa_clothes, detail, gender=gender)
+        collect(_daum_clothes, detail, brand=brand, gender=gender)
+
+    # 무신사 외 소스(다음·SSF·플랫폼·웹)에 섞인 반대 성별 상품을 걸러 낸다
+    if gender:
+        rows = [r for r in rows if not _cloth_gender_hit(r, gender)]
 
     seen = set()
     uniq = []
@@ -1464,52 +1674,43 @@ def search_clothes():
         seen.add(k)
         uniq.append(row)
 
-    # 브랜드가 입력됐으면 그 브랜드와 일치/연관된 결과 위주로 추린다 (너무 적으면 전체에서 관련도 순으로)
-    bkeys = _brand_keys(brand) if brand else []
+    # 브랜드가 분명한 검색(브랜드 칸 또는 검색어 속 브랜드)이면 그 브랜드 일치 상품 위주로
+    bkeys = _brand_keys(brand) if brand else _query_brand_keys(q)
     if bkeys:
-        branded = [row for row in uniq if _brand_match(row, bkeys)]
-        if len(branded) >= 3:
-            uniq = branded
+        matched = [row for row in uniq if _brand_match(row, bkeys)]
+        if len(matched) >= 6:
+            uniq = matched      # 일치가 충분하면 엉뚱한 타 브랜드는 아예 뺀다
+        elif not matched:
+            uniq = []           # 브랜드를 정해 찾았는데 맞는 게 없으면 엉뚱한 브랜드를 채우지 않는다
 
-    # 썸네일이 있고 질의와 맞는 것을 먼저, 플랫폼이 한 곳에 몰리지 않게 번갈아 담는다
     relevant, rest = [], []
     for row in uniq:
-        rank = _cloth_rank(row, q)
-        if not row.get("thumb"):
-            rest.append((rank, row))
-        elif rank[0] <= 2:
+        rank = _cloth_rank(row, q, bkeys)
+        if row.get("source") == "ssf" and rank[0] >= 3:
+            continue      # SSF샵은 검색어와 무관한 인기 상품이 섞여 와서 관련도 낮은 것은 버린다
+        if row.get("thumb") and rank[0] <= 2:
             relevant.append((rank, row))
         else:
             rest.append((rank, row))
     relevant.sort(key=lambda x: x[0])
     rest.sort(key=lambda x: x[0])
 
-    order = ["musinsa", "daum", "ssf", "platform", "web"]
-    queues = {}
-    for rank, row in relevant:
-        queues.setdefault(row.get("source") or "web", []).append(row)
-    lanes = [queues[k] for k in order if queues.get(k)]
-    lanes += [queues[k] for k in queues if k not in order]
-
-    top = []
-    limit = CLOTHES_RESULT_MAX
-    while len(top) < limit and any(lanes):
-        for lane in lanes:
-            if lane and len(top) < limit:
-                top.append(lane.pop(0))
-    if len(top) < limit:
+    # 관련도 순으로 펼치되 같은 등급 안에서는 소스가 몰리지 않게 번갈아 담는다
+    top = _spread_sources(relevant)[:CLOTHES_RESULT_MAX]
+    if len(top) < CLOTHES_RESULT_MAX:
         for rank, row in rest:
-            if len(top) >= limit:
+            if len(top) >= CLOTHES_RESULT_MAX:
                 break
             top.append(row)
     if top:
         _cache_write("search", key, "clothes", top)
-        return jsonify(clothes=top, query=q, brand=brand, count=len(top))
+        return jsonify(clothes=top, query=q, brand=brand, gender=gender, count=len(top))
 
     stale = _cache_read("search", key, None)
     if stale:
-        return jsonify(clothes=stale.get("clothes", []), query=q, brand=brand, cached=True, stale=True)
-    return jsonify(clothes=[], query=q,
+        stale_rows = stale.get("clothes", [])
+        return jsonify(clothes=stale_rows, query=q, brand=brand, gender=gender, count=len(stale_rows), cached=True, stale=True)
+    return jsonify(clothes=[], query=q, gender=gender,
                    note="검색 결과가 없어요. 브랜드 이름을 한글로 넣어 보세요 (예: 룰루레몬, 아크네 스튜디오).")
 
 

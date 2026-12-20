@@ -1563,6 +1563,15 @@
   .cl-min.solid{background:var(--ink);border-color:var(--ink);color:var(--paper)}
   .cl-src{display:block;font-size:9px;letter-spacing:.04em;color:var(--ink-3);margin-top:2px}
   .cl-hint{font-size:9.5px;line-height:1.5;color:var(--ink-3);margin:8px 2px 10px;letter-spacing:.01em}
+  /* 옷장 검색 — 성별 세그먼트(전체 / 남성 / 여성) */
+  .cl-gender{display:flex;align-items:center;gap:6px;margin:10px 0 0}
+  .cl-gchip{
+    appearance:none;border:1px solid var(--line-2);background:transparent;border-radius:999px;
+    padding:4px 13px;font-family:var(--sans);font-size:10.5px;letter-spacing:.02em;color:var(--ink-2);
+    cursor:pointer;-webkit-tap-highlight-color:transparent;line-height:1.35;
+  }
+  .cl-gchip.on{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:600}
+  .cl-gchip:active{opacity:.75}
   /* 옷장 검색 — 브랜드 + 상세 검색어 두 칸 */
   .bsearch-row.cl-2col{gap:8px}
   .bsearch-row.cl-2col .bs-input{border-bottom:1px solid var(--line-2);padding:7px 2px}
@@ -3516,6 +3525,7 @@
     closetCat:'all',
     closetQ:'',
     closetBrand:'',
+    closetGender:'all',
     closetRows:null,
     wearId:null,
     outfitId:null,
@@ -4801,7 +4811,7 @@
   var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym', dressroom:'dressing room'};
   /* 드레스룸 시안 B(확정) — 우드 벽면 옷장(왼쪽·가운데) + 우측 창가 화장대·향수 트레이 */
   var DRESS_LAYOUT = 'b';
-  var ASSET_VER = '?v=20261220b';
+  var ASSET_VER = '?v=20261220c';
   function asset(src){
     if(window.__MAZT_FILE__ || String(src).indexOf('data:') === 0) return src;
     return src + ASSET_VER;
@@ -10407,6 +10417,12 @@
       tab('wear', '있는 옷') + tab('wish', '위시리스트') + tab('outfit', '코디') + '</div>';
   }
   function closetSearchHTML(){
+    var g = (state.closetGender === 'M' || state.closetGender === 'F') ? state.closetGender : 'all';
+    function gchip(v, label){
+      var on = g === v;
+      return '<button type="button" class="cl-gchip' + (on ? ' on' : '') + '" role="tab"' +
+        ' aria-selected="' + (on ? 'true' : 'false') + '" data-act="closet-gender" data-v="' + v + '">' + label + '</button>';
+    }
     return '<div class="bsearch" id="closetSearch">' +
       '<div class="bsearch-row cl-2col">' +
         '<input type="text" class="bs-input cl-brand-in" id="closetBrand" inputmode="search" enterkeyhint="search" autocomplete="off"' +
@@ -10415,7 +10431,10 @@
           ' aria-label="상세 검색어" placeholder="제품명 · 품번 · 모델명" value="' + esc(state.closetQ || '') + '">' +
         '<button type="button" class="bs-go" data-act="closet-go">찾기</button>' +
       '</div>' +
-      '<p class="cl-hint">브랜드와 상세 검색어를 나눠 적으면 정확해요 · 예: 룰루레몬 + ABC 조거, 아크네 + 2023M</p>' +
+      '<div class="cl-gender" role="tablist" aria-label="성별">' +
+        gchip('all', '전체') + gchip('M', '남성') + gchip('F', '여성') +
+      '</div>' +
+      '<p class="cl-hint">브랜드 + 제품명으로 찾고 성별로 골라 좁혀요 · 예: 룰루레몬 + ABC 조거, 아크네 + 니트</p>' +
       '<div class="cl-res" id="closetRes"></div>' +
     '</div>';
   }
@@ -10551,7 +10570,7 @@
       box.innerHTML = '<p class="bs-note">' + esc(st.note || '검색 결과가 없어요. 브랜드 이름을 한글로 넣어 보세요.') + '</p>';
       return;
     }
-    box.innerHTML = '<p class="cl-res-cap">관련도 높은 상위 ' + rows.length + '개' + (st.capped ? ' · 결과가 많아 상위만 추렸어요' : '') + '</p>' + rows.map(function(row, i){
+    box.innerHTML = '<p class="cl-res-cap">관련도 높은 상위 ' + rows.length + '개' + (state.closetGender === 'M' ? ' · 남성' : (state.closetGender === 'F' ? ' · 여성' : '')) + (st.capped ? ' · 결과가 많아 상위만 추렸어요' : '') + '</p>' + rows.map(function(row, i){
       var thumb = row.thumb
         ? '<img src="api/cover-proxy?url=' + encodeURIComponent(row.thumb) + '" alt="" loading="lazy">'
         : '';
@@ -10584,37 +10603,55 @@
     state.closetRows = null;
     state.closetBrand = '';
     state.closetQ = '';
+    state.closetGender = 'all';
+    state.closetSeq = 0;
     paintCloset();
     openSheetEl('closetSheet');
   }
 
   /* 제품 검색 — 서버(/api/search-clothes)가 무신사·다음 쇼핑·글로벌 웹을 훑어 이름·브랜드·가격·섬네일을 준다.
-     브랜드와 상세 검색어(제품명·품번·모델명)를 나눠 보내면 서버가 브랜드 일치 결과 위주로 추려 최대 12건만 돌려준다. */
+     브랜드와 상세 검색어(제품명·품번·모델명)를 나눠 보내면 서버가 브랜드 일치 결과 위주로 추려 최대 36건을 돌려준다.
+     성별 칩(전체/남성/여성)을 고르면 gender=M|F 로 다시 찾는다. */
   function clothSearch(){
     var bInp = $('#closetBrand'), qInp = $('#closetQ');
     var brand = ((bInp && bInp.value) || state.closetBrand || '').trim();
     var detail = ((qInp && qInp.value) || state.closetQ || '').trim();
     state.closetBrand = brand;
     state.closetQ = detail;
+    var gender = (state.closetGender === 'M' || state.closetGender === 'F') ? state.closetGender : 'all';
     if(!brand && !detail){
       state.closetRows = {rows:[], note:'브랜드나 제품명·품번을 적어 주세요. 예: 룰루레몬 + ABC 조거'};
       paintClosetRes();
       return;
     }
     var q = (brand + ' ' + detail).trim();
+    var seq = (state.closetSeq = (state.closetSeq || 0) + 1);
     state.closetRows = {loading:true};
     paintClosetRes();
-    fetch('api/search-clothes?q=' + encodeURIComponent(q) + '&brand=' + encodeURIComponent(brand) + '&detail=' + encodeURIComponent(detail), {headers:{'Accept':'application/json'}})
+    fetch('api/search-clothes?q=' + encodeURIComponent(q) + '&brand=' + encodeURIComponent(brand) + '&detail=' + encodeURIComponent(detail) + '&gender=' + encodeURIComponent(gender), {headers:{'Accept':'application/json'}})
       .then(function(r){ if(!r.ok) throw new Error('bad'); return r.json(); })
       .then(function(d){
-        var rows = ((d && d.clothes) || []).slice(0, 12);
-        state.closetRows = {rows:rows, note:(d && d.note) || '', capped: (((d && d.count) || rows.length) >= 12)};
+        if(seq !== state.closetSeq) return;
+        var LIMIT = 36;
+        var rows = ((d && d.clothes) || []).slice(0, LIMIT);
+        state.closetRows = {rows:rows, note:(d && d.note) || '', capped: (((d && d.count) || rows.length) >= LIMIT)};
         paintClosetRes();
       })
       .catch(function(){
+        if(seq !== state.closetSeq) return;
         state.closetRows = {rows:[], note:'지금은 검색을 쓸 수 없어요. 사진이나 이름으로 직접 담아 주세요.'};
         paintClosetRes();
       });
+  }
+  /* 성별 칩 — 입력된 검색어가 있으면 바로 그 성별로 다시 찾는다 */
+  function closetGenderSet(v){
+    var bInp = $('#closetBrand'), qInp = $('#closetQ');
+    if(bInp) state.closetBrand = (bInp.value || '').trim();
+    if(qInp) state.closetQ = (qInp.value || '').trim();
+    state.closetGender = (v === 'M' || v === 'F') ? v : 'all';
+    if(!state.closetBrand && !state.closetQ) state.closetRows = null;
+    paintCloset();
+    if(state.closetBrand || state.closetQ) clothSearch();
   }
   function clAdd(idx, to){
     var rows = (state.closetRows && state.closetRows.rows) || [];
@@ -16209,6 +16246,7 @@
         else openWear(null, state.closetTab === 'wish' ? 'wish' : 'wear');
         break;
       case 'closet-go': clothSearch(); break;
+      case 'closet-gender': closetGenderSet(t.dataset.v); break;
       case 'cl-add': clAdd(Number(t.dataset.idx), t.dataset.to); break;
       case 'wear-open': openWear(t.dataset.id, null); break;
       case 'wear-new': openWear(null, t.dataset.to); break;
