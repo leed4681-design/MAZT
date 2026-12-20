@@ -1660,13 +1660,35 @@
   @media (prefers-color-scheme: dark){
     .pal-pane{--pal-green:#9BC5A6;--pal-rust:#E39A75;--pal-muted:var(--ink-2)}
   }
-  .pal-subbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 11px}
-  .pal-chips{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+  /* 기준 색 고르기 — 분위기 필터 바 위 컬러 동그라미 칩 */
+  .pal-colbar{display:flex;flex-wrap:wrap;gap:4px;margin:0 2px 9px}
+  .pal-cc{
+    appearance:none;display:inline-flex;align-items:center;gap:4px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink-2);
+    border-radius:999px;padding:2px 6px 2px 3px;font-family:var(--sans);font-size:10.5px;font-weight:600;
+    line-height:1.3;letter-spacing:-.01em;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .pal-cc.nodot{padding:2px 8px}
+  .pal-dot{
+    width:12px;height:12px;border-radius:50%;flex:0 0 12px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.16), 0 0 0 1px rgba(0,0,0,.05);
+  }
+  .pal-cc.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+  .pal-cc.on .pal-dot{box-shadow:0 0 0 1.5px var(--card), inset 0 0 0 1px rgba(0,0,0,.16)}
+  .pal-cc:active{opacity:.65}
+  @media (prefers-color-scheme: dark){
+    .pal-cc.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  }
+  .pal-subbar{display:block;margin:0 2px 10px}
+  .pal-chips{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
   .pal-chip{
+    flex:0 0 auto;
     appearance:none;border:1px solid var(--line);background:var(--card);color:var(--pal-muted);
-    border-radius:999px;padding:5px 10px;font-family:var(--sans);font-size:11.5px;font-weight:600;
+    border-radius:999px;padding:4px 9px;font-family:var(--sans);font-size:11px;font-weight:600;
     line-height:1.25;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
   }
+  @media (min-width:421px){ .pal-chip{font-size:11.5px;padding:5px 10px} }
+  .pal-tools{display:flex;align-items:center;gap:6px;margin:0 2px 11px}
   .pal-chip.on{background:var(--pal-green);border-color:var(--pal-green);color:#fff}
   .pal-chip.fresh.on{background:var(--pal-rust);border-color:var(--pal-rust)}
   .pal-dice{
@@ -1680,6 +1702,29 @@
     .pal-chip.on{color:#10130F}
     .pal-chip.fresh.on{color:#1C0F08}
   }
+  /* 색조합 한 줄 검색 — 분류 칩 아래, 랜덤 버튼과 한 줄. 페이퍼·카드 톤 유지 */
+  .pal-search{position:relative;flex:1 1 auto;min-width:0}
+  .pal-q{
+    display:block;width:100%;box-sizing:border-box;
+    border:1px solid var(--line);border-radius:11px;background:var(--card);
+    color:var(--ink);font-family:var(--sans);outline:none;
+    padding:8px 34px 8px 31px;margin:0;-webkit-appearance:none;appearance:none;
+  }
+  .pal-q::placeholder{color:var(--ink-3);font-size:12.5px;letter-spacing:-.01em}
+  .pal-q:focus{border-color:var(--pal-green)}
+  .pal-q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+  .pal-qicon{
+    position:absolute;left:11px;top:50%;width:13px;height:13px;margin-top:-6.5px;
+    color:var(--pal-muted);pointer-events:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;
+  }
+  .pal-qclear{
+    position:absolute;right:4px;top:50%;transform:translateY(-50%);
+    width:27px;height:27px;border:0;background:transparent;color:var(--ink-3);
+    font-size:16px;line-height:1;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;
+  }
+  .pal-qclear[hidden]{display:none}
+  .pal-hit{font-size:10.5px;font-weight:600;color:var(--pal-muted);letter-spacing:-.01em;line-height:1.4;margin:-4px 3px 9px}
+  .pal-hit[hidden]{display:none}
   .pal-list{display:flex;flex-direction:column;gap:11px}
   .pal-card{
     background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 11px;
@@ -1696,13 +1741,35 @@
   .pal-badge{font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap}
   .pal-badge.classic{background:#E9E4DA;color:#544D44}
   .pal-badge.mood{background:#E2E7E1;color:#354E3B}
+  .pal-badge.ton{background:#E1E8F0;color:#3D5870}
+  .pal-badge.tin{background:#ECE4F1;color:#5A4970}
   .pal-badge.fresh{background:#F5E1D6;color:#9C4E2C}
   .pal-badge.custom{background:color-mix(in srgb, var(--pal-green) 15%, var(--card));color:var(--pal-green)}
   @media (prefers-color-scheme: dark){
     .pal-badge.classic{background:rgba(233,228,218,.12);color:#D8D0C2}
     .pal-badge.mood{background:rgba(155,197,166,.15);color:#B4D5BD}
+    .pal-badge.ton{background:rgba(150,185,220,.15);color:#B9D0E4}
+    .pal-badge.tin{background:rgba(185,160,215,.16);color:#D0BDE6}
     .pal-badge.fresh{background:rgba(227,154,117,.16);color:#E9AD8C}
   }
+  /* 분류 섹션 — 전체 보기에서 소제목 + 개수 로 나눈다 */
+  .pal-sec{display:flex;flex-direction:column}
+  .pal-sec + .pal-sec{margin-top:5px}
+  .pal-sec-h{
+    display:flex;align-items:center;gap:6px;margin:3px 3px 9px;
+    font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:-.01em;color:var(--ink);line-height:1.3;
+  }
+  .pal-sec-h::before{content:'';width:6px;height:6px;border-radius:2px;background:var(--pal-green);flex:0 0 auto}
+  .pal-sec-h b{font-size:10.5px;font-weight:600;color:var(--pal-muted)}
+  .pal-sec-h::after{content:'';flex:1 1 auto;height:1px;background:var(--line);margin-left:4px}
+  .pal-sec-h.ton::before{background:#5E86A8}
+  .pal-sec-h.tin::before{background:#8A6FA3}
+  .pal-sec-h.fresh::before{background:var(--pal-rust)}
+  @media (prefers-color-scheme: dark){
+    .pal-sec-h.ton::before{background:#8FB4D6}
+    .pal-sec-h.tin::before{background:#B79BCE}
+  }
+  .pal-sec-list{display:flex;flex-direction:column;gap:11px}
   .pal-swatches{
     display:flex;height:40px;border-radius:10px;overflow:hidden;
     border:1px solid var(--line);margin-bottom:9px;
@@ -3683,6 +3750,8 @@
     closetTabEdit:null,
     paletteFilter:'all',
     palettePick:'',
+    paletteQuery:'',
+    paletteColor:'all',
     paletteEditId:null,
     /* 레시피북 */
     recipeQ:'',
@@ -10558,7 +10627,8 @@
   }
 
   /* ================= 옷장 — 색조합 팔레트 (2026-12-20) =================
-     기본 큐레이션 18종(classic 6 · mood 5 · fresh 7) + 사용자 커스텀(palette:p_*).
+     기본 큐레이션 72종(classic 14 · mood 14 · ton 12 · tin 12 · fresh 20) + 사용자 커스텀(palette:p_*)
+     + 기준 색 고르기(컬러 칩 11색) + 분류 섹션 + 한 줄 검색.
      비율(pct)이 스와치 바 너비에 그대로 반영되고, 보유·위시 옷의 이름·브랜드·스펙에서
      색상 키워드를 대조해 매칭 벌 수를 센다. */
   var PALETTE_STORE = 'palette:';
@@ -10566,117 +10636,411 @@
     {k:'all', label:'전체'},
     {k:'classic', label:'클래식'},
     {k:'mood', label:'무드'},
+    {k:'ton', label:'톤온톤'},
+    {k:'tin', label:'톤인톤'},
     {k:'fresh', label:'⚡ 신선한 한 끗'}
   ];
+  /* 기준 색 고르기 — 색을 하나 고르면 그 색이 든 색조합만 분류별 섹션으로 추려 준다.
+     colorKeys 는 각 팔레트에 직접 달아 두고, 사용자 색조합만 color 이름·키워드에서 추론한다. */
+  var PAL_COLOR_CHIPS = [
+    {k:'all', label:'전체', name:'전체 색상', hex:''},
+    {k:'black', label:'블랙', name:'블랙', hex:'#1F1F21', keys:['블랙','검정','검은','흑','black']},
+    {k:'white', label:'화이트', name:'화이트·크림', hex:'#F4EFE6', keys:['화이트','흰색','크림','아이보리','에크루','white','cream','ivory','ecru']},
+    {k:'gray', label:'그레이', name:'그레이·차콜', hex:'#555860', keys:['그레이','회색','차콜','실버','gray','grey','charcoal','silver']},
+    {k:'navy', label:'네이비', name:'네이비', hex:'#1E2D45', keys:['네이비','남색','감청','navy']},
+    {k:'blue', label:'블루', name:'블루', hex:'#5B86B8', keys:['블루','파랑','하늘','스카이','아이스','blue','sky','denim','데님','청바지','진','청록','틸','teal']},
+    {k:'brown', label:'브라운', name:'브라운', hex:'#4A3327', keys:['브라운','갈색','초코','밤색','brown','모카','mocha','에스프레소','espresso','러스트','rust']},
+    {k:'beige', label:'베이지', name:'베이지·카멜', hex:'#C29B6B', keys:['베이지','샌드','오트밀','카멜','beige','sand','oatmeal','camel','토프','taupe']},
+    {k:'olive', label:'올리브', name:'올리브·그린', hex:'#4F5D3F', keys:['올리브','카키','국방','olive','khaki','그린','초록','녹색','green','에메랄드','포레스트','세이지','라임','민트']},
+    {k:'burgundy', label:'버건디', name:'버건디·레드', hex:'#7B2D38', keys:['버건디','와인','자주','burgundy','wine','레드','빨강','red','코랄','coral','테라코타','terracotta','오렌지','orange','탠저린','러스트','rust','브릭','brick']},
+    {k:'purple', label:'퍼플', name:'퍼플·라벤더', hex:'#8C7AA8', keys:['퍼플','보라','라벤더','플럼','라일락','purple','lavender','plum','lilac','모브']},
+    {k:'yellow', label:'옐로우', name:'머스타드·옐로우', hex:'#D4A843', keys:['옐로우','노랑','머스타드','버터','yellow','mustard','butter','오커','ochre','허니','honey']}
+  ];
+  var PAL_SEC_ORDER = ['custom', 'classic', 'mood', 'ton', 'tin', 'fresh'];
+  var PAL_SEC_LABEL = {custom:'내 색조합', classic:'클래식', mood:'무드', ton:'톤온톤', tin:'톤인톤', fresh:'⚡ 신선한 한 끗'};
   var BASE_PALETTES = [
-    /* ---- 클래식 6 ---- */
-    {id:'cp_c1', cat:'classic', title:'네이비 × 카멜 × 화이트', matchLabel:'네이비·카멜',
+    /* ---- 클래식 14 ---- */
+    {id:'cp_c1', cat:'classic', colorKeys:['navy','beige','white'], title:'네이비 × 카멜 × 화이트', matchLabel:'네이비·카멜',
       colors:[{name:'네이비', hex:'#1F2D45', pct:60}, {name:'카멜', hex:'#B98A52', pct:30}, {name:'화이트', hex:'#F1ECE1', pct:10}],
       roles:[{part:'아우터/하의', color:'네이비'}, {part:'니트·코트', color:'카멜'}, {part:'셔츠·이너', color:'화이트'}],
       desc:'가장 안정적인 클래식. 네이비 코트에 카멜 니트, 화이트 셔츠를 받쳐 입으면 어디서나 통해요.',
       keys:['네이비','남색','감청','navy','카멜','camel','화이트','흰색','white','아이보리','오프화이트']},
-    {id:'cp_c2', cat:'classic', title:'차콜 × 버터크림 × 블랙', matchLabel:'차콜·크림',
+    {id:'cp_c2', cat:'classic', colorKeys:['gray','yellow','black'], title:'차콜 × 버터크림 × 블랙', matchLabel:'차콜·크림',
       colors:[{name:'차콜', hex:'#3A3A3C', pct:55}, {name:'버터크림', hex:'#F0E2B6', pct:30}, {name:'블랙', hex:'#1B1B1D', pct:15}],
       roles:[{part:'아우터/하의', color:'차콜'}, {part:'이너·니트', color:'버터크림'}, {part:'슈즈·벨트', color:'블랙'}],
       desc:'무채색에 부드러운 버터크림을 한 겹. 차콜 수트도 한결 부드럽고 따뜻해 보여요.',
       keys:['차콜','charcoal','크림','cream','버터','butter','블랙','검정','검은','black','흑']},
-    {id:'cp_c3', cat:'classic', title:'다크브라운 × 생지데님 × 화이트', matchLabel:'브라운·데님',
+    {id:'cp_c3', cat:'classic', colorKeys:['brown','blue','white'], title:'다크브라운 × 생지데님 × 화이트', matchLabel:'브라운·데님',
       colors:[{name:'다크브라운', hex:'#3B2A20', pct:55}, {name:'생지데님', hex:'#4C6484', pct:30}, {name:'화이트', hex:'#F4F0E8', pct:15}],
       roles:[{part:'아우터·니트', color:'다크브라운'}, {part:'하의', color:'생지 데님'}, {part:'셔츠·스니커즈', color:'화이트'}],
       desc:'거친 생지 데님에 묵직한 브라운을 얹은 남자다운 조합. 화이트 한 장으로 깔끔하게 마무리해요.',
       keys:['브라운','갈색','초코','밤색','brown','데님','청바지','생지','진','denim','indigo','인디고','화이트','흰색','white']},
-    {id:'cp_c4', cat:'classic', title:'올리브 × 에크루 × 브라운', matchLabel:'올리브·카키',
+    {id:'cp_c4', cat:'classic', colorKeys:['olive','white','brown'], title:'올리브 × 에크루 × 브라운', matchLabel:'올리브·카키',
       colors:[{name:'올리브', hex:'#4E5339', pct:50}, {name:'에크루', hex:'#E4D8C1', pct:35}, {name:'브라운', hex:'#5A3E2B', pct:15}],
       roles:[{part:'아우터·팬츠', color:'올리브'}, {part:'셔츠·니트', color:'에크루'}, {part:'벨트·슈즈', color:'브라운'}],
       desc:'야외 활동과 잘 맞는 자연스러운 흙빛. 올리브에 에크루를 크게 깔아 답답하지 않게 보여요.',
       keys:['올리브','카키','국방','olive','khaki','에크루','ecru','크림','cream','아이보리','베이지','오트밀','브라운','갈색','brown']},
-    {id:'cp_c5', cat:'classic', title:'블랙 × 그레이 × 실버', matchLabel:'블랙·그레이',
+    {id:'cp_c5', cat:'classic', colorKeys:['black','gray'], title:'블랙 × 그레이 × 실버', matchLabel:'블랙·그레이',
       colors:[{name:'블랙', hex:'#1C1C1E', pct:55}, {name:'그레이', hex:'#8A8B8F', pct:30}, {name:'실버', hex:'#C7C9CE', pct:15}],
       roles:[{part:'아우터·하의', color:'블랙'}, {part:'니트·셔츠', color:'그레이'}, {part:'액세서리·슈즈', color:'실버'}],
       desc:'미니멀의 정석. 무채색만으로도 실버 액세서리 하나면 차갑고 세련된 인상이 살아요.',
       keys:['블랙','검정','검은','black','흑','그레이','회색','gray','grey','멜란지','실버','은색','silver','메탈']},
-    {id:'cp_c6', cat:'classic', title:'블랙 × 아이보리 × 카멜', matchLabel:'블랙·아이보리',
+    {id:'cp_c6', cat:'classic', colorKeys:['black','white','beige'], title:'블랙 × 아이보리 × 카멜', matchLabel:'블랙·아이보리',
       colors:[{name:'블랙', hex:'#1B1B1B', pct:55}, {name:'아이보리', hex:'#F3EDDF', pct:30}, {name:'카멜', hex:'#B4864E', pct:15}],
       roles:[{part:'아우터·하의', color:'블랙'}, {part:'셔츠·니트', color:'아이보리'}, {part:'벨트·슈즈', color:'카멜'}],
       desc:'블랙과 아이보리의 선명한 대비에 카멜 소품을 더한 깔끔한 출근룩 기본형.',
       keys:['블랙','검정','black','아이보리','ivory','화이트','흰색','크림','cream','카멜','camel','베이지']},
-    /* ---- 무드 5 ---- */
-    {id:'cp_m1', cat:'mood', title:'버건디 × 차콜 × 크림', matchLabel:'버건디',
+    {id:'cp_c7', cat:'classic', colorKeys:['gray','white','black'], title:'그레이 × 화이트 × 블랙', matchLabel:'그레이·화이트',
+      colors:[{name:'그레이', hex:'#8B8D91', pct:60}, {name:'화이트', hex:'#F2F1ED', pct:30}, {name:'블랙', hex:'#1C1C1E', pct:10}],
+      roles:[{part:'아우터·하의', color:'그레이'}, {part:'셔츠·이너', color:'화이트'}, {part:'슈즈·액세서리', color:'블랙'}],
+      desc:'무채색 3색의 모노톤 정석. 그레이 니트에 화이트 셔츠, 블랙 팬츠면 어떤 계절에도 깔끔해요.',
+      keys:['그레이','회색','gray','grey','멜란지','모노톤','무채색','흑백','화이트','흰색','white','블랙','검정','검은','흑','black']},
+    {id:'cp_c8', cat:'classic', colorKeys:['beige','white','brown'], title:'베이지 × 화이트 × 브라운', matchLabel:'베이지·브라운',
+      colors:[{name:'베이지', hex:'#D9C7A7', pct:55}, {name:'화이트', hex:'#F5F1E8', pct:30}, {name:'브라운', hex:'#6B4A32', pct:15}],
+      roles:[{part:'아우터·팬츠', color:'베이지'}, {part:'셔츠·티셔츠', color:'화이트'}, {part:'벨트·슈즈', color:'브라운'}],
+      desc:'부드러운 베이지에 화이트로 명도를 올리고 브라운 소품으로 마무리한 편안한 데일리 어스 톤.',
+      keys:['베이지','beige','샌드','sand','어스','어스톤','earth','화이트','흰색','white','브라운','갈색','brown']},
+    {id:'cp_c9', cat:'classic', colorKeys:['blue','gray','black'], title:'인디고 × 그레이 × 블랙', matchLabel:'인디고·그레이',
+      colors:[{name:'인디고', hex:'#33456B', pct:50}, {name:'그레이', hex:'#8E9196', pct:35}, {name:'블랙', hex:'#1B1B1D', pct:15}],
+      roles:[{part:'아우터·데님', color:'인디고'}, {part:'니트·스웻', color:'그레이'}, {part:'슈즈·가방', color:'블랙'}],
+      desc:'인디고 데님 팬츠에 그레이 맨투맨, 블랙 슈즈로 마무리하는 실패 없는 캐주얼 공식.',
+      keys:['인디고','indigo','데님','denim','청바지','진','네이비','남색','블루','파랑','blue','그레이','회색','gray','grey','블랙','검정','black','캐주얼']},
+    {id:'cp_c10', cat:'classic', colorKeys:['olive','black','gray'], title:'올리브 × 블랙 × 그레이', matchLabel:'올리브·블랙',
+      colors:[{name:'올리브', hex:'#4B5335', pct:55}, {name:'블랙', hex:'#1C1D1F', pct:30}, {name:'그레이', hex:'#8C8F93', pct:15}],
+      roles:[{part:'아우터·카고팬츠', color:'올리브'}, {part:'이너·슈즈', color:'블랙'}, {part:'비니·가방', color:'그레이'}],
+      desc:'올리브 카고에 블랙을 깔고 그레이를 섞은 밀리터리·고프코어 기본 조합. 거칠어도 지저분하지 않아요.',
+      keys:['올리브','카키','국방','olive','khaki','밀리터리','고프코어','gorpcore','블랙','검정','black','그레이','회색','gray','grey']},
+    {id:'cp_c11', cat:'classic', colorKeys:['navy','gray','black'], title:'네이비 × 그레이 × 블랙', matchLabel:'네이비·그레이',
+      colors:[{name:'네이비', hex:'#1E2A44', pct:55}, {name:'그레이', hex:'#7E8288', pct:30}, {name:'블랙', hex:'#161719', pct:15}],
+      roles:[{part:'수트·코트', color:'네이비'}, {part:'니트·셔츠', color:'그레이'}, {part:'구두·벨트', color:'블랙'}],
+      desc:'네이비 수트에 그레이 니트, 블랙 구두. 회식부터 미팅까지 무난한 포멀 오피스 정석.',
+      keys:['네이비','남색','감청','navy','블루','파랑','blue','그레이','회색','gray','grey','차콜','블랙','검정','black','오피스','포멀']},
+    {id:'cp_c12', cat:'classic', colorKeys:['beige','navy','blue'], title:'카멜 × 네이비 × 데님', matchLabel:'카멜·네이비',
+      colors:[{name:'카멜', hex:'#B4844E', pct:45}, {name:'네이비', hex:'#1F2D48', pct:35}, {name:'데님', hex:'#4C6484', pct:20}],
+      roles:[{part:'코트·니트', color:'카멜'}, {part:'블레이저·이너', color:'네이비'}, {part:'팬츠', color:'데님'}],
+      desc:'카멜 코트 안에 네이비 블레이저와 데님 팬츠를 매치한 프레피 트래드 룩. 겨울에 가장 빛나요.',
+      keys:['카멜','camel','베이지','네이비','남색','감청','navy','블루','파랑','blue','데님','denim','청바지','진','프레피','트래드']},
+    {id:'cp_c13', cat:'classic', colorKeys:['white','beige','olive'], title:'크림 × 베이지 × 카키', matchLabel:'크림·카키',
+      colors:[{name:'크림', hex:'#F0E8D5', pct:50}, {name:'베이지', hex:'#D2BE9C', pct:35}, {name:'카키', hex:'#8A7E63', pct:15}],
+      roles:[{part:'셔츠·니트', color:'크림'}, {part:'팬츠·스커트', color:'베이지'}, {part:'아우터·가방', color:'카키'}],
+      desc:'크림과 베이지, 카키까지 톤온톤으로 이어 붙인 소프트 뉴트럴. 부드럽고 따뜻한 인상을 남겨요.',
+      keys:['크림','cream','아이보리','ivory','화이트','흰색','white','베이지','beige','샌드','sand','카키','khaki','올리브','olive','뉴트럴','톤온톤']},
+    {id:'cp_c14', cat:'classic', colorKeys:['gray','blue','white'], title:'차콜 × 라이트블루 × 화이트', matchLabel:'차콜·라이트블루',
+      colors:[{name:'차콜', hex:'#393B3F', pct:55}, {name:'라이트블루', hex:'#B7CEE2', pct:30}, {name:'화이트', hex:'#F3F1EB', pct:15}],
+      roles:[{part:'수트·하의', color:'차콜'}, {part:'셔츠', color:'라이트블루'}, {part:'이너·스니커즈', color:'화이트'}],
+      desc:'차콜 수트에 라이트블루 셔츠, 화이트 스니커즈. 맑고 단정한 클린 비즈니스 캐주얼.',
+      keys:['차콜','charcoal','그레이','회색','라이트블루','하늘','스카이','연파랑','sky','블루','파랑','blue','화이트','흰색','white','비즈니스']},
+    /* ---- 무드 14 ---- */
+    {id:'cp_m1', cat:'mood', colorKeys:['burgundy','gray','white'], title:'버건디 × 차콜 × 크림', matchLabel:'버건디',
       colors:[{name:'버건디', hex:'#6B2733', pct:50}, {name:'차콜', hex:'#3A3A3C', pct:35}, {name:'크림', hex:'#EFE7D6', pct:15}],
       roles:[{part:'니트·아우터', color:'버건디'}, {part:'하의·코트', color:'차콜'}, {part:'셔츠·양말', color:'크림'}],
       desc:'깊은 와인빛이 분위기를 만드는 가을·겨울 무드. 차콜로 눌러 주고 크림으로 숨을 틔워요.',
       keys:['버건디','와인','burgundy','wine','자주','적갈','차콜','charcoal','크림','cream','아이보리']},
-    {id:'cp_m2', cat:'mood', title:'모스그린 × 스톤그레이 × 블랙', matchLabel:'모스그린·그레이',
+    {id:'cp_m2', cat:'mood', colorKeys:['olive','gray','black'], title:'모스그린 × 스톤그레이 × 블랙', matchLabel:'모스그린·그레이',
       colors:[{name:'모스그린', hex:'#4B5A44', pct:50}, {name:'스톤그레이', hex:'#9C9890', pct:35}, {name:'블랙', hex:'#1D1D1F', pct:15}],
       roles:[{part:'아우터·니트', color:'모스그린'}, {part:'팬츠·셔츠', color:'스톤그레이'}, {part:'슈즈·벨트', color:'블랙'}],
       desc:'차분한 이끼빛과 돌 회색의 조합. 과하지 않게 깊이 있어 보이는 가을 색감.',
       keys:['모스','moss','그린','초록','녹색','green','카키','올리브','스톤','stone','그레이','회색','gray','grey','블랙','검정','black']},
-    {id:'cp_m3', cat:'mood', title:'다크네이비 × 스카이블루 × 브라운', matchLabel:'네이비·블루',
+    {id:'cp_m3', cat:'mood', colorKeys:['navy','blue','brown'], title:'다크네이비 × 스카이블루 × 브라운', matchLabel:'네이비·블루',
       colors:[{name:'다크네이비', hex:'#1D2A44', pct:50}, {name:'스카이블루', hex:'#A9C4DC', pct:35}, {name:'브라운', hex:'#5B3E2C', pct:15}],
       roles:[{part:'아우터·하의', color:'다크네이비'}, {part:'셔츠·니트', color:'스카이블루'}, {part:'벨트·슈즈', color:'브라운'}],
       desc:'어두운 네이비에 맑은 하늘색을 끼워 넣어 무겁지 않은 지적인 무드.',
       keys:['네이비','남색','감청','navy','스카이','하늘','연파랑','라이트블루','sky','블루','blue','파랑','브라운','갈색','brown']},
-    {id:'cp_m4', cat:'mood', title:'카멜 × 버건디 × 다크브라운', matchLabel:'카멜·버건디',
+    {id:'cp_m4', cat:'mood', colorKeys:['beige','burgundy','brown'], title:'카멜 × 버건디 × 다크브라운', matchLabel:'카멜·버건디',
       colors:[{name:'카멜', hex:'#B4864E', pct:50}, {name:'버건디', hex:'#6B2733', pct:35}, {name:'다크브라운', hex:'#3C2A1F', pct:15}],
       roles:[{part:'코트·니트', color:'카멜'}, {part:'이너·머플러', color:'버건디'}, {part:'하의·슈즈', color:'다크브라운'}],
       desc:'따뜻한 색끼리 겹겹이 쌓은 가을 무드. 카멜 코트 안에 버건디 니트가 잘 어울려요.',
       keys:['카멜','camel','베이지','버건디','와인','burgundy','wine','브라운','갈색','초코','brown']},
-    {id:'cp_m5', cat:'mood', title:'딥틸 × 샌드베이지 × 차콜', matchLabel:'딥틸·베이지',
+    {id:'cp_m5', cat:'mood', colorKeys:['blue','beige','gray'], title:'딥틸 × 샌드베이지 × 차콜', matchLabel:'딥틸·베이지',
       colors:[{name:'딥틸', hex:'#254B50', pct:50}, {name:'샌드베이지', hex:'#D4C3A3', pct:35}, {name:'차콜', hex:'#33363A', pct:15}],
       roles:[{part:'아우터·니트', color:'딥틸'}, {part:'팬츠·셔츠', color:'샌드베이지'}, {part:'슈즈·가방', color:'차콜'}],
       desc:'푸른 녹색과 모래빛의 차분한 대비. 봄·가을에 특별해 보이고 싶을 때.',
       keys:['틸','청록','teal','딥그린','에메랄드','샌드','베이지','beige','연베이지','차콜','charcoal']},
-    /* ---- ⚡ 신선한 한 끗 7 ---- */
-    {id:'cp_f1', cat:'fresh', title:'초코 브라운 × 피스타치오', matchLabel:'브라운',
+    {id:'cp_m6', cat:'mood', colorKeys:['brown','black','gray'], title:'다크브라운 × 블랙 × 실버', matchLabel:'다크브라운·실버',
+      colors:[{name:'다크브라운', hex:'#3A261C', pct:55}, {name:'블랙', hex:'#1A1A1C', pct:30}, {name:'실버', hex:'#BFC2C7', pct:15}],
+      roles:[{part:'레더 재킷·하의', color:'다크브라운'}, {part:'이너·슈즈', color:'블랙'}, {part:'지퍼·액세서리', color:'실버'}],
+      desc:'A-2 레더 재킷 같은 묵직한 브라운에 블랙을 이어 붙이고, 실버 지퍼·체인으로 날카롭게 마무리.',
+      keys:['브라운','갈색','초코','밤색','brown','다크브라운','레더','가죽','A-2','블랙','검정','black','실버','은색','silver','메탈','시크']},
+    {id:'cp_m7', cat:'mood', colorKeys:['olive','gray','white'], title:'포레스트그린 × 차콜 × 크림', matchLabel:'포레스트그린·차콜',
+      colors:[{name:'포레스트그린', hex:'#2F4A38', pct:50}, {name:'차콜', hex:'#36383B', pct:35}, {name:'크림', hex:'#EDE4D1', pct:15}],
+      roles:[{part:'아우터·니트', color:'포레스트그린'}, {part:'하의·코트', color:'차콜'}, {part:'셔츠·양말', color:'크림'}],
+      desc:'짙은 숲의 초록에 차콜을 얹고 크림으로 숨을 틔운 깊은 겨울 무드.',
+      keys:['포레스트','forest','그린','초록','녹색','딥그린','green','차콜','charcoal','그레이','크림','cream','아이보리']},
+    {id:'cp_m8', cat:'mood', colorKeys:['purple','black','gray'], title:'다크퍼플 × 블랙 × 차콜', matchLabel:'다크퍼플·차콜',
+      colors:[{name:'다크퍼플', hex:'#3D2B4F', pct:45}, {name:'블랙', hex:'#18181A', pct:35}, {name:'차콜', hex:'#3F4145', pct:20}],
+      roles:[{part:'코트·니트', color:'다크퍼플'}, {part:'팬츠·이너', color:'블랙'}, {part:'가방·슈즈', color:'차콜'}],
+      desc:'어두운 보랏빛 자수정에 블랙과 차콜을 겹쳐 밤처럼 고요하고 고급스러운 분위기.',
+      keys:['퍼플','보라','자주','purple','다크퍼플','플럼','plum','블랙','검정','black','차콜','charcoal','그레이']},
+    {id:'cp_m9', cat:'mood', colorKeys:['brown','black','beige'], title:'러스트브라운 × 블랙 × 베이지', matchLabel:'러스트브라운·베이지',
+      colors:[{name:'러스트브라운', hex:'#8B4A2F', pct:50}, {name:'블랙', hex:'#1B1A1A', pct:30}, {name:'베이지', hex:'#D7C3A2', pct:20}],
+      roles:[{part:'코트·니트', color:'러스트브라운'}, {part:'하의·부츠', color:'블랙'}, {part:'셔츠·머플러', color:'베이지'}],
+      desc:'가을 낙엽 같은 붉은 갈색에 블랙으로 무게를 싣고, 베이지 셔츠로 얼굴을 밝혀요.',
+      keys:['러스트','rust','브라운','갈색','brown','테라코타','블랙','검정','black','베이지','beige','샌드']},
+    {id:'cp_m10', cat:'mood', colorKeys:['blue','gray','white'], title:'슬레이트블루 × 다크그레이 × 화이트', matchLabel:'슬레이트블루·그레이',
+      colors:[{name:'슬레이트블루', hex:'#4C5D73', pct:50}, {name:'다크그레이', hex:'#33363B', pct:35}, {name:'화이트', hex:'#F1F0EC', pct:15}],
+      roles:[{part:'아우터·니트', color:'슬레이트블루'}, {part:'팬츠·슈즈', color:'다크그레이'}, {part:'셔츠·이너', color:'화이트'}],
+      desc:'회색빛이 감도는 차분한 블루에 다크그레이를 맞물린 지적인 겨울 배색.',
+      keys:['슬레이트','slate','블루','파랑','blue','다크그레이','그레이','회색','gray','grey','차콜','화이트','흰색','white']},
+    {id:'cp_m11', cat:'mood', colorKeys:['burgundy','beige','black'], title:'와인 × 카멜 × 블랙', matchLabel:'와인·카멜',
+      colors:[{name:'와인', hex:'#5E1F2B', pct:50}, {name:'카멜', hex:'#B3874F', pct:35}, {name:'블랙', hex:'#1A1A1B', pct:15}],
+      roles:[{part:'니트·코트', color:'와인'}, {part:'스카프·가방', color:'카멜'}, {part:'하의·슈즈', color:'블랙'}],
+      desc:'깊은 와인빛에 카멜을 얹어 우아하게, 블랙으로 균형을 잡은 클래식 무드.',
+      keys:['와인','wine','버건디','burgundy','자주','카멜','camel','베이지','블랙','검정','black']},
+    {id:'cp_m12', cat:'mood', colorKeys:['brown','beige','olive'], title:'에스프레소 × 오트밀 × 올리브', matchLabel:'에스프레소·오트밀',
+      colors:[{name:'에스프레소', hex:'#3B2A1E', pct:50}, {name:'오트밀', hex:'#D8C9AE', pct:35}, {name:'올리브', hex:'#5B6242', pct:15}],
+      roles:[{part:'코트·니트', color:'에스프레소'}, {part:'셔츠·팬츠', color:'오트밀'}, {part:'아우터·가방', color:'올리브'}],
+      desc:'진한 에스프레소에 오트밀을 크게 얹고 올리브로 자연스러운 포인트를 준 차분한 조합.',
+      keys:['에스프레소','espresso','브라운','갈색','brown','오트밀','oatmeal','베이지','크림','올리브','olive','카키','khaki']},
+    {id:'cp_m13', cat:'mood', colorKeys:['navy','burgundy','gray'], title:'딥네이비 × 버건디 × 그레이', matchLabel:'딥네이비·버건디',
+      colors:[{name:'딥네이비', hex:'#182642', pct:50}, {name:'버건디', hex:'#6A2533', pct:30}, {name:'그레이', hex:'#8A8D92', pct:20}],
+      roles:[{part:'수트·코트', color:'딥네이비'}, {part:'니트·머플러', color:'버건디'}, {part:'팬츠·셔츠', color:'그레이'}],
+      desc:'딥네이비와 버건디의 묵직한 만남에 그레이로 온도를 낮춘 클래식한 겨울 무드.',
+      keys:['네이비','남색','감청','navy','블루','파랑','blue','버건디','와인','burgundy','wine','그레이','회색','gray','grey']},
+    {id:'cp_m14', cat:'mood', colorKeys:['brown','white'], title:'모카 × 아이보리 × 다크브라운', matchLabel:'모카·아이보리',
+      colors:[{name:'모카', hex:'#8C6A52', pct:50}, {name:'아이보리', hex:'#F2EBDD', pct:30}, {name:'다크브라운', hex:'#3A2A20', pct:20}],
+      roles:[{part:'코트·니트', color:'모카'}, {part:'셔츠·이너', color:'아이보리'}, {part:'하의·슈즈', color:'다크브라운'}],
+      desc:'우유 섞은 커피빛 모카와 아이보리, 다크브라운의 겹겹 톤온톤. 부드럽지만 밋밋하지 않아요.',
+      keys:['모카','mocha','브라운','갈색','brown','아이보리','ivory','크림','cream','화이트','다크브라운']},
+
+    /* ---- 톤온톤 12 (cp_t1 ~ cp_t12) ---- */
+    {id:'cp_t1', cat:'ton', colorKeys:['brown','beige'], title:'에스프레소 × 모카 × 오트밀', matchLabel:'브라운 톤',
+      colors:[{name:'에스프레소', hex:'#3A2820', pct:45}, {name:'모카', hex:'#8B6650', pct:35}, {name:'오트밀', hex:'#D9C8A9', pct:20}],
+      roles:[{part:'코트·니트', color:'에스프레소'}, {part:'셔츠·팬츠', color:'모카'}, {part:'이너·가방', color:'오트밀'}],
+      desc:'진한 에스프레소에서 모카, 오트밀까지 브라운 계열의 명도만 달리해 겹친 잔잔한 톤온톤.',
+      keys:['에스프레소','espresso','모카','mocha','오트밀','oatmeal','브라운','갈색','brown','톤온톤','커피']},
+    {id:'cp_t2', cat:'ton', colorKeys:['navy','blue'], title:'다크네이비 × 스카이블루 × 아이스블루', matchLabel:'블루 톤',
+      colors:[{name:'다크네이비', hex:'#1C2B4A', pct:45}, {name:'스카이블루', hex:'#8FB7DC', pct:35}, {name:'아이스블루', hex:'#D6E6F3', pct:20}],
+      roles:[{part:'아우터·하의', color:'다크네이비'}, {part:'셔츠·니트', color:'스카이블루'}, {part:'이너·스니커즈', color:'아이스블루'}],
+      desc:'짙은 네이비에서 하늘색, 아이스블루로 이어지는 블루 계열 농도 차. 차갑고 맑은 겨울 톤온톤.',
+      keys:['네이비','남색','navy','스카이블루','하늘','sky','아이스블루','ice','블루','파랑','blue','톤온톤']},
+    {id:'cp_t3', cat:'ton', colorKeys:['olive','white'], title:'다크올리브 × 세이지그린 × 라임크림', matchLabel:'올리브 톤',
+      colors:[{name:'다크올리브', hex:'#3F4A2E', pct:45}, {name:'세이지그린', hex:'#93A682', pct:35}, {name:'라임크림', hex:'#E2E8C4', pct:20}],
+      roles:[{part:'아우터·팬츠', color:'다크올리브'}, {part:'셔츠·니트', color:'세이지그린'}, {part:'이너·가방', color:'라임크림'}],
+      desc:'짙은 올리브에서 세이지, 연한 라임크림까지 초록의 농도를 이어 붙인 내추럴 톤온톤.',
+      keys:['올리브','olive','dark olive','세이지','sage','라임','lime','그린','초록','녹색','green','카키','톤온톤']},
+    {id:'cp_t4', cat:'ton', colorKeys:['gray','black'], title:'차콜 × 미디엄그레이 × 라이트그레이', matchLabel:'그레이 톤',
+      colors:[{name:'차콜', hex:'#37393D', pct:40}, {name:'미디엄그레이', hex:'#7B7F86', pct:35}, {name:'라이트그레이', hex:'#C9CCD1', pct:25}],
+      roles:[{part:'아우터·하의', color:'차콜'}, {part:'니트·셔츠', color:'미디엄그레이'}, {part:'이너·스니커즈', color:'라이트그레이'}],
+      desc:'차콜에서 미디엄그레이, 라이트그레이로 이어지는 무채색 3단 그라데이션. 가장 정석적인 톤온톤.',
+      keys:['차콜','charcoal','그레이','회색','gray','grey','톤온톤','모노톤']},
+    {id:'cp_t5', cat:'ton', colorKeys:['burgundy','white'], title:'버건디 × 로즈더스트 × 크림', matchLabel:'버건디 톤',
+      colors:[{name:'버건디', hex:'#6E2633', pct:45}, {name:'로즈더스트', hex:'#C99FA2', pct:35}, {name:'크림', hex:'#F3EADF', pct:20}],
+      roles:[{part:'코트·니트', color:'버건디'}, {part:'셔츠·스커트', color:'로즈더스트'}, {part:'이너·가방', color:'크림'}],
+      desc:'깊은 버건디에 흐린 장밋빛 로즈더스트, 크림까지 붉은 계열로만 이은 우아한 톤온톤.',
+      keys:['버건디','burgundy','와인','wine','로즈','rose','더스티핑크','핑크','pink','크림','cream','톤온톤']},
+    {id:'cp_t6', cat:'ton', colorKeys:['black','gray'], title:'블랙 × 다크차콜 × 실버그레이', matchLabel:'블랙 톤',
+      colors:[{name:'블랙', hex:'#151517', pct:45}, {name:'다크차콜', hex:'#35373C', pct:35}, {name:'실버그레이', hex:'#B3B8BF', pct:20}],
+      roles:[{part:'아우터·하의', color:'블랙'}, {part:'니트·셔츠', color:'다크차콜'}, {part:'액세서리·슈즈', color:'실버그레이'}],
+      desc:'블랙과 다크차콜, 실버그레이로 이어지는 무채색 농도 차. 차갑고 세련된 시크 톤온톤.',
+      keys:['블랙','검정','black','차콜','charcoal','실버','silver','그레이','회색','gray','grey','톤온톤']},
+    {id:'cp_t7', cat:'ton', colorKeys:['purple','gray'], title:'다크퍼플 × 플럼 × 라벤더그레이', matchLabel:'퍼플 톤',
+      colors:[{name:'다크퍼플', hex:'#3C2B52', pct:45}, {name:'플럼', hex:'#6E4A68', pct:35}, {name:'라벤더그레이', hex:'#C4BCD2', pct:20}],
+      roles:[{part:'코트·니트', color:'다크퍼플'}, {part:'셔츠·팬츠', color:'플럼'}, {part:'이너·가방', color:'라벤더그레이'}],
+      desc:'짙은 퍼플에서 플럼, 라벤더그레이까지 보랏빛으로만 이은 신비로운 톤온톤.',
+      keys:['퍼플','보라','purple','플럼','plum','라벤더','lavender','라일락','lilac','톤온톤']},
+    {id:'cp_t8', cat:'ton', colorKeys:['olive','white'], title:'딥그린 × 포레스트 × 세이지크림', matchLabel:'그린 톤',
+      colors:[{name:'딥그린', hex:'#1F3D30', pct:45}, {name:'포레스트', hex:'#3E6248', pct:35}, {name:'세이지크림', hex:'#D6DEC7', pct:20}],
+      roles:[{part:'아우터·하의', color:'딥그린'}, {part:'니트·셔츠', color:'포레스트'}, {part:'이너·스니커즈', color:'세이지크림'}],
+      desc:'짙은 딥그린과 포레스트, 연한 세이지크림까지 숲의 초록을 농도별로 겹친 톤온톤.',
+      keys:['딥그린','그린','초록','녹색','green','포레스트','forest','세이지','sage','톤온톤']},
+    {id:'cp_t9', cat:'ton', colorKeys:['beige','white','brown'], title:'카멜 × 토프 × 아이보리', matchLabel:'카멜 톤',
+      colors:[{name:'카멜', hex:'#B4864E', pct:45}, {name:'토프', hex:'#9A8A78', pct:35}, {name:'아이보리', hex:'#F2EADB', pct:20}],
+      roles:[{part:'코트·니트', color:'카멜'}, {part:'팬츠·가방', color:'토프'}, {part:'셔츠·이너', color:'아이보리'}],
+      desc:'카멜과 토프, 아이보리까지 따뜻한 베이지 계열의 명도를 달리한 포근한 톤온톤.',
+      keys:['카멜','camel','토프','taupe','아이보리','ivory','베이지','beige','크림','cream','브라운','갈색','brown','톤온톤']},
+    {id:'cp_t10', cat:'ton', colorKeys:['yellow','white'], title:'머스타드 × 허니옐로우 × 크림', matchLabel:'옐로우 톤',
+      colors:[{name:'머스타드', hex:'#C9992F', pct:45}, {name:'허니옐로우', hex:'#E7C56B', pct:35}, {name:'크림', hex:'#F7EFD9', pct:20}],
+      roles:[{part:'니트·가디건', color:'머스타드'}, {part:'셔츠·스카프', color:'허니옐로우'}, {part:'이너·가방', color:'크림'}],
+      desc:'머스타드에서 허니옐로우, 크림으로 이어지는 노란 계열 농도 차. 햇살 같은 밝은 톤온톤.',
+      keys:['머스타드','mustard','허니','honey','옐로우','노랑','yellow','크림','cream','톤온톤']},
+    {id:'cp_t11', cat:'ton', colorKeys:['blue','gray','navy'], title:'딥슬레이트 × 블루그레이 × 미스트그레이', matchLabel:'슬레이트 톤',
+      colors:[{name:'딥슬레이트', hex:'#3A4A5C', pct:45}, {name:'블루그레이', hex:'#7B8FA3', pct:35}, {name:'미스트그레이', hex:'#CBD5DE', pct:20}],
+      roles:[{part:'코트·하의', color:'딥슬레이트'}, {part:'니트·셔츠', color:'블루그레이'}, {part:'이너·가방', color:'미스트그레이'}],
+      desc:'짙은 슬레이트에서 블루그레이, 미스트그레이로 이어지는 차분한 청회색 톤온톤.',
+      keys:['슬레이트','slate','블루그레이','블루','파랑','blue','미스트','mist','그레이','회색','gray','grey','톤온톤']},
+    {id:'cp_t12', cat:'ton', colorKeys:['burgundy','beige'], title:'테라코타 × 클레이 × 피치크림', matchLabel:'테라코타 톤',
+      colors:[{name:'테라코타', hex:'#B4573A', pct:45}, {name:'클레이', hex:'#D89070', pct:35}, {name:'피치크림', hex:'#F6E1D0', pct:20}],
+      roles:[{part:'자켓·팬츠', color:'테라코타'}, {part:'니트·셔츠', color:'클레이'}, {part:'이너·가방', color:'피치크림'}],
+      desc:'테라코타에서 클레이, 피치크림까지 따뜻한 주황 계열의 농도를 이은 활기 있는 톤온톤.',
+      keys:['테라코타','terracotta','클레이','clay','피치','peach','오렌지','orange','코랄','coral','톤온톤']},
+    /* ---- 톤인톤 12 (cp_n1 ~ cp_n12) ---- */
+    {id:'cp_n1', cat:'tin', colorKeys:['brown','olive','navy'], title:'딥브라운 × 다크올리브 × 딥네이비', matchLabel:'다크 톤',
+      colors:[{name:'딥브라운', hex:'#3B2A20', pct:40}, {name:'다크올리브', hex:'#3F4A2E', pct:30}, {name:'딥네이비', hex:'#1E2B47', pct:30}],
+      roles:[{part:'코트·슈즈', color:'딥브라운'}, {part:'아우터·팬츠', color:'다크올리브'}, {part:'니트·셔츠', color:'딥네이비'}],
+      desc:'브라운·올리브·네이비를 모두 깊은 다크 톤으로 맞춰 차분하게 어우러지는 조합.',
+      keys:['딥브라운','브라운','갈색','brown','다크올리브','올리브','olive','딥네이비','네이비','남색','navy','톤인톤','다크']},
+    {id:'cp_n2', cat:'tin', colorKeys:['beige','blue','olive'], title:'오트밀 × 스카이블루 × 라이트카키', matchLabel:'페일 톤',
+      colors:[{name:'오트밀', hex:'#DFD3BC', pct:40}, {name:'스카이블루', hex:'#B7D1E4', pct:35}, {name:'라이트카키', hex:'#C9C4A2', pct:25}],
+      roles:[{part:'셔츠·니트', color:'오트밀'}, {part:'이너·셔츠', color:'스카이블루'}, {part:'팬츠·자켓', color:'라이트카키'}],
+      desc:'오트밀·스카이블루·라이트카키를 모두 연한 페일 톤으로 맞춘 산뜻하고 부드러운 조합.',
+      keys:['오트밀','oatmeal','베이지','스카이블루','하늘','sky','블루','파랑','blue','라이트카키','카키','khaki','파스텔','톤인톤']},
+    {id:'cp_n3', cat:'tin', colorKeys:['burgundy','olive','purple','gray'], title:'더스티핑크 × 세이지그린 × 라벤더그레이', matchLabel:'뮤트 톤',
+      colors:[{name:'더스티핑크', hex:'#D3A3A0', pct:35}, {name:'세이지그린', hex:'#A3B49E', pct:35}, {name:'라벤더그레이', hex:'#BCB5C9', pct:30}],
+      roles:[{part:'니트·셔츠', color:'더스티핑크'}, {part:'가디건·팬츠', color:'세이지그린'}, {part:'이너·가방', color:'라벤더그레이'}],
+      desc:'핑크·그린·퍼플을 모두 채도 낮은 뮤트 톤으로 맞춰 포근하고 세련되게 어우러지는 조합.',
+      keys:['더스티핑크','핑크','pink','세이지','sage','그린','초록','green','라벤더','lavender','퍼플','보라','purple','뮤트','톤인톤']},
+    {id:'cp_n4', cat:'tin', colorKeys:['burgundy','yellow','olive'], title:'테라코타 × 머스타드 × 올리브', matchLabel:'어스 톤',
+      colors:[{name:'테라코타', hex:'#B4573A', pct:35}, {name:'머스타드', hex:'#BE8F2C', pct:35}, {name:'올리브', hex:'#6B6B3F', pct:30}],
+      roles:[{part:'자켓·팬츠', color:'테라코타'}, {part:'니트·스카프', color:'머스타드'}, {part:'셔츠·가방', color:'올리브'}],
+      desc:'테라코타·머스타드·올리브를 모두 흙빛 미디엄 톤으로 맞춘 가을 어스 톤인톤.',
+      keys:['테라코타','terracotta','머스타드','mustard','올리브','olive','어스','earth','톤인톤']},
+    {id:'cp_n5', cat:'tin', colorKeys:['navy','burgundy','olive'], title:'네이비 × 버건디 × 포레스트그린', matchLabel:'딥 톤',
+      colors:[{name:'네이비', hex:'#1F2D4A', pct:35}, {name:'버건디', hex:'#6A2633', pct:35}, {name:'포레스트그린', hex:'#2E4A39', pct:30}],
+      roles:[{part:'코트·하의', color:'네이비'}, {part:'니트·머플러', color:'버건디'}, {part:'아우터·가방', color:'포레스트그린'}],
+      desc:'네이비·버건디·포레스트그린을 모두 깊고 짙은 톤으로 맞춘 클래식한 겨울 톤인톤.',
+      keys:['네이비','남색','navy','블루','blue','버건디','burgundy','와인','wine','포레스트','그린','green','톤인톤']},
+    {id:'cp_n6', cat:'tin', colorKeys:['black','gray','brown'], title:'블랙 × 차콜 × 딥브라운', matchLabel:'다크 뉴트럴',
+      colors:[{name:'블랙', hex:'#19191B', pct:35}, {name:'차콜', hex:'#3A3C40', pct:35}, {name:'딥브라운', hex:'#3A2A20', pct:30}],
+      roles:[{part:'아우터·하의', color:'블랙'}, {part:'니트·셔츠', color:'차콜'}, {part:'슈즈·가방', color:'딥브라운'}],
+      desc:'블랙·차콜·딥브라운을 모두 어두운 톤으로 맞춰 이질감 없이 이어지는 다크 뉴트럴 조합.',
+      keys:['블랙','검정','black','차콜','charcoal','그레이','gray','딥브라운','브라운','갈색','brown','톤인톤']},
+    {id:'cp_n7', cat:'tin', colorKeys:['white','beige','gray'], title:'크림 × 베이지 × 웜그레이', matchLabel:'라이트 뉴트럴',
+      colors:[{name:'크림', hex:'#F3EDDF', pct:40}, {name:'베이지', hex:'#DCCBAE', pct:30}, {name:'웜그레이', hex:'#C9C2B6', pct:30}],
+      roles:[{part:'셔츠·니트', color:'크림'}, {part:'팬츠·스커트', color:'베이지'}, {part:'아우터·가방', color:'웜그레이'}],
+      desc:'크림·베이지·웜그레이를 모두 밝고 부드러운 라이트 톤으로 맞춘 미니멀 톤인톤.',
+      keys:['크림','cream','베이지','beige','웜그레이','그레이','회색','gray','grey','라이트','톤인톤']},
+    {id:'cp_n8', cat:'tin', colorKeys:['blue','purple','olive','gray'], title:'더스티블루 × 모브그레이 × 세이지그린', matchLabel:'뮤트 쿨 톤',
+      colors:[{name:'더스티블루', hex:'#7E9AB0', pct:35}, {name:'모브그레이', hex:'#A89DB0', pct:35}, {name:'세이지그린', hex:'#9CAE9B', pct:30}],
+      roles:[{part:'셔츠·니트', color:'더스티블루'}, {part:'팬츠·가방', color:'모브그레이'}, {part:'아우터·스카프', color:'세이지그린'}],
+      desc:'더스티블루·모브그레이·세이지그린을 모두 회색빛 섞인 뮤트 톤으로 맞춘 차분한 조합.',
+      keys:['더스티블루','블루','파랑','blue','모브','mauve','퍼플','보라','purple','그레이','gray','세이지','sage','그린','green','뮤트','톤인톤']},
+    {id:'cp_n9', cat:'tin', colorKeys:['yellow','white','burgundy','olive'], title:'버터크림 × 애프리콧 × 피스타치오', matchLabel:'파스텔 톤',
+      colors:[{name:'버터크림', hex:'#F0E2B6', pct:35}, {name:'애프리콧', hex:'#F0C2A2', pct:35}, {name:'피스타치오', hex:'#C6D2B0', pct:30}],
+      roles:[{part:'셔츠·니트', color:'버터크림'}, {part:'가디건·스커트', color:'애프리콧'}, {part:'이너·가방', color:'피스타치오'}],
+      desc:'버터크림·애프리콧·피스타치오를 모두 말랑한 파스텔 톤으로 맞춘 봄빛 톤인톤.',
+      keys:['버터','butter','크림','cream','옐로우','yellow','애프리콧','apricot','피치','오렌지','orange','피스타치오','pistachio','그린','green','파스텔','톤인톤']},
+    {id:'cp_n10', cat:'tin', colorKeys:['blue','gray','white'], title:'스틸블루 × 실버그레이 × 쿨화이트', matchLabel:'쿨 라이트 톤',
+      colors:[{name:'스틸블루', hex:'#8FA3B5', pct:40}, {name:'실버그레이', hex:'#C3C7CC', pct:35}, {name:'쿨화이트', hex:'#F1F2F3', pct:25}],
+      roles:[{part:'셔츠·니트', color:'스틸블루'}, {part:'팬츠·코트', color:'실버그레이'}, {part:'이너·스니커즈', color:'쿨화이트'}],
+      desc:'스틸블루·실버그레이·쿨화이트를 모두 차가운 라이트 톤으로 맞춘 깔끔한 톤인톤.',
+      keys:['스틸블루','블루','파랑','blue','그레이','회색','gray','실버','silver','쿨화이트','화이트','흰색','white','톤인톤']},
+    {id:'cp_n11', cat:'tin', colorKeys:['purple','olive','brown'], title:'다크퍼플 × 다크그린 × 다크브라운', matchLabel:'다크 톤',
+      colors:[{name:'다크퍼플', hex:'#3D2B4F', pct:35}, {name:'다크그린', hex:'#244235', pct:30}, {name:'다크브라운', hex:'#3A2A20', pct:35}],
+      roles:[{part:'코트·니트', color:'다크퍼플'}, {part:'아우터·팬츠', color:'다크그린'}, {part:'슈즈·가방', color:'다크브라운'}],
+      desc:'다크퍼플·다크그린·다크브라운을 모두 깊은 어두운 톤으로 맞춘 미스터리한 조합.',
+      keys:['다크퍼플','퍼플','보라','purple','다크그린','그린','초록','green','다크브라운','브라운','갈색','brown','톤인톤']},
+    {id:'cp_n12', cat:'tin', colorKeys:['burgundy','beige','yellow','brown'], title:'브릭 × 카멜 × 골드오커', matchLabel:'웜 어스 톤',
+      colors:[{name:'브릭', hex:'#9C4A32', pct:40}, {name:'카멜', hex:'#B98A52', pct:30}, {name:'골드오커', hex:'#BC8E33', pct:30}],
+      roles:[{part:'니트·아우터', color:'브릭'}, {part:'팬츠·가방', color:'카멜'}, {part:'셔츠·스카프', color:'골드오커'}],
+      desc:'브릭·카멜·골드오커를 모두 따뜻한 미디엄 어스 톤으로 맞춘 가을 감성 톤인톤.',
+      keys:['브릭','brick','레드','빨강','red','테라코타','terracotta','카멜','camel','베이지','골드','오커','ochre','옐로우','yellow','어스','톤인톤']},
+    /* ---- ⚡ 신선한 한 끗 20 ---- */
+    {id:'cp_f1', cat:'fresh', colorKeys:['brown','olive','white'], title:'초코 브라운 × 피스타치오', matchLabel:'브라운',
       colors:[{name:'초코', hex:'#3D2B22', pct:60}, {name:'피스타치오', hex:'#B7C49B', pct:30}, {name:'크림', hex:'#EDE6D8', pct:10}],
       roles:[{part:'아우터/하의', color:'다크브라운'}, {part:'이너', color:'피스타치오'}, {part:'양말·슈즈', color:'크림/블랙'}],
       desc:'묵직한 가죽·울 브라운 안에 연한 피스타치오 니트 하나 넣으면 텁텁하지 않고 세련돼요.',
       keys:['브라운','갈색','초코','밤색','brown','피스타치오','pistachio','연두','라임','민트','연그린','세이지','크림','cream','아이보리']},
-    {id:'cp_f2', cat:'fresh', title:'아이스 블루 × 테라코타', matchLabel:'블루·테라코타',
+    {id:'cp_f2', cat:'fresh', colorKeys:['blue','burgundy','gray'], title:'아이스 블루 × 테라코타', matchLabel:'블루·테라코타',
       colors:[{name:'아이스블루', hex:'#BFD3E6', pct:55}, {name:'테라코타', hex:'#A64B33', pct:30}, {name:'차콜', hex:'#2E3036', pct:15}],
       roles:[{part:'셔츠/니트', color:'아이스블루'}, {part:'팬츠/아우터', color:'테라코타'}, {part:'벨트·슈즈', color:'차콜'}],
       desc:'차가운 하늘색과 따뜻한 벽돌색의 보색 대비. 흔한 네이비·블랙 대신 확 달라 보이는 조합.',
       keys:['아이스','하늘','스카이','연파랑','라이트블루','ice','sky','블루','blue','테라코타','terracotta','벽돌','오렌지','orange','러스트','rust','브릭','차콜','charcoal']},
-    {id:'cp_f3', cat:'fresh', title:'올리브 카키 × 라벤더 그레이', matchLabel:'올리브·카키',
+    {id:'cp_f3', cat:'fresh', colorKeys:['olive','purple','black'], title:'올리브 카키 × 라벤더 그레이', matchLabel:'올리브·카키',
       colors:[{name:'올리브', hex:'#4A533E', pct:55}, {name:'라벤더그레이', hex:'#C5BFD0', pct:30}, {name:'블랙', hex:'#1F1F21', pct:15}],
       roles:[{part:'아우터', color:'다크 올리브'}, {part:'상의', color:'라벤더 그레이'}, {part:'하의·슈즈', color:'흑청·블랙'}],
       desc:'채도 뺀 연보라가 국방색의 투박함을 중화해 줘요. 올리브 코트 안에 의외로 찰떡.',
       keys:['올리브','카키','국방','olive','khaki','라벤더','lavender','연보라','라일락','퍼플','보라','purple','블랙','검정','흑청','black']},
-    {id:'cp_f4', cat:'fresh', title:'머스타드 옐로우 × 인디고 데님 × 네이비', matchLabel:'머스타드·데님',
+    {id:'cp_f4', cat:'fresh', colorKeys:['yellow','blue','navy'], title:'머스타드 옐로우 × 인디고 데님 × 네이비', matchLabel:'머스타드·데님',
       colors:[{name:'머스타드', hex:'#D2A23A', pct:45}, {name:'인디고데님', hex:'#3D5170', pct:40}, {name:'네이비', hex:'#1E2A40', pct:15}],
       roles:[{part:'니트·가디건', color:'머스타드'}, {part:'데님 팬츠', color:'인디고'}, {part:'코트·슈즈', color:'네이비'}],
       desc:'노란 머스타드에 진한 인디고 데님을 맞물린 발랄한 클래식. 네이비로 차분하게 잡아 줘요.',
       keys:['머스타드','mustard','겨자','노랑','옐로우','yellow','인디고','indigo','데님','denim','청바지','진','네이비','남색','navy']},
-    {id:'cp_f5', cat:'fresh', title:'버터 옐로우 × 버건디 × 크림', matchLabel:'옐로우·버건디',
+    {id:'cp_f5', cat:'fresh', colorKeys:['yellow','burgundy','white'], title:'버터 옐로우 × 버건디 × 크림', matchLabel:'옐로우·버건디',
       colors:[{name:'버터옐로우', hex:'#F0DFA0', pct:45}, {name:'버건디', hex:'#6E2A35', pct:35}, {name:'크림', hex:'#F3EADB', pct:20}],
       roles:[{part:'셔츠·니트', color:'버터 옐로우'}, {part:'아우터·하의', color:'버건디'}, {part:'이너·양말', color:'크림'}],
       desc:'부드러운 연노랑과 진한 와인의 대비. 크림 셔츠를 받치면 화사하고 우아해요.',
       keys:['버터','butter','노랑','옐로우','yellow','버건디','와인','burgundy','wine','크림','cream','아이보리','화이트']},
-    {id:'cp_f6', cat:'fresh', title:'플럼 퍼플 × 웜 베이지 × 블랙', matchLabel:'플럼·베이지',
+    {id:'cp_f6', cat:'fresh', colorKeys:['purple','beige','black'], title:'플럼 퍼플 × 웜 베이지 × 블랙', matchLabel:'플럼·베이지',
       colors:[{name:'플럼퍼플', hex:'#5A3A56', pct:45}, {name:'웜베이지', hex:'#D8C3A5', pct:40}, {name:'블랙', hex:'#1E1C1F', pct:15}],
       roles:[{part:'니트·아우터', color:'플럼 퍼플'}, {part:'팬츠·셔츠', color:'웜 베이지'}, {part:'슈즈·가방', color:'블랙'}],
       desc:'보랏빛 자두와 따뜻한 베이지의 이색 조합. 블랙으로 무게를 잡으면 고급스러워져요.',
       keys:['플럼','plum','퍼플','보라','purple','자주','베이지','beige','샌드','카멜','블랙','검정','black']},
-    {id:'cp_f7', cat:'fresh', title:'민트 × 차콜 그레이 × 화이트', matchLabel:'민트·그레이',
+    {id:'cp_f7', cat:'fresh', colorKeys:['olive','gray','white'], title:'민트 × 차콜 그레이 × 화이트', matchLabel:'민트·그레이',
       colors:[{name:'민트', hex:'#A9D6C4', pct:45}, {name:'차콜그레이', hex:'#4A4D52', pct:40}, {name:'화이트', hex:'#F4F1EA', pct:15}],
       roles:[{part:'셔츠·니트', color:'민트'}, {part:'팬츠·코트', color:'차콜 그레이'}, {part:'이너·스니커즈', color:'화이트'}],
       desc:'상쾌한 민트에 차콜 그레이로 균형을 잡은 봄·여름 배색. 화이트가 전체를 맑게 해 줘요.',
-      keys:['민트','mint','연초록','청록','하늘','차콜','charcoal','그레이','회색','gray','grey','화이트','흰색','white']}
+      keys:['민트','mint','연초록','청록','하늘','차콜','charcoal','그레이','회색','gray','grey','화이트','흰색','white']},
+    {id:'cp_f8', cat:'fresh', colorKeys:['blue','beige','burgundy'], title:'코발트 블루 × 샌드 베이지 × 오렌지', matchLabel:'코발트·오렌지',
+      colors:[{name:'코발트블루', hex:'#274C9E', pct:55}, {name:'샌드베이지', hex:'#D9C6A0', pct:35}, {name:'오렌지', hex:'#D9601F', pct:10}],
+      roles:[{part:'아우터·팬츠', color:'코발트블루'}, {part:'셔츠·니트', color:'샌드베이지'}, {part:'머플러·양말', color:'오렌지'}],
+      desc:'선명한 코발트블루에 샌드베이지로 숨을 고르고, 오렌지 소품 한 점으로 생기를 더한 포인트 배색.',
+      keys:['코발트','cobalt','블루','파랑','blue','샌드','베이지','beige','오렌지','orange','주황','포인트']},
+    {id:'cp_f9', cat:'fresh', colorKeys:['olive','burgundy','white'], title:'세이지그린 × 더스티핑크 × 크림', matchLabel:'세이지·핑크',
+      colors:[{name:'세이지그린', hex:'#9CAF9A', pct:50}, {name:'더스티핑크', hex:'#D9A7A3', pct:35}, {name:'크림', hex:'#F3ECDD', pct:15}],
+      roles:[{part:'셔츠·가디건', color:'세이지그린'}, {part:'스커트·팬츠', color:'더스티핑크'}, {part:'이너·가방', color:'크림'}],
+      desc:'채도 낮춘 세이지 그린과 더스티 핑크, 크림의 파스텔 조합. 봄처럼 포근하고 의외로 세련돼요.',
+      keys:['세이지','sage','그린','초록','녹색','연두','green','핑크','pink','더스티핑크','로즈','rose','크림','cream','아이보리']},
+    {id:'cp_f10', cat:'fresh', colorKeys:['yellow','olive','gray'], title:'머스타드 × 올리브 × 차콜', matchLabel:'머스타드·올리브',
+      colors:[{name:'머스타드', hex:'#D1A13A', pct:45}, {name:'올리브', hex:'#5A6140', pct:35}, {name:'차콜', hex:'#33353A', pct:20}],
+      roles:[{part:'니트·셔츠', color:'머스타드'}, {part:'아우터·팬츠', color:'올리브'}, {part:'슈즈·가방', color:'차콜'}],
+      desc:'머스타드의 노란빛을 올리브로 눌러 주고 차콜로 무게를 잡은 가을 아웃도어 무드.',
+      keys:['머스타드','mustard','겨자','노랑','옐로우','yellow','올리브','olive','카키','khaki','차콜','charcoal','그레이']},
+    {id:'cp_f11', cat:'fresh', colorKeys:['purple','brown','white'], title:'라일락 × 다크브라운 × 크림', matchLabel:'라일락·브라운',
+      colors:[{name:'라일락', hex:'#C3B2D6', pct:45}, {name:'다크브라운', hex:'#3B2A20', pct:40}, {name:'크림', hex:'#F2EBDC', pct:15}],
+      roles:[{part:'니트·셔츠', color:'라일락'}, {part:'아우터·팬츠', color:'다크브라운'}, {part:'이너·스니커즈', color:'크림'}],
+      desc:'연보라 라일락이 진한 브라운 위에서 은은하게 빛나는 조합. 크림으로 전체를 부드럽게 잇고요.',
+      keys:['라일락','lilac','라벤더','lavender','연보라','퍼플','보라','purple','브라운','갈색','brown','다크브라운','크림','cream']},
+    {id:'cp_f12', cat:'fresh', colorKeys:['burgundy','navy','white'], title:'코랄 × 네이비 × 화이트', matchLabel:'코랄·네이비',
+      colors:[{name:'코랄', hex:'#E8836B', pct:45}, {name:'네이비', hex:'#1E2C48', pct:40}, {name:'화이트', hex:'#F4F1EA', pct:15}],
+      roles:[{part:'니트·셔츠', color:'코랄'}, {part:'아우터·하의', color:'네이비'}, {part:'이너·스니커즈', color:'화이트'}],
+      desc:'생기 있는 코랄에 네이비를 크게 받쳐 차분하게, 화이트로 마무리한 상큼한 휴양지 무드.',
+      keys:['코랄','coral','오렌지','orange','핑크','pink','네이비','남색','감청','navy','블루','파랑','blue','화이트','흰색','white']},
+    {id:'cp_f13', cat:'fresh', colorKeys:['yellow','blue'], title:'옐로우오커 × 스카이블루 × 데님', matchLabel:'오커·스카이',
+      colors:[{name:'옐로우오커', hex:'#D4A63C', pct:45}, {name:'스카이블루', hex:'#A9C8E0', pct:35}, {name:'데님', hex:'#44597A', pct:20}],
+      roles:[{part:'니트·가디건', color:'옐로우오커'}, {part:'셔츠·이너', color:'스카이블루'}, {part:'팬츠', color:'데님'}],
+      desc:'노란 오커와 맑은 하늘색, 데님의 삼색 대비. 가을 하늘처럼 맑고 산뜻한 배색이에요.',
+      keys:['오커','ochre','옐로우','노랑','yellow','머스타드','스카이블루','하늘','연파랑','sky','블루','파랑','blue','데님','denim']},
+    {id:'cp_f14', cat:'fresh', colorKeys:['olive','beige','black'], title:'에메랄드 × 카멜 × 블랙', matchLabel:'에메랄드·카멜',
+      colors:[{name:'에메랄드', hex:'#1F6F5C', pct:45}, {name:'카멜', hex:'#B88A52', pct:40}, {name:'블랙', hex:'#1A1B1D', pct:15}],
+      roles:[{part:'코트·니트', color:'에메랄드'}, {part:'팬츠·가방', color:'카멜'}, {part:'슈즈·벨트', color:'블랙'}],
+      desc:'짙은 에메랄드에 카멜 가방·팬츠를 맞물린 과감한 조합. 블랙이 둘 사이를 단단하게 잡아 줘요.',
+      keys:['에메랄드','emerald','그린','초록','녹색','청록','green','카멜','camel','베이지','블랙','검정','black']},
+    {id:'cp_f15', cat:'fresh', colorKeys:['burgundy','blue','gray'], title:'애프리콧 × 슬레이트블루 × 그레이', matchLabel:'애프리콧·블루',
+      colors:[{name:'애프리콧', hex:'#F0B48F', pct:40}, {name:'슬레이트블루', hex:'#5B6E86', pct:40}, {name:'그레이', hex:'#8E9196', pct:20}],
+      roles:[{part:'니트·셔츠', color:'애프리콧'}, {part:'아우터·팬츠', color:'슬레이트블루'}, {part:'신발·가방', color:'그레이'}],
+      desc:'복숭아빛 애프리콧과 차가운 슬레이트 블루의 보색 대비. 그레이로 낮춰 과하지 않게.',
+      keys:['애프리콧','apricot','피치','살구','오렌지','orange','슬레이트','slate','블루','파랑','blue','그레이','회색','gray','grey']},
+    {id:'cp_f16', cat:'fresh', colorKeys:['olive','gray','black'], title:'라임 포인트 × 차콜 × 블랙', matchLabel:'라임·차콜',
+      colors:[{name:'라임', hex:'#A8D43A', pct:15}, {name:'차콜', hex:'#34373B', pct:50}, {name:'블랙', hex:'#17181A', pct:35}],
+      roles:[{part:'셸·팬츠', color:'차콜'}, {part:'이너·슈즈', color:'블랙'}, {part:'캡·스트랩', color:'라임'}],
+      desc:'차콜과 블랙의 고프코어 무게감에 형광 연두 라임을 한 끗. 스트랩·비니·신발끈에 쓰면 확 살아요.',
+      keys:['라임','lime','연두','형광','네온','neon','차콜','charcoal','그레이','블랙','검정','black','고프코어','gorpcore']},
+    {id:'cp_f17', cat:'fresh', colorKeys:['blue','burgundy','beige'], title:'터콰이즈 × 테라코타 × 베이지', matchLabel:'터콰이즈·테라코타',
+      colors:[{name:'터콰이즈', hex:'#23817F', pct:40}, {name:'테라코타', hex:'#B4573A', pct:40}, {name:'베이지', hex:'#E1D0B0', pct:20}],
+      roles:[{part:'셔츠·니트', color:'터콰이즈'}, {part:'팬츠·자켓', color:'테라코타'}, {part:'이너·가방', color:'베이지'}],
+      desc:'청록빛 터콰이즈와 흙빛 테라코타, 베이지의 이국적인 대비. 여행지에서 유독 잘 어울려요.',
+      keys:['터콰이즈','turquoise','청록','민트','틸','teal','블루','파랑','blue','테라코타','terracotta','벽돌','오렌지','orange','베이지','beige','샌드']},
+    {id:'cp_f18', cat:'fresh', colorKeys:['burgundy','olive','black'], title:'페일핑크 × 올리브 × 블랙', matchLabel:'페일핑크·올리브',
+      colors:[{name:'페일핑크', hex:'#EFC6C6', pct:40}, {name:'올리브', hex:'#535B3A', pct:45}, {name:'블랙', hex:'#1B1C1E', pct:15}],
+      roles:[{part:'셔츠·니트', color:'페일핑크'}, {part:'아우터·팬츠', color:'올리브'}, {part:'슈즈·벨트', color:'블랙'}],
+      desc:'연한 핑크가 투박한 올리브의 딱딱함을 풀어 주는 반전 조합. 블랙으로 마무리하면 어른스러워요.',
+      keys:['핑크','pink','페일핑크','파스텔','올리브','olive','카키','khaki','블랙','검정','black']},
+    {id:'cp_f19', cat:'fresh', colorKeys:['blue','burgundy','white'], title:'로열블루 × 버건디 × 크림', matchLabel:'로열블루·버건디',
+      colors:[{name:'로열블루', hex:'#1E3F8F', pct:45}, {name:'버건디', hex:'#6B2633', pct:40}, {name:'크림', hex:'#F0E7D5', pct:15}],
+      roles:[{part:'니트·아우터', color:'로열블루'}, {part:'하의·머플러', color:'버건디'}, {part:'셔츠·이너', color:'크림'}],
+      desc:'채도 높은 로열 블루와 깊은 버건디의 귀족적인 대비. 크림 셔츠를 안에 받치면 훨씬 화사해져요.',
+      keys:['로열','royal','블루','파랑','blue','코발트','버건디','burgundy','와인','wine','크림','cream','아이보리']},
+    {id:'cp_f20', cat:'fresh', colorKeys:['burgundy','olive','white'], title:'탠저린 × 딥그린 × 에크루', matchLabel:'탠저린·딥그린',
+      colors:[{name:'탠저린', hex:'#DD6A25', pct:35}, {name:'딥그린', hex:'#234C3B', pct:45}, {name:'에크루', hex:'#E6DAC2', pct:20}],
+      roles:[{part:'니트·스카프', color:'탠저린'}, {part:'아우터·팬츠', color:'딥그린'}, {part:'셔츠·이너', color:'에크루'}],
+      desc:'선명한 탠저린 주황에 깊은 초록을 맞물린 대담한 조합. 에크루로 전체를 차분히 받쳐 줘요.',
+      keys:['탠저린','tangerine','오렌지','orange','주황','딥그린','그린','초록','녹색','green','포레스트','에크루','ecru','크림','베이지']}
   ];
   var PAL_COLOR_GROUPS = [
     {label:'네이비', keys:['네이비','남색','감청','navy']},
     {label:'블랙', keys:['블랙','검정','검은','흑','black']},
-    {label:'브라운', keys:['브라운','갈색','초코','밤색','brown','카멜','camel']},
+    {label:'브라운', keys:['브라운','갈색','초코','밤색','brown','카멜','camel','모카','mocha','에스프레소','espresso','러스트','rust']},
     {label:'올리브', keys:['올리브','카키','국방','olive','khaki']},
-    {label:'그레이', keys:['그레이','회색','차콜','실버','gray','grey','charcoal','silver']},
-    {label:'화이트', keys:['화이트','흰색','크림','아이보리','에크루','white','cream','ivory']},
-    {label:'블루', keys:['블루','파랑','하늘','스카이','아이스','blue','sky','데님','청바지','진','denim']},
+    {label:'그레이', keys:['그레이','회색','차콜','실버','gray','grey','charcoal','silver','슬레이트','slate']},
+    {label:'화이트', keys:['화이트','흰색','크림','아이보리','에크루','white','cream','ivory','ecru']},
+    {label:'블루', keys:['블루','파랑','하늘','스카이','아이스','blue','sky','데님','청바지','진','denim','네이비','남색','감청','navy','코발트','cobalt','슬레이트','slate','로열','royal','터콰이즈','turquoise','청록','틸','teal']},
     {label:'버건디', keys:['버건디','와인','자주','burgundy','wine']},
-    {label:'베이지', keys:['베이지','샌드','오트밀','beige','sand']},
-    {label:'그린', keys:['그린','초록','녹색','모스','민트','피스타치오','green','moss','mint']},
-    {label:'퍼플', keys:['퍼플','보라','라벤더','플럼','purple','lavender','plum']},
-    {label:'옐로우', keys:['옐로우','노랑','머스타드','버터','yellow','mustard','butter']},
-    {label:'레드', keys:['레드','빨강','테라코타','오렌지','red','terracotta','orange']}
+    {label:'베이지', keys:['베이지','샌드','오트밀','beige','sand','oatmeal']},
+    {label:'그린', keys:['그린','초록','녹색','모스','민트','피스타치오','green','moss','mint','에메랄드','emerald','포레스트','forest','세이지','sage','라임','lime','딥그린']},
+    {label:'퍼플', keys:['퍼플','보라','라벤더','플럼','purple','lavender','plum','라일락','lilac']},
+    {label:'옐로우', keys:['옐로우','노랑','머스타드','버터','yellow','mustard','butter','오커','ochre','겨자']},
+    {label:'핑크', keys:['핑크','pink','코랄','coral','로즈','rose','애프리콧','apricot','피치','peach','더스티핑크']},
+    {label:'레드', keys:['레드','빨강','테라코타','오렌지','red','terracotta','orange','코랄','coral','탠저린','tangerine','러스트','rust','애프리콧','apricot','주황']}
   ];
   function customPalettes(){
     return storeList(PALETTE_STORE).filter(function(p){ return p && p.id && String(p.id).indexOf('p_') === 0; });
@@ -10692,13 +11056,142 @@
     return null;
   }
   function paletteAll(){ return customPalettes().concat(BASE_PALETTES); }
+  /* 한 줄 검색 — 제목·색 이름·설명·역할·키워드와 색 이름에서 뽑은 동의어를 한 문자열로 합쳐 대조한다.
+     검색어는 공백·쉼표·가운뎃점으로 나눠 모두 들어 있는 팔레트만 남긴다(AND). */
+  function palCatWord(p){
+    if(!p) return '';
+    if(p.custom) return '내 색조합';
+    if(p.cat === 'fresh') return '신선한 배색 신선한 한 끗';
+    if(p.cat === 'mood') return '무드';
+    if(p.cat === 'ton') return '톤온톤';
+    if(p.cat === 'tin') return '톤인톤';
+    return '클래식';
+  }
+  function palSearchText(p){
+    if(!p) return '';
+    var bits = [p.title || '', p.matchLabel || '', p.desc || '', palCatWord(p)];
+    ((p.colors) || []).forEach(function(c){
+      if(!c) return;
+      bits.push(c.name || '', c.hex || '');
+    });
+    ((p.roles) || []).forEach(function(r){ if(r){ bits.push(r.part || '', r.color || ''); } });
+    bits = bits.concat(palKeysFor(p));
+    return bits.join(' ').toLowerCase();
+  }
+  function palQueryTokens(){
+    return String(state.paletteQuery || '').toLowerCase().split(/[\s,，·]+/).filter(Boolean);
+  }
+  function palMatchesQuery(p, toks){
+    if(!toks || !toks.length) return true;
+    var hay = palSearchText(p);
+    for(var i = 0; i < toks.length; i++){ if(toks[i] && hay.indexOf(toks[i]) < 0) return false; }
+    return true;
+  }
+  function palEmptyHTML(){
+    if(palQueryTokens().length){
+      return '<div class="wd-empty">‘' + esc(String(state.paletteQuery || '').trim()) + '’에 맞는 색조합이 없어요.<br>다른 색상 이름으로 찾아보거나 검색어를 지워 보세요.</div>';
+    }
+    if(palColorLabel()){
+      return '<div class="wd-empty">‘' + esc(palColorLabel()) + '’ 계열 색조합은 여기에 없어요.<br>다른 색이나 분류를 골라 보세요.</div>';
+    }
+    return '<div class="wd-empty">이 분류에는 아직 색조합이 없어요.</div>';
+  }
+  function palChipKeys(p){
+    if(p && Array.isArray(p.colorKeys)) return p.colorKeys;
+    var bits = [p && p.title || ''];
+    ((p && p.colors) || []).forEach(function(c){ if(c && c.name) bits.push(c.name); });
+    bits = bits.concat(palKeysFor(p));
+    var hay = bits.join(' ').toLowerCase();
+    var out = [];
+    PAL_COLOR_CHIPS.forEach(function(c){
+      if(c.k === 'all' || !c.keys) return;
+      for(var i = 0; i < c.keys.length; i++){ if(hay.indexOf(c.keys[i]) >= 0){ out.push(c.k); break; } }
+    });
+    return out;
+  }
+  function palColorChip(k){
+    for(var i = 0; i < PAL_COLOR_CHIPS.length; i++){ if(PAL_COLOR_CHIPS[i].k === k) return PAL_COLOR_CHIPS[i]; }
+    return null;
+  }
+  function palColorLabel(){
+    var c = palColorChip(state.paletteColor || '');
+    return (c && c.k !== 'all') ? c.name : '';
+  }
+  function palMatchesColor(p){
+    var k = state.paletteColor || '';
+    if(!k || k === 'all') return true;
+    return palChipKeys(p).indexOf(k) >= 0;
+  }
+  /* 목록 HTML — 분위기 필터가 ‘전체’면 클래식 → 무드 → 톤온톤 → 톤인톤 → 신선한 한 끗 순으로
+     소제목 + 개수를 붙인 섹션으로 나누고, 특정 분류를 골랐으면 그 분류만 평평하게 보여 준다. */
+  function palListHTML(list){
+    if(!list.length) return palEmptyHTML();
+    var f = state.paletteFilter || 'all';
+    if(f !== 'all') return list.map(palCardHTML).join('');
+    var groups = {};
+    PAL_SEC_ORDER.forEach(function(k){ groups[k] = []; });
+    list.forEach(function(p){
+      var k = p.custom ? 'custom' : (p.cat || 'classic');
+      (groups[k] || groups.classic).push(p);
+    });
+    var html = '';
+    PAL_SEC_ORDER.forEach(function(k){
+      var g = groups[k];
+      if(!g.length) return;
+      html += '<section class="pal-sec" data-cat="' + k + '">' +
+        '<h3 class="pal-sec-h ' + k + '"><span>' + PAL_SEC_LABEL[k] + '</span><b>' + g.length + '종</b></h3>' +
+        '<div class="pal-sec-list">' + g.map(palCardHTML).join('') + '</div>' +
+      '</section>';
+    });
+    return html;
+  }
+  function palHitText(count){
+    var bits = [];
+    var lab = palColorLabel();
+    if(lab) bits.push(lab);
+    var q = String(state.paletteQuery || '').trim();
+    if(q) bits.push('‘' + q + '’');
+    var f = state.paletteFilter || 'all';
+    if(f !== 'all') bits.push(PAL_SEC_LABEL[f] || '');
+    return (bits.length ? bits.join(' · ') + ' · ' : '') + count + '종';
+  }
+  /* 검색어를 타자마다 부르는 부분 갱신 — 입력칸은 그대로 두고 목록·결과 수·지우기 버튼만 바꿔요 */
+  function palRenderList(){
+    var box = $('#palList');
+    if(!box) return;
+    var list = paletteVisibleList();
+    box.innerHTML = palListHTML(list);
+    var active = palQueryTokens().length || palColorLabel() !== '' || ((state.paletteFilter || 'all') !== 'all');
+    var hit = $('#palHit');
+    if(hit){
+      if(active){ hit.hidden = false; hit.textContent = palHitText(list.length); }
+      else { hit.hidden = true; hit.textContent = ''; }
+    }
+    var clr = $('#palQClear');
+    if(clr) clr.hidden = !palQueryTokens().length;
+  }
   function paletteVisibleList(){
     var f = state.paletteFilter || 'all';
-    var list = paletteAll().filter(function(p){ return f === 'all' || (!p.custom && p.cat === f); });
+    var toks = palQueryTokens();
+    var list = paletteAll().filter(function(p){
+      return (f === 'all' || (!p.custom && p.cat === f)) && palMatchesColor(p) && palMatchesQuery(p, toks);
+    });
     if(state.palettePick){
       var idx = -1;
       for(var i = 0; i < list.length; i++){ if(list[i].id === state.palettePick){ idx = i; break; } }
-      if(idx > 0) list = [list[idx]].concat(list.slice(0, idx), list.slice(idx + 1));
+      if(idx > 0){
+        if(f === 'all' && !list[idx].custom){
+          /* 섹션 모드에서는 picked 카드를 자기 분류 섹션 맨 앞으로만 올린다 */
+          var pk = list[idx], cat = pk.cat || 'classic';
+          var rest = list.filter(function(x, j){ return j !== idx; });
+          var firstSame = -1;
+          for(var j2 = 0; j2 < rest.length; j2++){ if(!rest[j2].custom && (rest[j2].cat || 'classic') === cat){ firstSame = j2; break; } }
+          if(firstSame >= 0) list = rest.slice(0, firstSame).concat([pk], rest.slice(firstSame));
+          else list = rest.concat([pk]);
+        } else {
+          list = [list[idx]].concat(list.slice(0, idx), list.slice(idx + 1));
+        }
+      }
     }
     return list;
   }
@@ -10758,7 +11251,11 @@
   }
   function palCatLabel(p){
     if(p && p.custom) return '내 색조합';
-    return p && p.cat === 'fresh' ? '신선한 배색' : (p && p.cat === 'mood' ? '무드' : '클래식');
+    if(p && p.cat === 'fresh') return '신선한 배색';
+    if(p && p.cat === 'mood') return '무드';
+    if(p && p.cat === 'ton') return '톤온톤';
+    if(p && p.cat === 'tin') return '톤인톤';
+    return '클래식';
   }
   function palCardHTML(p){
     var custom = !!p.custom;
@@ -10801,19 +11298,38 @@
   }
   function palettePaneHTML(){
     var f = state.paletteFilter || 'all';
+    var q = String(state.paletteQuery || '');
+    var toks = palQueryTokens();
+    var col = state.paletteColor || 'all';
+    var colChips = PAL_COLOR_CHIPS.map(function(c){
+      var on = col === c.k;
+      var dot = c.hex ? '<i class="pal-dot" style="background:' + esc(c.hex) + '"></i>' : '';
+      return '<button type="button" class="pal-cc' + (c.hex ? '' : ' nodot') + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '"' +
+        ' aria-label="' + esc(c.name) + '" data-act="pal-color" data-v="' + c.k + '">' + dot + '<span>' + esc(c.label) + '</span></button>';
+    }).join('');
     var chips = PAL_CATS.map(function(c){
       var on = f === c.k;
       return '<button type="button" class="pal-chip' + (c.k === 'fresh' ? ' fresh' : '') + (on ? ' on' : '') + '" role="tab"' +
         ' aria-selected="' + (on ? 'true' : 'false') + '" data-act="pal-filter" data-v="' + c.k + '">' + c.label + '</button>';
     }).join('');
     var list = paletteVisibleList();
-    var cards = list.map(palCardHTML).join('');
+    var active = toks.length || (palColorLabel() !== '') || (f !== 'all');
     return '<div class="pal-pane">' +
+      '<div class="pal-colbar" role="group" aria-label="기준 색 고르기">' + colChips + '</div>' +
       '<div class="pal-subbar">' +
         '<div class="pal-chips" role="tablist" aria-label="색조합 분류">' + chips + '</div>' +
+      '</div>' +
+      '<div class="pal-tools">' +
+        '<div class="pal-search">' +
+          '<svg class="pal-qicon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20"/></svg>' +
+          '<input type="text" class="pal-q" id="palQ" inputmode="search" enterkeyhint="search" autocomplete="off"' +
+            ' aria-label="색조합 검색" placeholder="색상·분위기 검색 (예: 브라운, 올리브, 블루)" value="' + esc(q) + '">' +
+          '<button type="button" class="pal-qclear" id="palQClear" data-act="pal-search-clear" aria-label="검색어 지우기"' + (toks.length ? '' : ' hidden') + '>×</button>' +
+        '</div>' +
         '<button type="button" class="pal-dice" data-act="pal-random">🎲 랜덤</button>' +
       '</div>' +
-      '<div class="pal-list">' + (cards || '<div class="wd-empty">이 분류에는 아직 색조합이 없어요.</div>') + '</div>' +
+      '<p class="pal-hit" id="palHit"' + (active ? '' : ' hidden') + '>' + (active ? esc(palHitText(list.length)) : '') + '</p>' +
+      '<div class="pal-list" id="palList"></div>' +
     '</div>';
   }
   function palRandom(){
@@ -11144,7 +11660,14 @@
   function paintCloset(){
     var box = $('#closetBody');
     if(!box) return;
+    var chipsEl = box.querySelector('.pal-chips');
+    var chipsScroll = chipsEl ? (chipsEl.scrollLeft || 0) : 0;
     box.innerHTML = closetBodyHTML();
+    if(state.closetTab === 'palette'){
+      palRenderList();
+      var nc = box.querySelector('.pal-chips');
+      if(nc && chipsScroll) nc.scrollLeft = chipsScroll;
+    }
     paintClosetRes();
     var topBtn = $('#closetTopAdd');
     if(topBtn) topBtn.textContent = state.closetTab === 'palette' ? '+ 내 색조합' : '+ 추가';
@@ -11156,6 +11679,8 @@
     state.closetTabEdit = null;
     state.paletteFilter = 'all';
     state.palettePick = '';
+    state.paletteQuery = '';
+    state.paletteColor = 'all';
     state.paletteEditId = null;
     state.closetRows = null;
     state.closetBrand = '';
@@ -16807,11 +17332,28 @@
       /* 색조합 */
       case 'pal-filter': {
         var pfl = t.dataset.v;
-        state.paletteFilter = (pfl === 'classic' || pfl === 'mood' || pfl === 'fresh') ? pfl : 'all';
+        state.paletteFilter = (pfl === 'classic' || pfl === 'mood' || pfl === 'ton' || pfl === 'tin' || pfl === 'fresh') ? pfl : 'all';
         state.palettePick = '';
         paintCloset();
         var psh = $('#closetSheet .sheet');
         if(psh) psh.scrollTop = 0;
+        break;
+      }
+      case 'pal-color': {
+        var pcol = t.dataset.v || 'all';
+        state.paletteColor = (pcol === 'all' || palColorChip(pcol)) ? pcol : 'all';
+        state.palettePick = '';
+        paintCloset();
+        var csh = $('#closetSheet .sheet');
+        if(csh) csh.scrollTop = 0;
+        break;
+      }
+      case 'pal-search-clear': {
+        state.paletteQuery = '';
+        state.palettePick = '';
+        var pqEl = $('#palQ');
+        if(pqEl) pqEl.value = '';
+        palRenderList();
         break;
       }
       case 'pal-random': palRandom(); break;
@@ -17424,6 +17966,11 @@
     if(t.id === 'folderName'){ /* enterless */ }
     if(t.id === 'woName'){ paintWoHint(); }
     if(t.id === 'ofWhen'){ paintOutfitTags(); }
+    if(t.id === 'palQ'){
+      state.paletteQuery = t.value;
+      state.palettePick = '';
+      palRenderList();
+    }
   });
 
   $('#mediaFile').addEventListener('change', function(e){
@@ -17667,6 +18214,7 @@
     var t = e.target;
     if(!t) return;
     if(t.id === 'closetQ' || t.id === 'closetBrand'){ e.preventDefault(); clothSearch(); return; }
+    if(t.id === 'palQ'){ e.preventDefault(); return; }
     if(t.id === 'pfQ'){ e.preventDefault(); pfFind(); return; }
     if(t.id === 'recipeQ'){ e.preventDefault(); recipeFind(); return; }
     if(t.id === 'collQ'){ e.preventDefault(); collGo(); return; }
