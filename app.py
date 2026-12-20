@@ -1645,6 +1645,19 @@ def _lines_to_recipe(lines):
 
 def _parse_recipe_page(url):
     html = _page_get(url)
+    host0 = (urlparse(url).hostname or "").lower()
+    # 유튜브는 가끔 메타·설명란이 빠진 껍데기 페이지만 돌려줄 때가 있어 다시 받는다
+    if "youtube.com" in host0 or "youtu.be" in host0:
+        for _ in range(3):
+            if YT_DESC.search(html):
+                break
+            time.sleep(0.35)
+            try:
+                again = _page_get(url)
+                if YT_DESC.search(again) or len(again) > len(html):
+                    html = again
+            except Exception:
+                pass
     meta = _meta_map(html)
     nodes = _ld_nodes(html)
 
@@ -1661,7 +1674,20 @@ def _parse_recipe_page(url):
         if m:
             title = _clean(m.group(1)).split(" : ")[0].strip()
 
-    desc = _clean((rec or {}).get("description") or "") or meta.get("og:description") or ""
+    desc = _clean((rec or {}).get("description") or "") or _clean(meta.get("og:description") or "")
+    # 유튜브 설명란(shortDescription) — 줄바꿈 그대로 description 에도 담아 준다
+    yt_desc = ""
+    ym = YT_DESC.search(html)
+    if ym:
+        try:
+            yt_desc = json.loads('"%s"' % ym.group(1)).strip()
+        except Exception:
+            yt_desc = ""
+    if yt_desc:
+        desc_flat = re.sub(r"\s+", " ", yt_desc).strip()
+        if len(desc_flat) > len(desc):
+            desc = desc_flat
+    desc_full = yt_desc or desc
     photo = ""
     if rec:
         img = rec.get("image")
@@ -1671,6 +1697,31 @@ def _parse_recipe_page(url):
             img = img.get("url")
         photo = img or ""
     photo = photo or meta.get("og:image") or meta.get("twitter:image") or ""
+
+    # 유튜브 — 봇 확인(LOGIN_REQUIRED)으로 시청 페이지가 껍데기만 올 때가 있어
+    # 제목·채널·썸네일은 공식 oEmbed 로 받아 둔다 (설명란은 받힐 때만).
+    is_yt = ("youtube.com" in host0 or "youtu.be" in host0)
+    author = ""
+    if is_yt and (not yt_desc or not title or title.strip().lower() in ("youtube", "- youtube")):
+        try:
+            oe = requests.get(
+                "https://www.youtube.com/oembed",
+                params={"url": url, "format": "json"},
+                headers={"User-Agent": DESKTOP_UA, "Accept-Language": "ko-KR,ko;q=0.9"},
+                timeout=min(TIMEOUT, 8),
+            )
+            if oe.status_code == 200:
+                od = oe.json()
+                if od.get("title"):
+                    title = re.sub(r"\s*[-|]\s*YouTube\s*$", "", str(od["title"])).strip()
+                if od.get("author_name"):
+                    author = str(od["author_name"]).strip()
+                if od.get("thumbnail_url") and not photo:
+                    photo = str(od["thumbnail_url"])
+        except Exception:
+            pass
+    if title.strip().lower() in ("youtube", "- youtube"):
+        title = ""
 
     ings = []
     if rec:
@@ -1699,8 +1750,11 @@ def _parse_recipe_page(url):
             body_lines = [_clean(x) for x in json.loads('"%s"' % yt.group(1)).split("\n")]
         except Exception:
             body_lines = []
-    body_lines += _visible_lines(html)
+    if not is_yt:
+        body_lines += _visible_lines(html)
     guess_ings, guess_steps = _lines_to_recipe([x for x in body_lines if x])
+    # 빈 유튜브 껍데기 페이지에서 튀어나오는 'YouTube' 같은 잡음은 버린다
+    guess_ings = [x for x in guess_ings if str(x).strip().lower() not in ("youtube", "youtube.com", "- youtube")]
     if not ings:
         ings = guess_ings
     if not steps:
@@ -1717,7 +1771,9 @@ def _parse_recipe_page(url):
         "minutes": minutes,
         "ingredients": "\n".join(ings[:24]),
         "steps": "\n".join(steps[:20]),
+        "description": desc_full[:3000],
         "photo": photo,
+        "author": author,
         "source": urlparse(url).hostname or "",
     }
 
