@@ -1640,6 +1640,130 @@
   }
   .cl-tabtools button.danger{color:var(--accent)}
 
+  /* 옷장 색조합 팔레트 (2026-12-20) — 시안(mockup.html)의 페이퍼·카드·잉크 톤 */
+  .wd-tabs.cl-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:0 0 12px;padding-bottom:12px}
+  .cl-tabs .wd-tab{
+    flex:1 1 0;min-width:0;text-align:center;padding:8px 2px;border-radius:10px;
+    font-size:12px;letter-spacing:-.02em;font-weight:600;color:var(--ink-2);white-space:nowrap;
+  }
+  .cl-tabs .wd-tab.on{background:var(--ink);color:var(--card);font-weight:600}
+  .cl-tabs .wd-tab.on::after{display:none}
+  .cl-tabs .wd-tab b{font-family:var(--sans);font-size:10.5px;font-weight:600;color:inherit;opacity:.62;margin-left:3px}
+  .cl-tabs .wd-tab.on b{opacity:.85}
+  @media (min-width:421px){ .cl-tabs .wd-tab{font-size:13px;padding:8px 4px} }
+  @media (max-width:359px){ .cl-tabs .wd-tab{font-size:11px;letter-spacing:-.03em} }
+  .pal-pane{
+    --pal-green:#3F5A45; --pal-rust:#9C4E2C; --pal-muted:#7B746B;
+    background:var(--paper);border:1px solid var(--line);border-radius:20px;
+    margin:0 -12px;padding:12px 10px 14px;
+  }
+  @media (prefers-color-scheme: dark){
+    .pal-pane{--pal-green:#9BC5A6;--pal-rust:#E39A75;--pal-muted:var(--ink-2)}
+  }
+  .pal-subbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 11px}
+  .pal-chips{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+  .pal-chip{
+    appearance:none;border:1px solid var(--line);background:var(--card);color:var(--pal-muted);
+    border-radius:999px;padding:5px 10px;font-family:var(--sans);font-size:11.5px;font-weight:600;
+    line-height:1.25;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .pal-chip.on{background:var(--pal-green);border-color:var(--pal-green);color:#fff}
+  .pal-chip.fresh.on{background:var(--pal-rust);border-color:var(--pal-rust)}
+  .pal-dice{
+    flex:0 0 auto;appearance:none;border:1px dashed var(--line-2);
+    background:color-mix(in srgb, var(--paper-2) 72%, var(--card));
+    color:var(--ink);border-radius:999px;padding:5px 10px;font-family:var(--sans);font-size:11.5px;
+    font-weight:600;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .pal-dice:active{opacity:.6}
+  @media (prefers-color-scheme: dark){
+    .pal-chip.on{color:#10130F}
+    .pal-chip.fresh.on{color:#1C0F08}
+  }
+  .pal-list{display:flex;flex-direction:column;gap:11px}
+  .pal-card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 11px;
+  }
+  .pal-card.picked{border-color:var(--pal-green);box-shadow:0 0 0 2px color-mix(in srgb, var(--pal-green) 26%, transparent)}
+  .pal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .pal-title{font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.3;min-width:0;word-break:keep-all}
+  .pal-top-r{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+  .pal-edit{
+    appearance:none;border:1px solid var(--line);background:transparent;border-radius:6px;
+    color:var(--ink-2);font-family:var(--sans);font-size:10px;font-weight:600;padding:3px 6px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pal-badge{font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap}
+  .pal-badge.classic{background:#E9E4DA;color:#544D44}
+  .pal-badge.mood{background:#E2E7E1;color:#354E3B}
+  .pal-badge.fresh{background:#F5E1D6;color:#9C4E2C}
+  .pal-badge.custom{background:color-mix(in srgb, var(--pal-green) 15%, var(--card));color:var(--pal-green)}
+  @media (prefers-color-scheme: dark){
+    .pal-badge.classic{background:rgba(233,228,218,.12);color:#D8D0C2}
+    .pal-badge.mood{background:rgba(155,197,166,.15);color:#B4D5BD}
+    .pal-badge.fresh{background:rgba(227,154,117,.16);color:#E9AD8C}
+  }
+  .pal-swatches{
+    display:flex;height:40px;border-radius:10px;overflow:hidden;
+    border:1px solid var(--line);margin-bottom:9px;
+  }
+  .pal-sw{
+    display:flex;align-items:flex-end;min-width:0;padding:0;
+    font-size:10px;font-weight:600;line-height:1.15;overflow:hidden;word-break:keep-all;
+  }
+  /* 비율 너비는 .pal-sw 가·뺄셈 없이 60:30:10 그대로 갖고, 안쪽 패딩은 span 이 맡는다 */
+  .pal-sw span{display:block;width:100%;min-width:0;padding:4px 6px;overflow:hidden;word-break:keep-all}
+  .pal-sw.dk{color:rgba(255,255,255,.9)}
+  .pal-sw.lt{color:rgba(36,33,29,.82)}
+  .pal-roles{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .pal-role{
+    font-size:11px;line-height:1.35;color:var(--ink-2);background:var(--paper-2);
+    padding:3px 8px;border-radius:6px;
+  }
+  .pal-role b{color:var(--pal-muted);font-weight:600;margin-right:4px}
+  .pal-desc{font-size:12px;color:var(--pal-muted);line-height:1.5;margin-bottom:10px;word-break:keep-all}
+  .pal-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    border-top:1px solid var(--line);padding-top:9px;
+  }
+  .pal-match{font-size:11px;color:var(--pal-green);font-weight:600;line-height:1.35;min-width:0}
+  .pal-go{
+    flex:0 0 auto;appearance:none;border:1px solid var(--line);background:var(--paper-2);color:var(--ink);
+    font-family:var(--sans);font-size:11.5px;font-weight:600;padding:6px 10px;border-radius:8px;cursor:pointer;
+    white-space:nowrap;-webkit-tap-highlight-color:transparent;
+  }
+  .pal-go:active{opacity:.65}
+  @media (max-width:360px){ .pal-go{font-size:10.5px;padding:6px 8px} .pal-match{font-size:10.5px} }
+  /* 내 색조합 폼 */
+  .pal-form-rows{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+  .pal-frow{display:flex;align-items:center;gap:7px}
+  .pal-hex{
+    flex:0 0 38px;width:38px;height:38px;padding:0;border:1px solid var(--line-2);border-radius:10px;
+    background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none;overflow:hidden;
+  }
+  .pal-hex::-webkit-color-swatch-wrapper{padding:0}
+  .pal-hex::-webkit-color-swatch{border:0;border-radius:9px}
+  .pal-frow .pal-cname{
+    flex:1 1 0;min-width:0;border:1px solid var(--line-2);border-radius:10px;background:var(--field);
+    color:var(--ink);font-family:var(--sans);padding:8px 10px;outline:none;
+  }
+  .pal-frow .pal-cpct{
+    flex:0 0 56px;width:56px;border:1px solid var(--line-2);border-radius:10px;background:var(--field);
+    color:var(--ink);font-family:var(--sans);padding:8px 6px;text-align:center;outline:none;
+  }
+  .pal-frow .pal-cname:focus,.pal-frow .pal-cpct:focus{border-color:var(--accent)}
+  .pal-cdel{
+    flex:0 0 26px;width:26px;height:26px;border:0;background:transparent;color:var(--ink-3);
+    font-size:16px;line-height:1;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;
+  }
+  .pal-cdel-sp{flex:0 0 26px;width:26px}
+  .pal-color-add{
+    appearance:none;margin-top:9px;border:1px dashed var(--line-2);background:transparent;border-radius:999px;
+    color:var(--accent);font-family:var(--sans);font-size:11.5px;font-weight:600;padding:6px 12px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pal-form-hint{font-size:10px;line-height:1.5;color:var(--ink-3);margin:7px 2px 0}
+
   /* 새 옷 폼 — 척척박사 패널 */
   .ws-smart{border:1px solid var(--line);border-radius:15px;background:var(--field);padding:12px 12px 11px;margin:0 0 16px}
   .ws-smart-h{
@@ -3085,7 +3209,7 @@
     <div class="sheet-head">
       <h2 id="closetTitle">옷장</h2>
       <span class="sh-acts">
-        <button class="add-min" data-act="closet-top-add">+ 추가</button>
+        <button class="add-min" id="closetTopAdd" data-act="closet-top-add">+ 추가</button>
         <button class="btn" data-act="close-closet">닫기</button>
       </span>
     </div>
@@ -3212,6 +3336,29 @@
     <div class="sheet-actions" style="justify-content:space-between">
       <button class="btn link danger" data-act="outfit-del" id="ofDel" hidden>삭제</button>
       <button class="btn primary" data-act="outfit-save">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 내 색조합 -->
+<div class="sheet-wrap" id="paletteSheet" hidden>
+  <div class="sheet-backdrop" data-act="close-palette"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="paletteFormHead">
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="paletteFormHead">내 색조합</h2>
+      <button class="btn" data-act="close-palette">닫기</button>
+    </div>
+    <label class="fld"><span>제목</span><input id="palTitle" type="text" maxlength="40" placeholder="예: 올리브 × 버터 × 브라운" autocomplete="off"></label>
+    <div class="fld"><span>컬러 <em>2~3개 · 색을 누르면 바꿔요</em></span>
+      <div class="pal-form-rows" id="palRows"></div>
+      <button type="button" class="pal-color-add" id="palAddColor" data-act="pal-color-add">+ 컬러 추가</button>
+      <p class="pal-form-hint">비율은 합이 100이 아니어도 상대 비율로 보여요. (예: 60 / 30 / 10)</p>
+    </div>
+    <label class="fld"><span>한 줄 메모</span><textarea id="palMemo" rows="2" placeholder="어떤 느낌인지, 어디에 입기 좋은지 (선택)"></textarea></label>
+    <div class="sheet-actions" style="justify-content:space-between">
+      <button class="btn link danger" data-act="pal-del" id="palDel" hidden>삭제</button>
+      <button class="btn primary" data-act="pal-save">저장</button>
     </div>
   </div>
 </div>
@@ -3534,6 +3681,9 @@
     outfitActive:'',
     outfitRef:{photo:'', url:'', source:''},
     closetTabEdit:null,
+    paletteFilter:'all',
+    palettePick:'',
+    paletteEditId:null,
     /* 레시피북 */
     recipeQ:'',
     recipeId:null,
@@ -6972,7 +7122,7 @@
      책·LP·영화·문구·설정만 담고, 사진첩이 엉키지 않게 불러오기도 사진은 건드리지 않는다.
      (그림 자체를 들고 온 photo 항목은 그림만 있으면 보이므로 그대로 받는다.) */
   var REC_ALLOW = ['book:', 'lp:', 'movie:', 'quote:', 'folder:', 'photo:', 'meta:', 'mazt:', 'wish:',
-                   'wear:', 'wearwish:', 'outfit:', 'closet_tab:', 'outfit_preset:', 'recipe_preset:', 'recipe:', 'workout:', 'perfume:', 'board:'];
+                   'wear:', 'wearwish:', 'outfit:', 'closet_tab:', 'outfit_preset:', 'palette:', 'recipe_preset:', 'recipe:', 'workout:', 'perfume:', 'board:'];
   var REC_BOX_DEFAULT =
     '<button class="btn" data-act="export-records">내 기록 백업 저장 (.json)</button>' +
     '<button class="btn primary" data-act="import-records">내 기록 불러오기 (.json)</button>';
@@ -6987,7 +7137,7 @@
     return false;
   }
   function recCounts(data){
-    var c = {book:0, lp:0, movie:0, quote:0, wish:0, wear:0, wearwish:0, outfit:0, closet_tab:0, outfit_preset:0, recipe:0, recipe_preset:0, workout:0, perfume:0};
+    var c = {book:0, lp:0, movie:0, quote:0, wish:0, wear:0, wearwish:0, outfit:0, closet_tab:0, outfit_preset:0, palette:0, recipe:0, recipe_preset:0, workout:0, perfume:0};
     Object.keys(data).forEach(function(k){
       var p = k.split(':')[0];
       if(p === 'perfume' && (k === 'perfume:today' || k === 'perfume:seed')) return;
@@ -7007,6 +7157,7 @@
     if(c.outfit) parts.push('코디 ' + c.outfit);
     if(c.closet_tab) parts.push('내 분류 탭 ' + c.closet_tab);
     if(c.outfit_preset) parts.push('코디 프리셋 ' + c.outfit_preset);
+    if(c.palette) parts.push('내 색조합 ' + c.palette);
     if(c.recipe) parts.push('레시피 ' + c.recipe);
     if(c.recipe_preset) parts.push('양념 프리셋 ' + c.recipe_preset);
     if(c.workout) parts.push('운동 기록 ' + c.workout);
@@ -7106,7 +7257,7 @@
       });
       var c = recCounts(data);
       if(!c.book && !c.lp && !c.movie && !c.quote && !c.wish &&
-         !c.wear && !c.wearwish && !c.outfit && !c.closet_tab && !c.outfit_preset && !c.recipe && !c.recipe_preset && !c.workout &&
+         !c.wear && !c.wearwish && !c.outfit && !c.closet_tab && !c.outfit_preset && !c.palette && !c.recipe && !c.recipe_preset && !c.workout &&
          !data['meta:settings'] && !data['mazt:lastFirstTrack']){
         toast('이 파일에 담긴 기록이 없어요');
         return;
@@ -7127,6 +7278,7 @@
            k.indexOf('quote:') === 0 || k.indexOf('wish:') === 0 ||
            k.indexOf('wear:') === 0 || k.indexOf('wearwish:') === 0 ||
            k.indexOf('outfit:') === 0 || k.indexOf('closet_tab:') === 0 || k.indexOf('outfit_preset:') === 0 ||
+           k.indexOf('palette:') === 0 ||
            k.indexOf('recipe_preset:') === 0 || k.indexOf('recipe:') === 0 ||
            k.indexOf('workout:') === 0 ||
            k.indexOf('meta:seeded') === 0 || k === 'meta:seed'){
@@ -10405,16 +10557,412 @@
     '</div>';
   }
 
+  /* ================= 옷장 — 색조합 팔레트 (2026-12-20) =================
+     기본 큐레이션 18종(classic 6 · mood 5 · fresh 7) + 사용자 커스텀(palette:p_*).
+     비율(pct)이 스와치 바 너비에 그대로 반영되고, 보유·위시 옷의 이름·브랜드·스펙에서
+     색상 키워드를 대조해 매칭 벌 수를 센다. */
+  var PALETTE_STORE = 'palette:';
+  var PAL_CATS = [
+    {k:'all', label:'전체'},
+    {k:'classic', label:'클래식'},
+    {k:'mood', label:'무드'},
+    {k:'fresh', label:'⚡ 신선한 한 끗'}
+  ];
+  var BASE_PALETTES = [
+    /* ---- 클래식 6 ---- */
+    {id:'cp_c1', cat:'classic', title:'네이비 × 카멜 × 화이트', matchLabel:'네이비·카멜',
+      colors:[{name:'네이비', hex:'#1F2D45', pct:60}, {name:'카멜', hex:'#B98A52', pct:30}, {name:'화이트', hex:'#F1ECE1', pct:10}],
+      roles:[{part:'아우터/하의', color:'네이비'}, {part:'니트·코트', color:'카멜'}, {part:'셔츠·이너', color:'화이트'}],
+      desc:'가장 안정적인 클래식. 네이비 코트에 카멜 니트, 화이트 셔츠를 받쳐 입으면 어디서나 통해요.',
+      keys:['네이비','남색','감청','navy','카멜','camel','화이트','흰색','white','아이보리','오프화이트']},
+    {id:'cp_c2', cat:'classic', title:'차콜 × 버터크림 × 블랙', matchLabel:'차콜·크림',
+      colors:[{name:'차콜', hex:'#3A3A3C', pct:55}, {name:'버터크림', hex:'#F0E2B6', pct:30}, {name:'블랙', hex:'#1B1B1D', pct:15}],
+      roles:[{part:'아우터/하의', color:'차콜'}, {part:'이너·니트', color:'버터크림'}, {part:'슈즈·벨트', color:'블랙'}],
+      desc:'무채색에 부드러운 버터크림을 한 겹. 차콜 수트도 한결 부드럽고 따뜻해 보여요.',
+      keys:['차콜','charcoal','크림','cream','버터','butter','블랙','검정','검은','black','흑']},
+    {id:'cp_c3', cat:'classic', title:'다크브라운 × 생지데님 × 화이트', matchLabel:'브라운·데님',
+      colors:[{name:'다크브라운', hex:'#3B2A20', pct:55}, {name:'생지데님', hex:'#4C6484', pct:30}, {name:'화이트', hex:'#F4F0E8', pct:15}],
+      roles:[{part:'아우터·니트', color:'다크브라운'}, {part:'하의', color:'생지 데님'}, {part:'셔츠·스니커즈', color:'화이트'}],
+      desc:'거친 생지 데님에 묵직한 브라운을 얹은 남자다운 조합. 화이트 한 장으로 깔끔하게 마무리해요.',
+      keys:['브라운','갈색','초코','밤색','brown','데님','청바지','생지','진','denim','indigo','인디고','화이트','흰색','white']},
+    {id:'cp_c4', cat:'classic', title:'올리브 × 에크루 × 브라운', matchLabel:'올리브·카키',
+      colors:[{name:'올리브', hex:'#4E5339', pct:50}, {name:'에크루', hex:'#E4D8C1', pct:35}, {name:'브라운', hex:'#5A3E2B', pct:15}],
+      roles:[{part:'아우터·팬츠', color:'올리브'}, {part:'셔츠·니트', color:'에크루'}, {part:'벨트·슈즈', color:'브라운'}],
+      desc:'야외 활동과 잘 맞는 자연스러운 흙빛. 올리브에 에크루를 크게 깔아 답답하지 않게 보여요.',
+      keys:['올리브','카키','국방','olive','khaki','에크루','ecru','크림','cream','아이보리','베이지','오트밀','브라운','갈색','brown']},
+    {id:'cp_c5', cat:'classic', title:'블랙 × 그레이 × 실버', matchLabel:'블랙·그레이',
+      colors:[{name:'블랙', hex:'#1C1C1E', pct:55}, {name:'그레이', hex:'#8A8B8F', pct:30}, {name:'실버', hex:'#C7C9CE', pct:15}],
+      roles:[{part:'아우터·하의', color:'블랙'}, {part:'니트·셔츠', color:'그레이'}, {part:'액세서리·슈즈', color:'실버'}],
+      desc:'미니멀의 정석. 무채색만으로도 실버 액세서리 하나면 차갑고 세련된 인상이 살아요.',
+      keys:['블랙','검정','검은','black','흑','그레이','회색','gray','grey','멜란지','실버','은색','silver','메탈']},
+    {id:'cp_c6', cat:'classic', title:'블랙 × 아이보리 × 카멜', matchLabel:'블랙·아이보리',
+      colors:[{name:'블랙', hex:'#1B1B1B', pct:55}, {name:'아이보리', hex:'#F3EDDF', pct:30}, {name:'카멜', hex:'#B4864E', pct:15}],
+      roles:[{part:'아우터·하의', color:'블랙'}, {part:'셔츠·니트', color:'아이보리'}, {part:'벨트·슈즈', color:'카멜'}],
+      desc:'블랙과 아이보리의 선명한 대비에 카멜 소품을 더한 깔끔한 출근룩 기본형.',
+      keys:['블랙','검정','black','아이보리','ivory','화이트','흰색','크림','cream','카멜','camel','베이지']},
+    /* ---- 무드 5 ---- */
+    {id:'cp_m1', cat:'mood', title:'버건디 × 차콜 × 크림', matchLabel:'버건디',
+      colors:[{name:'버건디', hex:'#6B2733', pct:50}, {name:'차콜', hex:'#3A3A3C', pct:35}, {name:'크림', hex:'#EFE7D6', pct:15}],
+      roles:[{part:'니트·아우터', color:'버건디'}, {part:'하의·코트', color:'차콜'}, {part:'셔츠·양말', color:'크림'}],
+      desc:'깊은 와인빛이 분위기를 만드는 가을·겨울 무드. 차콜로 눌러 주고 크림으로 숨을 틔워요.',
+      keys:['버건디','와인','burgundy','wine','자주','적갈','차콜','charcoal','크림','cream','아이보리']},
+    {id:'cp_m2', cat:'mood', title:'모스그린 × 스톤그레이 × 블랙', matchLabel:'모스그린·그레이',
+      colors:[{name:'모스그린', hex:'#4B5A44', pct:50}, {name:'스톤그레이', hex:'#9C9890', pct:35}, {name:'블랙', hex:'#1D1D1F', pct:15}],
+      roles:[{part:'아우터·니트', color:'모스그린'}, {part:'팬츠·셔츠', color:'스톤그레이'}, {part:'슈즈·벨트', color:'블랙'}],
+      desc:'차분한 이끼빛과 돌 회색의 조합. 과하지 않게 깊이 있어 보이는 가을 색감.',
+      keys:['모스','moss','그린','초록','녹색','green','카키','올리브','스톤','stone','그레이','회색','gray','grey','블랙','검정','black']},
+    {id:'cp_m3', cat:'mood', title:'다크네이비 × 스카이블루 × 브라운', matchLabel:'네이비·블루',
+      colors:[{name:'다크네이비', hex:'#1D2A44', pct:50}, {name:'스카이블루', hex:'#A9C4DC', pct:35}, {name:'브라운', hex:'#5B3E2C', pct:15}],
+      roles:[{part:'아우터·하의', color:'다크네이비'}, {part:'셔츠·니트', color:'스카이블루'}, {part:'벨트·슈즈', color:'브라운'}],
+      desc:'어두운 네이비에 맑은 하늘색을 끼워 넣어 무겁지 않은 지적인 무드.',
+      keys:['네이비','남색','감청','navy','스카이','하늘','연파랑','라이트블루','sky','블루','blue','파랑','브라운','갈색','brown']},
+    {id:'cp_m4', cat:'mood', title:'카멜 × 버건디 × 다크브라운', matchLabel:'카멜·버건디',
+      colors:[{name:'카멜', hex:'#B4864E', pct:50}, {name:'버건디', hex:'#6B2733', pct:35}, {name:'다크브라운', hex:'#3C2A1F', pct:15}],
+      roles:[{part:'코트·니트', color:'카멜'}, {part:'이너·머플러', color:'버건디'}, {part:'하의·슈즈', color:'다크브라운'}],
+      desc:'따뜻한 색끼리 겹겹이 쌓은 가을 무드. 카멜 코트 안에 버건디 니트가 잘 어울려요.',
+      keys:['카멜','camel','베이지','버건디','와인','burgundy','wine','브라운','갈색','초코','brown']},
+    {id:'cp_m5', cat:'mood', title:'딥틸 × 샌드베이지 × 차콜', matchLabel:'딥틸·베이지',
+      colors:[{name:'딥틸', hex:'#254B50', pct:50}, {name:'샌드베이지', hex:'#D4C3A3', pct:35}, {name:'차콜', hex:'#33363A', pct:15}],
+      roles:[{part:'아우터·니트', color:'딥틸'}, {part:'팬츠·셔츠', color:'샌드베이지'}, {part:'슈즈·가방', color:'차콜'}],
+      desc:'푸른 녹색과 모래빛의 차분한 대비. 봄·가을에 특별해 보이고 싶을 때.',
+      keys:['틸','청록','teal','딥그린','에메랄드','샌드','베이지','beige','연베이지','차콜','charcoal']},
+    /* ---- ⚡ 신선한 한 끗 7 ---- */
+    {id:'cp_f1', cat:'fresh', title:'초코 브라운 × 피스타치오', matchLabel:'브라운',
+      colors:[{name:'초코', hex:'#3D2B22', pct:60}, {name:'피스타치오', hex:'#B7C49B', pct:30}, {name:'크림', hex:'#EDE6D8', pct:10}],
+      roles:[{part:'아우터/하의', color:'다크브라운'}, {part:'이너', color:'피스타치오'}, {part:'양말·슈즈', color:'크림/블랙'}],
+      desc:'묵직한 가죽·울 브라운 안에 연한 피스타치오 니트 하나 넣으면 텁텁하지 않고 세련돼요.',
+      keys:['브라운','갈색','초코','밤색','brown','피스타치오','pistachio','연두','라임','민트','연그린','세이지','크림','cream','아이보리']},
+    {id:'cp_f2', cat:'fresh', title:'아이스 블루 × 테라코타', matchLabel:'블루·테라코타',
+      colors:[{name:'아이스블루', hex:'#BFD3E6', pct:55}, {name:'테라코타', hex:'#A64B33', pct:30}, {name:'차콜', hex:'#2E3036', pct:15}],
+      roles:[{part:'셔츠/니트', color:'아이스블루'}, {part:'팬츠/아우터', color:'테라코타'}, {part:'벨트·슈즈', color:'차콜'}],
+      desc:'차가운 하늘색과 따뜻한 벽돌색의 보색 대비. 흔한 네이비·블랙 대신 확 달라 보이는 조합.',
+      keys:['아이스','하늘','스카이','연파랑','라이트블루','ice','sky','블루','blue','테라코타','terracotta','벽돌','오렌지','orange','러스트','rust','브릭','차콜','charcoal']},
+    {id:'cp_f3', cat:'fresh', title:'올리브 카키 × 라벤더 그레이', matchLabel:'올리브·카키',
+      colors:[{name:'올리브', hex:'#4A533E', pct:55}, {name:'라벤더그레이', hex:'#C5BFD0', pct:30}, {name:'블랙', hex:'#1F1F21', pct:15}],
+      roles:[{part:'아우터', color:'다크 올리브'}, {part:'상의', color:'라벤더 그레이'}, {part:'하의·슈즈', color:'흑청·블랙'}],
+      desc:'채도 뺀 연보라가 국방색의 투박함을 중화해 줘요. 올리브 코트 안에 의외로 찰떡.',
+      keys:['올리브','카키','국방','olive','khaki','라벤더','lavender','연보라','라일락','퍼플','보라','purple','블랙','검정','흑청','black']},
+    {id:'cp_f4', cat:'fresh', title:'머스타드 옐로우 × 인디고 데님 × 네이비', matchLabel:'머스타드·데님',
+      colors:[{name:'머스타드', hex:'#D2A23A', pct:45}, {name:'인디고데님', hex:'#3D5170', pct:40}, {name:'네이비', hex:'#1E2A40', pct:15}],
+      roles:[{part:'니트·가디건', color:'머스타드'}, {part:'데님 팬츠', color:'인디고'}, {part:'코트·슈즈', color:'네이비'}],
+      desc:'노란 머스타드에 진한 인디고 데님을 맞물린 발랄한 클래식. 네이비로 차분하게 잡아 줘요.',
+      keys:['머스타드','mustard','겨자','노랑','옐로우','yellow','인디고','indigo','데님','denim','청바지','진','네이비','남색','navy']},
+    {id:'cp_f5', cat:'fresh', title:'버터 옐로우 × 버건디 × 크림', matchLabel:'옐로우·버건디',
+      colors:[{name:'버터옐로우', hex:'#F0DFA0', pct:45}, {name:'버건디', hex:'#6E2A35', pct:35}, {name:'크림', hex:'#F3EADB', pct:20}],
+      roles:[{part:'셔츠·니트', color:'버터 옐로우'}, {part:'아우터·하의', color:'버건디'}, {part:'이너·양말', color:'크림'}],
+      desc:'부드러운 연노랑과 진한 와인의 대비. 크림 셔츠를 받치면 화사하고 우아해요.',
+      keys:['버터','butter','노랑','옐로우','yellow','버건디','와인','burgundy','wine','크림','cream','아이보리','화이트']},
+    {id:'cp_f6', cat:'fresh', title:'플럼 퍼플 × 웜 베이지 × 블랙', matchLabel:'플럼·베이지',
+      colors:[{name:'플럼퍼플', hex:'#5A3A56', pct:45}, {name:'웜베이지', hex:'#D8C3A5', pct:40}, {name:'블랙', hex:'#1E1C1F', pct:15}],
+      roles:[{part:'니트·아우터', color:'플럼 퍼플'}, {part:'팬츠·셔츠', color:'웜 베이지'}, {part:'슈즈·가방', color:'블랙'}],
+      desc:'보랏빛 자두와 따뜻한 베이지의 이색 조합. 블랙으로 무게를 잡으면 고급스러워져요.',
+      keys:['플럼','plum','퍼플','보라','purple','자주','베이지','beige','샌드','카멜','블랙','검정','black']},
+    {id:'cp_f7', cat:'fresh', title:'민트 × 차콜 그레이 × 화이트', matchLabel:'민트·그레이',
+      colors:[{name:'민트', hex:'#A9D6C4', pct:45}, {name:'차콜그레이', hex:'#4A4D52', pct:40}, {name:'화이트', hex:'#F4F1EA', pct:15}],
+      roles:[{part:'셔츠·니트', color:'민트'}, {part:'팬츠·코트', color:'차콜 그레이'}, {part:'이너·스니커즈', color:'화이트'}],
+      desc:'상쾌한 민트에 차콜 그레이로 균형을 잡은 봄·여름 배색. 화이트가 전체를 맑게 해 줘요.',
+      keys:['민트','mint','연초록','청록','하늘','차콜','charcoal','그레이','회색','gray','grey','화이트','흰색','white']}
+  ];
+  var PAL_COLOR_GROUPS = [
+    {label:'네이비', keys:['네이비','남색','감청','navy']},
+    {label:'블랙', keys:['블랙','검정','검은','흑','black']},
+    {label:'브라운', keys:['브라운','갈색','초코','밤색','brown','카멜','camel']},
+    {label:'올리브', keys:['올리브','카키','국방','olive','khaki']},
+    {label:'그레이', keys:['그레이','회색','차콜','실버','gray','grey','charcoal','silver']},
+    {label:'화이트', keys:['화이트','흰색','크림','아이보리','에크루','white','cream','ivory']},
+    {label:'블루', keys:['블루','파랑','하늘','스카이','아이스','blue','sky','데님','청바지','진','denim']},
+    {label:'버건디', keys:['버건디','와인','자주','burgundy','wine']},
+    {label:'베이지', keys:['베이지','샌드','오트밀','beige','sand']},
+    {label:'그린', keys:['그린','초록','녹색','모스','민트','피스타치오','green','moss','mint']},
+    {label:'퍼플', keys:['퍼플','보라','라벤더','플럼','purple','lavender','plum']},
+    {label:'옐로우', keys:['옐로우','노랑','머스타드','버터','yellow','mustard','butter']},
+    {label:'레드', keys:['레드','빨강','테라코타','오렌지','red','terracotta','orange']}
+  ];
+  function customPalettes(){
+    return storeList(PALETTE_STORE).filter(function(p){ return p && p.id && String(p.id).indexOf('p_') === 0; });
+  }
+  function paletteGet(id){
+    id = String(id || '');
+    if(!id) return null;
+    for(var i = 0; i < BASE_PALETTES.length; i++){ if(BASE_PALETTES[i].id === id) return BASE_PALETTES[i]; }
+    if(id.indexOf('p_') === 0){
+      var o = parseJSON(lsGet(PALETTE_STORE + id));
+      if(o && o.id) return o;
+    }
+    return null;
+  }
+  function paletteAll(){ return customPalettes().concat(BASE_PALETTES); }
+  function paletteVisibleList(){
+    var f = state.paletteFilter || 'all';
+    var list = paletteAll().filter(function(p){ return f === 'all' || (!p.custom && p.cat === f); });
+    if(state.palettePick){
+      var idx = -1;
+      for(var i = 0; i < list.length; i++){ if(list[i].id === state.palettePick){ idx = i; break; } }
+      if(idx > 0) list = [list[idx]].concat(list.slice(0, idx), list.slice(idx + 1));
+    }
+    return list;
+  }
+  function palIsLight(hex){
+    var h = String(hex || '').replace('#', '').trim();
+    if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    if(h.length < 6) return false;
+    var r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+    if(isNaN(r) || isNaN(g) || isNaN(b)) return false;
+    return (r*299 + g*587 + b*114)/1000 > 150;
+  }
+  function palItemText(it){
+    if(!it) return '';
+    var bits = [it.title, it.brand, it.memo];
+    if(Array.isArray(it.specGroups)){
+      it.specGroups.forEach(function(g){
+        ((g && g.rows) || []).forEach(function(r){ if(r){ bits.push(r.k, r.v); } });
+      });
+    }
+    return bits.filter(function(x){ return x != null && String(x) !== ''; }).join(' ').toLowerCase();
+  }
+  function palKeysFor(p){
+    if(p && Array.isArray(p.keys) && p.keys.length) return p.keys;
+    var out = [];
+    ((p && p.colors) || []).forEach(function(c){
+      var nm = String(c && c.name || '').toLowerCase().replace(/\s+/g, '');
+      if(!nm) return;
+      if(out.indexOf(nm) < 0) out.push(nm);
+      PAL_COLOR_GROUPS.forEach(function(g){
+        var hit = nm.indexOf(g.label.toLowerCase()) >= 0 || g.keys.some(function(k){ return nm.indexOf(k) >= 0; });
+        if(!hit) return;
+        g.keys.forEach(function(k){ if(out.indexOf(k) < 0) out.push(k); });
+      });
+    });
+    return out;
+  }
+  function palMatches(p){
+    var keys = palKeysFor(p).map(function(k){ return String(k).toLowerCase(); }).filter(Boolean);
+    function count(list){
+      var n = 0;
+      list.forEach(function(it){
+        var s = palItemText(it);
+        if(!s) return;
+        for(var i = 0; i < keys.length; i++){ if(keys[i] && s.indexOf(keys[i]) >= 0){ n++; return; } }
+      });
+      return n;
+    }
+    return {own: count(wearItems()), wish: count(wearWishItems())};
+  }
+  function palMatchText(p){
+    var m = palMatches(p);
+    var lab = p.matchLabel || (p.colors && p.colors[0] && p.colors[0].name) || '';
+    if(!m.own && !m.wish) return '내 옷장에 맞는 색 아이템은 아직 없어요';
+    if(m.own && m.wish) return '내 옷장' + (lab ? ' ' + lab : '') + ' ' + m.own + '벌 · 위시 ' + m.wish + '벌 매칭';
+    if(m.own) return '내 옷장' + (lab ? ' ' + lab : '') + ' ' + m.own + '벌 매칭';
+    return '위시리스트 ' + m.wish + '벌 매칭';
+  }
+  function palCatLabel(p){
+    if(p && p.custom) return '내 색조합';
+    return p && p.cat === 'fresh' ? '신선한 배색' : (p && p.cat === 'mood' ? '무드' : '클래식');
+  }
+  function palCardHTML(p){
+    var custom = !!p.custom;
+    var catKey = custom ? 'custom' : (p.cat || 'classic');
+    var cols = Array.isArray(p.colors) ? p.colors : [];
+    var sw = cols.map(function(c){
+      var pct = Number(c && c.pct) || 0;
+      var hex = (c && /^#[0-9a-f]{6}$/i.test(c.hex || '')) ? c.hex : '#888888';
+      var light = palIsLight(hex);
+      return '<div class="pal-sw ' + (light ? 'lt' : 'dk') + '" style="flex-grow:' + pct + ';flex-basis:0;background:' + esc(hex) + '">' +
+        '<span>' + esc((c && c.name) || '') + (pct ? ' ' + pct + '%' : '') + '</span></div>';
+    }).join('');
+    var roles = (p.roles || []).map(function(r){
+      return '<span class="pal-role"><b>' + esc(r.part || '') + '</b>' + esc(r.color || '') + '</span>';
+    }).join('');
+    var picked = state.palettePick === p.id;
+    var aria = cols.map(function(c){ return ((c && c.name) || '') + ' ' + ((c && c.pct) || 0) + '%'; }).join(', ');
+    return '<div class="pal-card' + (picked ? ' picked' : '') + (custom ? ' custom' : '') + '" data-pid="' + esc(p.id) + '">' +
+      '<div class="pal-top">' +
+        '<span class="pal-title">' + esc(p.title || '색조합') + '</span>' +
+        '<span class="pal-top-r">' +
+          (custom ? '<button type="button" class="pal-edit" data-act="pal-edit" data-id="' + esc(p.id) + '">수정</button>' : '') +
+          '<span class="pal-badge ' + catKey + '">' + palCatLabel(p) + '</span>' +
+        '</span>' +
+      '</div>' +
+      '<div class="pal-swatches" role="img" aria-label="' + esc(aria) + '">' + sw + '</div>' +
+      (roles ? '<div class="pal-roles">' + roles + '</div>' : '') +
+      (p.desc ? '<p class="pal-desc">' + esc(p.desc) + '</p>' : '') +
+      '<div class="pal-foot">' +
+        '<span class="pal-match">' + esc(palMatchText(p)) + '</span>' +
+        '<button type="button" class="pal-go" data-act="pal-to-outfit" data-id="' + esc(p.id) + '">이 색으로 코디 짜기 →</button>' +
+      '</div>' +
+    '</div>';
+  }
+  function palScrollPicked(){
+    try{
+      var el = $('#closetBody .pal-card.picked');
+      if(el && el.scrollIntoView) el.scrollIntoView({block:'nearest', behavior:'smooth'});
+    }catch(e){}
+  }
+  function palettePaneHTML(){
+    var f = state.paletteFilter || 'all';
+    var chips = PAL_CATS.map(function(c){
+      var on = f === c.k;
+      return '<button type="button" class="pal-chip' + (c.k === 'fresh' ? ' fresh' : '') + (on ? ' on' : '') + '" role="tab"' +
+        ' aria-selected="' + (on ? 'true' : 'false') + '" data-act="pal-filter" data-v="' + c.k + '">' + c.label + '</button>';
+    }).join('');
+    var list = paletteVisibleList();
+    var cards = list.map(palCardHTML).join('');
+    return '<div class="pal-pane">' +
+      '<div class="pal-subbar">' +
+        '<div class="pal-chips" role="tablist" aria-label="색조합 분류">' + chips + '</div>' +
+        '<button type="button" class="pal-dice" data-act="pal-random">🎲 랜덤</button>' +
+      '</div>' +
+      '<div class="pal-list">' + (cards || '<div class="wd-empty">이 분류에는 아직 색조합이 없어요.</div>') + '</div>' +
+    '</div>';
+  }
+  function palRandom(){
+    var list = paletteVisibleList();
+    if(!list.length){ toast('뽑을 색조합이 없어요'); return; }
+    var pool = list.filter(function(p){ return p.id !== state.palettePick; });
+    if(!pool.length) pool = list;
+    var pick = pool[Math.floor(Math.random() * pool.length)];
+    state.palettePick = pick.id;
+    paintCloset();
+    setTimeout(palScrollPicked, 50);
+    toast('🎲 ' + (pick.title || '색조합') + ' · ' + palCatLabel(pick));
+  }
+  function paletteToOutfit(id){
+    var p = paletteGet(id);
+    if(!p) return;
+    var roles = (p.roles || []).map(function(r){
+      return String(r.part || '').trim() + ' ' + String(r.color || '').trim();
+    }).filter(function(s){ return s.replace(/\s/g, '') !== ''; }).join(' / ');
+    var guide = roles || ((p.colors || []).map(function(c){ return (c.name || '') + ' ' + (c.pct || 0) + '%'; }).join(' · '));
+    var memo = ('색조합 · ' + guide + (p.desc ? ' — ' + p.desc : '')).slice(0, 200);
+    var prefill = {title: String(p.title || '색조합').slice(0, 50), memo: memo};
+    closeSheetEl('closetSheet');
+    setTimeout(function(){ openOutfit(null, prefill); }, 180);
+  }
+  /* 내 색조합 폼 (paletteSheet) */
+  function palColorRowHTML(c, canRemove){
+    c = c || {};
+    var hex = /^#[0-9a-f]{6}$/i.test(c.hex || '') ? c.hex : '#3D2B22';
+    return '<div class="pal-frow">' +
+      '<input type="color" class="pal-hex" value="' + esc(hex) + '" aria-label="색상 선택">' +
+      '<input type="text" class="pal-cname" maxlength="14" autocomplete="off" placeholder="색상명 (예: 올리브)" value="' + esc(c.name || '') + '">' +
+      '<input type="number" class="pal-cpct" inputmode="numeric" min="1" max="99" maxlength="3" placeholder="%" aria-label="비율" value="' + esc(c.pct != null ? c.pct : '') + '">' +
+      (canRemove ? '<button type="button" class="pal-cdel" data-act="pal-color-del" aria-label="컬러 빼기">×</button>' : '<span class="pal-cdel-sp"></span>') +
+    '</div>';
+  }
+  function palReadRows(){
+    return $$('#palRows .pal-frow').map(function(row){
+      var hx = row.querySelector('.pal-hex'), nm = row.querySelector('.pal-cname'), pc = row.querySelector('.pal-cpct');
+      return {hex: hx ? hx.value : '', name: nm ? String(nm.value || '') : '', pct: pc ? String(pc.value || '') : ''};
+    });
+  }
+  function palPaintRows(cols){
+    var box = $('#palRows');
+    if(!box) return;
+    var canRemove = cols.length > 2;
+    box.innerHTML = cols.map(function(c){ return palColorRowHTML(c, canRemove); }).join('');
+    var add = $('#palAddColor');
+    if(add) add.hidden = cols.length >= 3;
+  }
+  function openPaletteForm(id){
+    var p = id ? paletteGet(id) : null;
+    if(p && !p.custom) p = null;
+    state.paletteEditId = p ? p.id : null;
+    var h = $('#paletteFormHead');
+    if(h) h.textContent = p ? '내 색조합 수정' : '내 색조합';
+    var ti = $('#palTitle');
+    if(ti) ti.value = p ? (p.title || '') : '';
+    var me = $('#palMemo');
+    if(me) me.value = p ? (p.desc || '') : '';
+    var cols = (p && Array.isArray(p.colors) && p.colors.length >= 2) ? p.colors : [
+      {hex:'#3D2B22', name:'', pct:60}, {hex:'#EDE6D8', name:'', pct:40}
+    ];
+    palPaintRows(cols);
+    var del = $('#palDel');
+    if(del) del.hidden = !p;
+    openSheetEl('paletteSheet');
+  }
+  function palAddRow(){
+    var rows = palReadRows();
+    if(rows.length >= 3) return;
+    rows.push({hex:'#B7C49B', name:'', pct:''});
+    palPaintRows(rows);
+    var names = $$('#palRows .pal-cname');
+    if(names.length){ try{ names[names.length - 1].focus({preventScroll:true}); }catch(e){} }
+  }
+  function palDelRow(btn){
+    var row = btn && btn.closest ? btn.closest('.pal-frow') : null;
+    if(!row) return;
+    var rows = palReadRows();
+    var idx = $$('#palRows .pal-frow').indexOf(row);
+    if(idx < 0 || rows.length <= 2) return;
+    rows.splice(idx, 1);
+    palPaintRows(rows);
+  }
+  function savePaletteForm(){
+    var ti = $('#palTitle');
+    var title = String(ti ? ti.value : '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if(!title){ toast('제목을 적어 주세요'); if(ti){ try{ ti.focus({preventScroll:true}); }catch(e){} } return; }
+    var raw = palReadRows();
+    var colors = [];
+    for(var i = 0; i < raw.length; i++){
+      var nm = String(raw[i].name || '').replace(/\s+/g, ' ').trim().slice(0, 14);
+      var pctRaw = String(raw[i].pct || '').trim();
+      if(!nm && !pctRaw) continue;
+      if(!nm){ toast('색상명을 적어 주세요'); return; }
+      var pct = parseFloat(pctRaw.replace(/[^0-9.]/g, ''));
+      if(!(pct > 0)){ toast('‘' + nm + '’ 비율을 숫자로 적어 주세요'); return; }
+      var hex = /^#[0-9a-f]{6}$/i.test(raw[i].hex || '') ? String(raw[i].hex).toUpperCase() : '#888888';
+      colors.push({name: nm, hex: hex, pct: Math.round(pct)});
+      if(colors.length >= 3) break;
+    }
+    if(colors.length < 2){ toast('컬러를 2개 이상 적어 주세요'); return; }
+    var wasEdit = !!state.paletteEditId;
+    var prev = state.paletteEditId ? parseJSON(lsGet(PALETTE_STORE + state.paletteEditId)) : null;
+    var p = prev ? JSON.parse(JSON.stringify(prev)) : {id: uid('p_'), createdAt: nowISO()};
+    p.id = (prev && prev.id) || p.id || uid('p_');
+    p.title = title;
+    p.colors = colors;
+    var me = $('#palMemo');
+    p.desc = String(me ? me.value : '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    p.custom = true;
+    p.updatedAt = nowISO();
+    if(!lsSet(PALETTE_STORE + p.id, JSON.stringify(p))){ toast('저장 공간이 모자라요'); return; }
+    state.paletteEditId = null;
+    closeSheetEl('paletteSheet');
+    state.paletteFilter = 'all';
+    state.palettePick = p.id;
+    if(!$('#closetSheet').hidden){
+      paintCloset();
+      setTimeout(palScrollPicked, 60);
+    }
+    toast(wasEdit ? '내 색조합을 고쳤어요' : '내 색조합을 저장했어요');
+  }
+  function palDeleteCurrent(){
+    var id = state.paletteEditId;
+    if(!id) return;
+    var p = paletteGet(id);
+    if(!p) return;
+    askDialog('‘' + (p.title || '내 색조합') + '’을 지울까요? 되돌릴 수 없어요.', '지우기', function(){
+      lsDel(PALETTE_STORE + id);
+      state.paletteEditId = null;
+      if(state.palettePick === id) state.palettePick = '';
+      closeSheetEl('paletteSheet');
+      if(!$('#closetSheet').hidden) paintCloset();
+      toast('색조합을 지웠어요');
+    });
+  }
+
   function closetTabsHTML(){
-    var n = {wear:wearItems().length, wish:wearWishItems().length, outfit:outfits().length};
+    var n = {wear:wearItems().length, wish:wearWishItems().length, outfit:outfits().length, palette:BASE_PALETTES.length + customPalettes().length};
     function tab(v, label){
       var on = state.closetTab === v;
       return '<button type="button" class="wd-tab' + (on ? ' on' : '') + '" role="tab"' +
         ' aria-selected="' + (on ? 'true' : 'false') + '" data-act="closet-tab" data-v="' + v + '">' +
         label + '<b>' + n[v] + '</b></button>';
     }
-    return '<div class="wd-tabs" role="tablist" aria-label="옷장">' +
-      tab('wear', '있는 옷') + tab('wish', '위시리스트') + tab('outfit', '코디') + '</div>';
+    return '<div class="wd-tabs cl-tabs" role="tablist" aria-label="옷장">' +
+      tab('wear', '있는 옷') + tab('wish', '위시리스트') + tab('outfit', '코디') + tab('palette', '색조합') + '</div>';
   }
   function closetSearchHTML(){
     var g = (state.closetGender === 'M' || state.closetGender === 'F') ? state.closetGender : 'all';
@@ -10501,6 +11049,10 @@
   }
   function closetBodyHTML(){
     var html = closetTabsHTML();
+    if(state.closetTab === 'palette'){
+      html += palettePaneHTML();
+      return html;
+    }
     if(state.closetTab === 'outfit'){
       var list = outfits();
       var adv = wxOutfitAdvice();
@@ -10594,12 +11146,17 @@
     if(!box) return;
     box.innerHTML = closetBodyHTML();
     paintClosetRes();
+    var topBtn = $('#closetTopAdd');
+    if(topBtn) topBtn.textContent = state.closetTab === 'palette' ? '+ 내 색조합' : '+ 추가';
   }
   function openCloset(tab){
     if(navGuard()) return;
-    state.closetTab = (tab === 'wish' || tab === 'outfit') ? tab : 'wear';
+    state.closetTab = (tab === 'wish' || tab === 'outfit' || tab === 'palette') ? tab : 'wear';
     state.closetCat = 'all';
     state.closetTabEdit = null;
+    state.paletteFilter = 'all';
+    state.palettePick = '';
+    state.paletteEditId = null;
     state.closetRows = null;
     state.closetBrand = '';
     state.closetQ = '';
@@ -11820,8 +12377,9 @@
     state.outfitRef.photo = '';
     paintOutfitRef();
   }
-  function openOutfit(id){
+  function openOutfit(id, prefill){
     var o = id ? parseJSON(lsGet(OUTFIT_STORE + id)) : null;
+    var pf = (!o && prefill && typeof prefill === 'object') ? prefill : null;
     state.outfitId = o ? o.id : null;
     ofRefSet(o ? {photo: o.refPhoto, url: o.refUrl, source: o.refSource} : null);
     if($('#ofRefUrl')) $('#ofRefUrl').value = (o && o.refUrl) || '';
@@ -11832,9 +12390,9 @@
     state.outfitActive = (firstWith || state.outfitGroups[0] || {}).id || '';
     ofSyncPick();
     $('#outfitHead').textContent = o ? '코디' : '새 코디';
-    $('#ofTitle').value = o ? (o.title || '') : '';
+    $('#ofTitle').value = o ? (o.title || '') : (pf && pf.title ? pf.title : '');
     $('#ofWhen').value = o ? (o.when || '') : '';
-    $('#ofMemo').value = o ? (o.memo || '') : '';
+    $('#ofMemo').value = o ? (o.memo || '') : (pf && pf.memo ? pf.memo : '');
     $('#ofDel').hidden = !o;
     if($('#ofPerf')) $('#ofPerf').hidden = !o;
     if($('#ofPerfNote')){ $('#ofPerfNote').hidden = !(o && o.perfumeLine); $('#ofPerfNote').textContent = (o && o.perfumeLine) ? ('향 · ' + o.perfumeLine) : ''; }
@@ -16198,7 +16756,7 @@
       /* 옷장 */
       case 'close-closet': closeSheetEl('closetSheet'); break;
       case 'closet-tab':
-        state.closetTab = (t.dataset.v === 'wish' || t.dataset.v === 'outfit') ? t.dataset.v : 'wear';
+        state.closetTab = (t.dataset.v === 'wish' || t.dataset.v === 'outfit' || t.dataset.v === 'palette') ? t.dataset.v : 'wear';
         state.closetRows = null;
         paintCloset();
         break;
@@ -16242,9 +16800,28 @@
         break;
       }
       case 'closet-top-add':
-        if(state.closetTab === 'outfit') openOutfit(null);
+        if(state.closetTab === 'palette') openPaletteForm(null);
+        else if(state.closetTab === 'outfit') openOutfit(null);
         else openWear(null, state.closetTab === 'wish' ? 'wish' : 'wear');
         break;
+      /* 색조합 */
+      case 'pal-filter': {
+        var pfl = t.dataset.v;
+        state.paletteFilter = (pfl === 'classic' || pfl === 'mood' || pfl === 'fresh') ? pfl : 'all';
+        state.palettePick = '';
+        paintCloset();
+        var psh = $('#closetSheet .sheet');
+        if(psh) psh.scrollTop = 0;
+        break;
+      }
+      case 'pal-random': palRandom(); break;
+      case 'pal-to-outfit': paletteToOutfit(t.dataset.id); break;
+      case 'pal-edit': openPaletteForm(t.dataset.id); break;
+      case 'close-palette': state.paletteEditId = null; closeSheetEl('paletteSheet'); break;
+      case 'pal-color-add': palAddRow(); break;
+      case 'pal-color-del': palDelRow(t); break;
+      case 'pal-save': savePaletteForm(); break;
+      case 'pal-del': palDeleteCurrent(); break;
       case 'closet-go': clothSearch(); break;
       case 'closet-gender': closetGenderSet(t.dataset.v); break;
       case 'cl-add': clAdd(Number(t.dataset.idx), t.dataset.to); break;
@@ -17153,6 +17730,7 @@
       if(state.boardZone) boardZoomTo(null); else closeBoard();
       return;
     }
+    if(!$('#paletteSheet').hidden){ state.paletteEditId = null; closeSheetEl('paletteSheet'); return; }
     if(!$('#wearSheet').hidden){ closeSheetEl('wearSheet'); return; }
     if(!$('#outfitSheet').hidden){ closeSheetEl('outfitSheet'); return; }
     if(!$('#workoutSheet').hidden){ closeSheetEl('workoutSheet'); return; }
