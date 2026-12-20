@@ -1643,11 +1643,49 @@ def _lines_to_recipe(lines):
     return ings, steps
 
 
+def _yt_oembed(url):
+    """유튜브 공식 oEmbed — 시청 페이지가 봇 차단(403/429)으로 막혀도 제목·채널·썸네일은 받는다."""
+    urls = [url]
+    m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})", url or "")
+    if m:
+        canon = "https://www.youtube.com/watch?v=" + m.group(1)
+        if canon not in urls:
+            urls.append(canon)
+    for u in urls:
+        try:
+            oe = requests.get(
+                "https://www.youtube.com/oembed",
+                params={"url": u, "format": "json"},
+                headers={"User-Agent": DESKTOP_UA, "Accept-Language": "ko-KR,ko;q=0.9"},
+                timeout=min(TIMEOUT, 8),
+            )
+            if oe.status_code != 200:
+                continue
+            od = oe.json()
+            out = {
+                "title": re.sub(r"\s*[-|]\s*YouTube\s*$", "", str(od.get("title") or "")).strip(),
+                "author": str(od.get("author_name") or "").strip(),
+                "photo": str(od.get("thumbnail_url") or "").strip(),
+            }
+            if out["title"] or out["author"] or out["photo"]:
+                return out
+        except Exception:
+            continue
+    return {}
+
+
 def _parse_recipe_page(url):
-    html = _page_get(url)
     host0 = (urlparse(url).hostname or "").lower()
+    is_yt = ("youtube.com" in host0 or "youtu.be" in host0)
+    html = ""
+    try:
+        html = _page_get(url)
+    except Exception:
+        # 유튜브 시청 페이지는 서버 출구에서 봇 차단(403/429)이 잦다 — 아래 oEmbed 로 제목·채널·썸네일을 채운다
+        if not is_yt:
+            raise
     # 유튜브는 가끔 메타·설명란이 빠진 껍데기 페이지만 돌려줄 때가 있어 다시 받는다
-    if "youtube.com" in host0 or "youtu.be" in host0:
+    if is_yt and html:
         for _ in range(3):
             if YT_DESC.search(html):
                 break
@@ -1698,28 +1736,17 @@ def _parse_recipe_page(url):
         photo = img or ""
     photo = photo or meta.get("og:image") or meta.get("twitter:image") or ""
 
-    # 유튜브 — 봇 확인(LOGIN_REQUIRED)으로 시청 페이지가 껍데기만 올 때가 있어
-    # 제목·채널·썸네일은 공식 oEmbed 로 받아 둔다 (설명란은 받힐 때만).
-    is_yt = ("youtube.com" in host0 or "youtu.be" in host0)
+    # 유튜브 — 봇 확인(LOGIN_REQUIRED)·403/429 로 시청 페이지를 못 받거나 껍데기만 올 때가 있어
+    # 제목·채널·썸네일은 공식 oEmbed 로 받아 둔다 (설명란은 받았을 때만).
     author = ""
-    if is_yt and (not yt_desc or not title or title.strip().lower() in ("youtube", "- youtube")):
-        try:
-            oe = requests.get(
-                "https://www.youtube.com/oembed",
-                params={"url": url, "format": "json"},
-                headers={"User-Agent": DESKTOP_UA, "Accept-Language": "ko-KR,ko;q=0.9"},
-                timeout=min(TIMEOUT, 8),
-            )
-            if oe.status_code == 200:
-                od = oe.json()
-                if od.get("title"):
-                    title = re.sub(r"\s*[-|]\s*YouTube\s*$", "", str(od["title"])).strip()
-                if od.get("author_name"):
-                    author = str(od["author_name"]).strip()
-                if od.get("thumbnail_url") and not photo:
-                    photo = str(od["thumbnail_url"])
-        except Exception:
-            pass
+    if is_yt and (not html or not yt_desc or not title or title.strip().lower() in ("youtube", "- youtube") or not photo):
+        od = _yt_oembed(url)
+        if od.get("title") and (not html or not yt_desc or not title or title.strip().lower() in ("youtube", "- youtube")):
+            title = od["title"]
+        if od.get("author"):
+            author = od["author"]
+        if od.get("photo") and not photo:
+            photo = od["photo"]
     if title.strip().lower() in ("youtube", "- youtube"):
         title = ""
 

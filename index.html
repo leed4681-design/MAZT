@@ -232,7 +232,7 @@
   #roomBed .room-bg{background-image:url(bedroom-blur.jpg)}
   #roomKit .room-bg{background-image:url(kitchen-blur.jpg)}
   #roomGym .room-bg{background-image:url(homegym-blur.jpg)}
-  #roomDress .room-bg{background-image:url(dressroom-blur.jpg?v=20261219f)}
+  #roomDress .room-bg{background-image:url(dressroom-blur.jpg?v=20261220a)}
   .room::after{
     content:'';position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(118% 74% at 50% 44%, rgba(0,0,0,0) 40%, rgba(0,0,0,.66) 100%);
@@ -1778,6 +1778,14 @@
     background:color-mix(in srgb, var(--accent) 11%, transparent);
     border-color:color-mix(in srgb, var(--accent) 32%, transparent);
   }
+  /* 양념·육수 그룹 — 카드에서는 그룹 이름표를 앞에 달고 칩을 묶어 보여 준다 */
+  .rc-gwrap{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px}
+  .rc-glabel{
+    display:inline-block;font-style:normal;font-family:var(--mono);font-size:8.5px;letter-spacing:.05em;
+    color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    background:color-mix(in srgb, var(--accent) 7%, transparent);border-radius:999px;padding:2px 6px;line-height:1.3;
+  }
+  .rc-glabel.rc-gmore{color:var(--ink-3);border-color:var(--line-2);background:transparent}
   .rc-step-t{
     display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;vertical-align:1px;
     font-family:var(--mono);font-style:normal;font-size:8.5px;letter-spacing:.02em;white-space:nowrap;
@@ -1874,6 +1882,77 @@
     white-space:nowrap;-webkit-tap-highlight-color:transparent;
   }
   .rt-chip:active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+  /* 양념·육수·소스 사용자 설정 탭(다중 그룹) — 탭 바 · 그룹 이름 · 프리셋 */
+  .rt-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 0 9px}
+  .rt-tab{
+    appearance:none;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+    border:1px solid var(--line-2);background:transparent;border-radius:999px;padding:6px 12px;
+    font-family:var(--sans);font-size:11.5px;color:var(--ink-2);cursor:pointer;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .rt-tab b{font-family:var(--mono);font-size:9px;font-weight:500;color:var(--ink-3)}
+  .rt-tab.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .rt-tab.on b{color:var(--paper);opacity:.7}
+  .rt-tab-add{
+    appearance:none;flex:0 0 auto;border:1px dashed var(--line-2);background:transparent;border-radius:999px;
+    padding:6px 11px;font-family:var(--sans);font-size:11px;color:var(--accent);cursor:pointer;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .rt-tab-add:active{background:var(--paper-2)}
+  .rt-subpanel[hidden]{display:none !important}
+  .rt-subhead{margin:0 0 9px}
+  .rt-grow{display:flex;align-items:center;gap:8px;margin:0 0 7px}
+  .rt-grow>em{flex:0 0 auto;font-style:normal;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase}
+  .rt-glabel{
+    flex:1;min-width:0;width:100%;appearance:none;border:1px solid var(--line-2);border-radius:10px;background:var(--field);
+    color:var(--ink);font-family:var(--serif);font-size:13.5px;font-weight:600;letter-spacing:.01em;
+    padding:7px 10px;outline:none;-webkit-appearance:none;
+  }
+  .rt-glabel:focus{border-color:var(--accent)}
+  .rt-glabel::placeholder{color:var(--ink-3);font-weight:400}
+  .rt-gq{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}
+  .rt-gq-btn{
+    appearance:none;border:1px solid var(--line-2);background:transparent;border-radius:999px;
+    color:var(--ink-2);font-family:var(--sans);font-size:10.5px;padding:4px 9px;cursor:pointer;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .rt-gq-btn.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .rt-gacts{display:flex;flex-wrap:wrap;gap:6px}
+  .rt-gact{
+    appearance:none;border:1px solid var(--line-2);background:transparent;border-radius:999px;
+    color:var(--ink-2);font-family:var(--sans);font-size:10.5px;padding:5px 10px;cursor:pointer;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .rt-gact:active{opacity:.6}
+  .rt-gact-del{color:var(--ink-3);border-color:var(--line)}
+  .rf-preset-box{margin:0 0 10px;padding:11px 11px 9px;border:1px solid var(--line);border-radius:14px;background:var(--field)}
+  .rf-preset-box[hidden]{display:none !important}
+  .rf-preset-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 4px}
+  .rf-preset-h b{font-family:var(--serif);font-size:12.5px;font-weight:600;color:var(--ink)}
+  .rf-preset-h button{appearance:none;border:0;background:transparent;color:var(--ink-3);font-size:11px;padding:2px 4px;cursor:pointer}
+  .rf-preset-sub{margin:0 0 7px;font-size:10px;line-height:1.55;color:var(--ink-3)}
+  .rf-preset-list{display:flex;flex-direction:column}
+  .rf-preset-row{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line)}
+  .rf-preset-row:first-child{border-top:0}
+  .rf-preset-main{
+    flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;appearance:none;border:0;
+    background:transparent;padding:9px 2px;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;
+  }
+  .rf-preset-main:active{opacity:.6}
+  .rf-preset-l{flex:1;min-width:0}
+  .rf-preset-l b{display:block;font-family:var(--serif);font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rf-preset-l em{display:block;font-style:normal;font-size:10px;color:var(--ink-3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rf-preset-go{
+    flex:0 0 auto;font-size:10px;color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    background:color-mix(in srgb, var(--accent) 7%, transparent);border-radius:999px;padding:4px 9px;white-space:nowrap;
+  }
+  .rf-preset-del{
+    flex:0 0 auto;appearance:none;border:0;background:transparent;color:var(--ink-3);font-size:16px;line-height:1;
+    width:28px;height:34px;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .rf-preset-del:active{color:var(--ink)}
+  .rf-preset-empty{margin:0;font-size:11px;color:var(--ink-3);padding:7px 0 3px;line-height:1.65}
 
   /* 척척박사 정리 — 줄글·사진을 표로 (접었다 펴는 패널) */
   .rf-smart{margin:-4px 0 15px}
@@ -3018,7 +3097,7 @@
           <button type="button" class="rt-smart-photo" data-act="rf-smart-photo">📷 사진으로 채우기 (무료 OCR)</button>
         </div>
         <div class="rf-smart-status" id="rfSmartStatus" hidden></div>
-        <p class="rf-smart-hint">재료·양념·조리 순서로 나누고, 표에 안 들어가는 잡담·출처·계량 안내는 메모에 그대로 보존해요. 사진 글자는 필요할 때만 무료 OCR(Tesseract.js)을 불러와 읽어요.</p>
+        <p class="rf-smart-hint">재료·양념·육수·조리 순서로 나누고, [육수]·[양념1]·[드레싱] 소제목이나 ㅡ 구분선으로 나뉜 덩어리는 여러 탭으로 담아요. 표에 안 들어가는 잡담·출처·계량 안내는 메모에 그대로 보존해요. 사진 글자는 필요할 때만 무료 OCR(Tesseract.js)을 불러와 읽어요.</p>
       </div>
     </div>
     <label class="fld"><span>제목</span><input id="rfTitle" type="text" maxlength="60" placeholder="예: 10분 원팬 바질 파스타" autocomplete="off"></label>
@@ -3032,13 +3111,12 @@
         <button type="button" class="rt-add" data-act="rf-row-add" data-k="ing">+ 재료 행 추가</button>
       </div>
     </div>
-    <div class="rt-sec">
-      <div class="rt-sec-h"><span>양념</span><em>자주 쓰는 양념 탭해서 바로 추가</em></div>
+    <div class="rt-sec" id="rfSubSec">
+      <div class="rt-sec-h"><span>양념 · 육수 · 소스</span><em>탭으로 나누고 이름은 자유롭게</em></div>
+      <div class="rt-tabs" id="rfSubTabs" role="tablist" aria-label="양념·육수 탭"></div>
+      <div class="rf-preset-box" id="rfPresetBox" hidden></div>
       <div class="rt-chips" id="rfSauceChips"></div>
-      <div class="rt-box">
-        <div id="rfSauceTable"></div>
-        <button type="button" class="rt-add" data-act="rf-row-add" data-k="sauce">+ 양념 행 추가</button>
-      </div>
+      <div class="rt-subpanels" id="rfSubPanels"></div>
     </div>
     <div class="rt-sec">
       <div class="rt-sec-h"><span>조리 순서 · 시간</span><em>단계별 시간(선택)</em></div>
@@ -4495,7 +4573,7 @@
   var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym', dressroom:'dressing room'};
   /* 드레스룸 시안 B(확정) — 우드 벽면 옷장(왼쪽·가운데) + 우측 창가 화장대·향수 트레이 */
   var DRESS_LAYOUT = 'b';
-  var ASSET_VER = '?v=20261219f';
+  var ASSET_VER = '?v=20261220a';
   function asset(src){
     if(window.__MAZT_FILE__ || String(src).indexOf('data:') === 0) return src;
     return src + ASSET_VER;
@@ -6656,7 +6734,7 @@
      책·LP·영화·문구·설정만 담고, 사진첩이 엉키지 않게 불러오기도 사진은 건드리지 않는다.
      (그림 자체를 들고 온 photo 항목은 그림만 있으면 보이므로 그대로 받는다.) */
   var REC_ALLOW = ['book:', 'lp:', 'movie:', 'quote:', 'folder:', 'photo:', 'meta:', 'mazt:', 'wish:',
-                   'wear:', 'wearwish:', 'outfit:', 'recipe:', 'workout:', 'perfume:', 'board:'];
+                   'wear:', 'wearwish:', 'outfit:', 'recipe_preset:', 'recipe:', 'workout:', 'perfume:', 'board:'];
   var REC_BOX_DEFAULT =
     '<button class="btn" data-act="export-records">내 기록 백업 저장 (.json)</button>' +
     '<button class="btn primary" data-act="import-records">내 기록 불러오기 (.json)</button>';
@@ -6671,7 +6749,7 @@
     return false;
   }
   function recCounts(data){
-    var c = {book:0, lp:0, movie:0, quote:0, wish:0, wear:0, wearwish:0, outfit:0, recipe:0, workout:0, perfume:0};
+    var c = {book:0, lp:0, movie:0, quote:0, wish:0, wear:0, wearwish:0, outfit:0, recipe:0, recipe_preset:0, workout:0, perfume:0};
     Object.keys(data).forEach(function(k){
       var p = k.split(':')[0];
       if(p === 'perfume' && (k === 'perfume:today' || k === 'perfume:seed')) return;
@@ -6690,6 +6768,7 @@
     if(c.wearwish) parts.push('옷 위시 ' + c.wearwish);
     if(c.outfit) parts.push('코디 ' + c.outfit);
     if(c.recipe) parts.push('레시피 ' + c.recipe);
+    if(c.recipe_preset) parts.push('양념 프리셋 ' + c.recipe_preset);
     if(c.workout) parts.push('운동 기록 ' + c.workout);
     if(c.perfume) parts.push('향수장 ' + c.perfume);
     return parts.length ? parts.join(' · ') : '설정만';
@@ -6787,7 +6866,7 @@
       });
       var c = recCounts(data);
       if(!c.book && !c.lp && !c.movie && !c.quote && !c.wish &&
-         !c.wear && !c.wearwish && !c.outfit && !c.recipe && !c.workout &&
+         !c.wear && !c.wearwish && !c.outfit && !c.recipe && !c.recipe_preset && !c.workout &&
          !data['meta:settings'] && !data['mazt:lastFirstTrack']){
         toast('이 파일에 담긴 기록이 없어요');
         return;
@@ -6807,7 +6886,7 @@
         if(k.indexOf('book:') === 0 || k.indexOf('lp:') === 0 || k.indexOf('movie:') === 0 ||
            k.indexOf('quote:') === 0 || k.indexOf('wish:') === 0 ||
            k.indexOf('wear:') === 0 || k.indexOf('wearwish:') === 0 ||
-           k.indexOf('outfit:') === 0 || k.indexOf('recipe:') === 0 ||
+           k.indexOf('outfit:') === 0 || k.indexOf('recipe_preset:') === 0 || k.indexOf('recipe:') === 0 ||
            k.indexOf('workout:') === 0 ||
            k.indexOf('meta:seeded') === 0 || k === 'meta:seed'){
           drop.push(k);
@@ -11636,20 +11715,37 @@
   function recipeSteps(text){
     return String(text || '').split(/\r?\n/).map(stripStepNum).filter(Boolean);
   }
-  /* 새 형식(ingRows/sauceRows/stepRows)과 옛 문자열(ingredients/steps) 레시피를 한 모양으로 읽는다 */
+  /* 양념·육수·소스 그룹(탭) 한 칸을 정규화 — 행은 {name, amt, unit} 모양으로 맞춘다 */
+  function rtNormGroup(g, i){
+    g = g || {};
+    var label = String(g.label == null ? '' : g.label).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 20) || '양념';
+    var rows = (Array.isArray(g.rows) ? g.rows : []).map(rtNormRow).filter(rtRowHas);
+    return {id: String(g.id || ('sg_' + ((i || 0) + 1))), label: label, rows: rows};
+  }
+  /* 새 형식(ingRows/subGroups/stepRows)과 옛 형식(sauceRows·문자열 ingredients/steps) 레시피를 한 모양으로 읽는다.
+     subGroups 가 없는 옛 레시피의 sauceRows 는 [{id:'sg_1', label:'양념', rows:sauceRows}] 로 바꿔 보여 준다. */
   function recipeData(r){
     r = r || {};
-    var ingRows, sauceRows, stepRows;
-    var hasRows = Array.isArray(r.ingRows) || Array.isArray(r.sauceRows);
+    var ingRows, sauceRows, subGroups, stepRows;
+    var hasRows = Array.isArray(r.ingRows) || Array.isArray(r.sauceRows) || Array.isArray(r.subGroups);
     if(hasRows){
       ingRows = (r.ingRows || []).map(rtNormRow).filter(rtRowHas);
       sauceRows = (r.sauceRows || []).map(rtNormRow).filter(rtRowHas);
-      if(!ingRows.length && !sauceRows.length && String(r.ingredients || '').trim()) hasRows = false;
+      subGroups = Array.isArray(r.subGroups) ? r.subGroups.map(rtNormGroup).filter(function(g){ return g.rows.length > 0; }) : [];
+      if(!subGroups.length && sauceRows.length) subGroups = [{id:'sg_1', label:'양념', rows:sauceRows}];
+      if(!ingRows.length && !sauceRows.length && !subGroups.length && String(r.ingredients || '').trim()) hasRows = false;
     }
     if(!hasRows){
       var p = rtParseLegacyIngredients(r.ingredients);
       ingRows = p.ing; sauceRows = p.sauce;
+      subGroups = sauceRows.length ? [{id:'sg_1', label:'양념', rows:sauceRows}] : [];
     }
+    /* 평탄화한 sauceRows 는 옛 화면·검색·내보내기 호환용 — 그룹이 있으면 그 행들을 그대로 모은다 */
+    if(subGroups.length){
+      sauceRows = [];
+      subGroups.forEach(function(g){ g.rows.forEach(function(row){ sauceRows.push(row); }); });
+    }
+    if(!sauceRows) sauceRows = [];
     if(Array.isArray(r.stepRows)){
       stepRows = r.stepRows.map(function(s){
         return {text:stripStepNum(s && s.text), minutes:String((s && s.minutes) || '').replace(/[^0-9]/g, '')};
@@ -11660,7 +11756,7 @@
     } else {
       stepRows = recipeSteps(r.steps).map(function(t){ return {text:t, minutes:''}; });
     }
-    return {ingRows:ingRows, sauceRows:sauceRows, stepRows:stepRows};
+    return {ingRows:ingRows, subGroups:subGroups, sauceRows:sauceRows, stepRows:stepRows};
   }
   function rtRowAmt(row){ return (String(row.amt || '') + String(row.unit || '')).trim(); }
   function rtRowLine(row){
@@ -11689,8 +11785,23 @@
         return '<span class="rc-ing' + (cls ? ' ' + cls : '') + '"><b>' + esc(g.name) + '</b>' + (a ? '<i>' + esc(a) + '</i>' : '') + '</span>';
       }).join('') + (rows.length > max ? '<span class="rc-more">+' + (rows.length - max) + '</span>' : '');
     }
-    var chips = (d.ingRows.length || d.sauceRows.length)
-      ? '<div class="rc-ings">' + chipsHTML(d.ingRows, 8, '') + chipsHTML(d.sauceRows, 8, 'rc-sauce') + '</div>' : '';
+    /* 양념·육수·소스는 그룹별로 이름표 + 액센트 칩 — 길어지면 그룹 안에서 +N, 탭이 많으면 +N탭 */
+    function subChipsHTML(){
+      if(!d.subGroups.length) return '';
+      var multi = d.subGroups.length > 1;
+      var out = d.subGroups.slice(0, 4).map(function(g){
+        var max = multi ? 3 : 8;
+        var inner = g.rows.slice(0, max).map(function(x){
+          var a = rtRowAmt(x);
+          return '<span class="rc-ing rc-sauce"><b>' + esc(x.name) + '</b>' + (a ? '<i>' + esc(a) + '</i>' : '') + '</span>';
+        }).join('') + (g.rows.length > max ? '<span class="rc-more">+' + (g.rows.length - max) + '</span>' : '');
+        return '<span class="rc-gwrap">' + (multi ? '<em class="rc-glabel">' + esc(g.label || '양념') + '</em>' : '') + inner + '</span>';
+      }).join('');
+      if(d.subGroups.length > 4) out += '<span class="rc-glabel rc-gmore">+' + (d.subGroups.length - 4) + '탭</span>';
+      return out;
+    }
+    var chips = (d.ingRows.length || d.subGroups.length)
+      ? '<div class="rc-ings">' + chipsHTML(d.ingRows, d.subGroups.length ? 6 : 8, '') + subChipsHTML() + '</div>' : '';
     return '<article class="rc-card" data-act="recipe-open" data-id="' + esc(r.id) + '">' +
       photo +
       '<div class="rc-body">' +
@@ -11711,6 +11822,7 @@
       var d = recipeData(r);
       var hay = [r.title, r.sub, r.ingredients, r.steps, r.memo,
         d.ingRows.map(function(g){ return g.name; }).join(' '),
+        d.subGroups.map(function(g){ return (g.label || '') + ' ' + g.rows.map(function(x){ return x.name; }).join(' '); }).join(' '),
         d.sauceRows.map(function(g){ return g.name; }).join(' '),
         d.stepRows.map(function(s){ return s.text; }).join(' ')].join(' ').toLowerCase();
       return hay.indexOf(q) >= 0;
@@ -11820,7 +11932,7 @@
     var key = kind + i;
     var on = !!rv.checked[key];
     var amt = rvRowAmt(g, mul);
-    return '<button type="button" class="rv-ing' + (kind === 's' ? ' rv-sauce-row' : '') + (on ? ' on' : '') + '" data-act="rv-check" data-k="' + key + '"' +
+    return '<button type="button" class="rv-ing' + (kind !== 'i' ? ' rv-sauce-row' : '') + (on ? ' on' : '') + '" data-act="rv-check" data-k="' + key + '"' +
       ' aria-pressed="' + (on ? 'true' : 'false') + '">' +
       '<span class="rv-ing-n">' + esc(g.name) + '</span>' +
       (amt ? '<span class="rv-ing-a">' + esc(amt) + '</span>' : '') +
@@ -11849,7 +11961,7 @@
       '<h3 class="rv-title">' + esc(r.title || '레시피') + '</h3>' +
       (r.sub ? '<p class="rv-sub">' + esc(r.sub) + '</p>' : '') +
     '</div></div>';
-    if(d.ingRows.length || d.sauceRows.length){
+    if(d.ingRows.length || d.subGroups.length){
       h += '<div class="rv-serv"><em>인분</em>' + [1,2,3,4].map(function(n){
         return '<button type="button" data-act="rv-serv" data-v="' + n + '" class="' + (n === k ? 'on' : '') + '">' + n + '인분</button>';
       }).join('') + (base > 1 ? '<span class="rv-base">기준 ' + base + '인분</span>' : '') + '</div>';
@@ -11858,10 +11970,11 @@
       h += '<div class="rv-sec-h"><b>재료</b><em>탭하면 준비 체크</em></div>';
       h += '<div class="rv-ings">' + d.ingRows.map(function(g, i){ return rvRowHTML(g, 'i', i, mul); }).join('') + '</div>';
     }
-    if(d.sauceRows.length){
-      h += '<div class="rv-sec-h rv-sec-sauce"><b>양념</b><em>인분 바꾸면 비율 자동 계산</em></div>';
-      h += '<div class="rv-ings">' + d.sauceRows.map(function(g, i){ return rvRowHTML(g, 's', i, mul); }).join('') + '</div>';
-    }
+    d.subGroups.forEach(function(g, gi){
+      if(!g.rows.length) return;
+      h += '<div class="rv-sec-h rv-sec-sauce rv-sub-h"><b>' + esc(g.label || '양념') + '</b><em>탭하면 준비 체크 · 인분 비율 자동</em></div>';
+      h += '<div class="rv-ings rv-sub-ings" data-g="' + esc(g.id) + '">' + g.rows.map(function(row, i){ return rvRowHTML(row, 'g' + gi + '_', i, mul); }).join('') + '</div>';
+    });
     if(d.stepRows.length){
       var anyTime = d.stepRows.some(function(s){ return s.minutes; });
       h += '<div class="rv-sec-h"><b>조리 순서</b>' + (anyTime ? '<em>시간 뱃지를 누르면 타이머</em>' : '') + '</div>';
@@ -12017,14 +12130,14 @@
       ? ' data-raw="' + esc(row.raw) + '" data-raw-n="' + esc(row.name || '') + '" data-raw-a="' + esc(row.amt || '') + '" data-raw-u="' + esc(unit) + '"'
       : '';
     return '<div class="rt-row"' + rawAttrs + '>' +
-      '<input class="rt-name" type="text" maxlength="40" placeholder="' + (isSauce ? '양념명' : '재료명') + '" aria-label="' + (isSauce ? '양념명' : '재료명') + '" value="' + esc(row.name || '') + '">' +
+      '<input class="rt-name" type="text" maxlength="40" placeholder="' + (isSauce ? '이름' : '재료명') + '" aria-label="' + (isSauce ? '이름' : '재료명') + '" value="' + esc(row.name || '') + '">' +
       '<input class="rt-amt" type="text" inputmode="decimal" maxlength="8" placeholder="분량" aria-label="분량" value="' + esc(row.amt || '') + '">' +
       '<span class="rt-usel"><select class="rt-unit" aria-label="단위">' + rtUnitOptionsHTML(units, unit) + '</select></span>' +
       '<button type="button" class="rt-x" data-act="rf-row-del" aria-label="이 행 지우기">×</button>' +
     '</div>';
   }
   function rtTableEl(kind){
-    return $(kind === 'ing' ? '#rfIngTable' : kind === 'sauce' ? '#rfSauceTable' : '#rfStepTable');
+    return $(kind === 'ing' ? '#rfIngTable' : '#rfStepTable');
   }
   function rtGrow(ta){
     if(!ta) return;
@@ -12041,12 +12154,13 @@
     });
   }
   function rfPaintTable(kind, list){
+    if(kind !== 'ing' && kind !== 'step') return;
     var box = rtTableEl(kind);
     if(!box) return;
-    if(!list || !list.length) list = [kind === 'step' ? {text:'', minutes:''} : (kind === 'sauce' ? {name:'', amt:'', unit:'T'} : {name:'', amt:'', unit:''})];
+    if(!list || !list.length) list = [kind === 'step' ? {text:'', minutes:''} : {name:'', amt:'', unit:''}];
     var h = kind === 'step'
       ? '<div class="rt-head rt-step-head"><span>#</span><span>조리 내용</span><span>시간</span><span></span></div>'
-      : '<div class="rt-head"><span>' + (kind === 'sauce' ? '양념명' : '재료명') + '</span><span>분량</span><span>단위</span><span></span></div>';
+      : '<div class="rt-head"><span>재료명</span><span>분량</span><span>단위</span><span></span></div>';
     h += list.map(function(row){ return rtRowHTML(kind, row); }).join('');
     box.innerHTML = h;
     if(kind === 'step') rfRenumber();
@@ -12059,8 +12173,175 @@
       return '<button type="button" class="rt-chip" data-act="rf-chip" data-n="' + esc(c.n) + '" data-u="' + esc(c.u) + '">+ ' + esc(c.n) + '</button>';
     }).join('');
   }
-  function rfAppendRow(kind, row){
-    var box = rtTableEl(kind);
+
+  /* ---- 양념·육수·소스 사용자 설정 탭(다중 그룹) ----
+     그룹 이름·순서는 rfSub.groups, 행은 탭 패널(.rt-subpanel) 안의 표(.rt-sub-table)에 산다.
+     옛 레시피의 단일 sauceRows 는 recipeData 가 [{id:'sg_1', label:'양념', rows}] 로 바꿔 준다. */
+  var RT_SUB_QUICK = ['양념', '육수', '양념1', '양념2', '소스'];
+  var RECIPE_PRESET_STORE = 'recipe_preset:';
+  var rfSub = {groups: [], active: ''};
+
+  function rfSubPanelEl(id){
+    if(!id) return null;
+    var box = $('#rfSubPanels');
+    if(!box) return null;
+    var list = $$('.rt-subpanel', box);
+    for(var i = 0; i < list.length; i++){
+      if(list[i].getAttribute('data-g') === id) return list[i];
+    }
+    return null;
+  }
+  function rfSubTableOf(id){
+    var p = rfSubPanelEl(id);
+    return p ? p.querySelector('.rt-sub-table') : null;
+  }
+  function rfSubGroup(id){
+    for(var i = 0; i < rfSub.groups.length; i++){
+      if(rfSub.groups[i].id === id) return rfSub.groups[i];
+    }
+    return null;
+  }
+  function rfSubPanelHTML(g, active){
+    var rows = (g.rows && g.rows.length) ? g.rows : [{name:'', amt:'', unit:'T'}];
+    var label = g.label || '양념';
+    return '<div class="rt-subpanel" data-g="' + esc(g.id) + '" role="tabpanel"' + (active ? '' : ' hidden') + '>' +
+      '<div class="rt-subhead">' +
+        '<div class="rt-grow"><em>탭 이름</em>' +
+          '<input class="rt-glabel" type="text" maxlength="20" placeholder="예: 닭가슴살 양념" aria-label="탭 이름" value="' + esc(label) + '">' +
+        '</div>' +
+        '<div class="rt-gq" aria-label="탭 이름 추천">' +
+          RT_SUB_QUICK.map(function(q){
+            return '<button type="button" class="rt-gq-btn' + (q === label ? ' on' : '') + '" data-act="rf-glabel-set" data-v="' + esc(q) + '">' + esc(q) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="rt-gacts">' +
+          '<button type="button" class="rt-gact" data-act="rf-preset-save">프리셋으로 저장</button>' +
+          '<button type="button" class="rt-gact" data-act="rf-preset-load">불러오기</button>' +
+          '<button type="button" class="rt-gact rt-gact-del" data-act="rf-tab-del">탭 삭제</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rt-box">' +
+        '<div class="rt-sub-table">' +
+          '<div class="rt-head"><span>이름</span><span>분량</span><span>단위</span><span></span></div>' +
+          rows.map(function(row){ return rtRowHTML('sauce', row); }).join('') +
+        '</div>' +
+        '<button type="button" class="rt-add" data-act="rf-row-add" data-k="sauce">+ 행 추가</button>' +
+      '</div>' +
+    '</div>';
+  }
+  function rfSubRowCount(id){
+    var box = rfSubTableOf(id);
+    if(!box) return 0;
+    var n = 0;
+    $$('.rt-row', box).forEach(function(r){
+      var nm = r.querySelector('.rt-name');
+      if(nm && nm.value.trim()) n++;
+    });
+    return n;
+  }
+  function rfPaintSubTabs(){
+    var box = $('#rfSubTabs');
+    if(!box) return;
+    var h = '';
+    rfSub.groups.forEach(function(g){
+      var on = g.id === rfSub.active;
+      var n = rfSubRowCount(g.id);
+      h += '<button type="button" class="rt-tab' + (on ? ' on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-act="rf-tab" data-g="' + esc(g.id) + '">' +
+        '<span>' + esc(g.label || '양념') + '</span>' + (n ? '<b>' + n + '</b>' : '') + '</button>';
+    });
+    h += '<button type="button" class="rt-tab-add" data-act="rf-tab-add" aria-label="새 탭 추가">+ 탭 추가</button>';
+    box.innerHTML = h;
+  }
+  function rfSubInit(groups){
+    var list = (groups && groups.length) ? groups : [{id:'sg_1', label:'양념', rows:[{name:'', amt:'', unit:'T'}]}];
+    var seen = {};
+    rfSub.groups = list.map(function(g, i){
+      var id = String((g && g.id) || ('sg_' + (i + 1)));
+      while(seen[id]) id = uid('sg_');
+      seen[id] = 1;
+      var label = String((g && g.label == null) ? '' : (g.label || '')).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 20) || '양념';
+      return {id: id, label: label, rows: (g && g.rows) || []};
+    });
+    rfSub.active = rfSub.groups[0].id;
+    var box = $('#rfSubPanels');
+    if(box) box.innerHTML = rfSub.groups.map(function(g, i){ return rfSubPanelHTML(g, i === 0); }).join('');
+    rfPaintSubTabs();
+    rfPresetClose();
+  }
+  function rfSubShow(id){
+    if(!rfSubGroup(id)) id = rfSub.groups[0] ? rfSub.groups[0].id : '';
+    rfSub.active = id;
+    $$('#rfSubPanels .rt-subpanel').forEach(function(p){
+      p.hidden = p.getAttribute('data-g') !== rfSub.active;
+    });
+  }
+  function rfTabSelect(id){
+    if(!rfSubGroup(id)) return;
+    rfSubShow(id);
+    rfPaintSubTabs();
+    rfPresetClose();
+    try{ var tb = $('#rfSubTabs .rt-tab.on'); if(tb) tb.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(e){}
+  }
+  function rfSubNextLabel(){
+    var used = {};
+    rfSub.groups.forEach(function(g){ used[g.label] = 1; });
+    if(!used['양념']) return '양념';
+    for(var n = 1; n < 99; n++){ if(!used['양념' + n]) return '양념' + n; }
+    return '양념' + (rfSub.groups.length + 1);
+  }
+  function rfTabAdd(label, silent){
+    var g = {id: uid('sg_'), label: label || rfSubNextLabel(), rows: [{name:'', amt:'', unit:'T'}]};
+    rfSub.groups.push(g);
+    var box = $('#rfSubPanels');
+    if(box){
+      var wrap = document.createElement('div');
+      wrap.innerHTML = rfSubPanelHTML(g, false);
+      box.appendChild(wrap.firstElementChild);
+    }
+    rfSubShow(g.id);
+    rfPaintSubTabs();
+    rfPresetClose();
+    if(!silent) toast('새 탭 ‘' + g.label + '’을 추가했어요');
+    try{ var tb = $('#rfSubTabs .rt-tab.on'); if(tb) tb.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(e){}
+    var p = rfSubPanelEl(g.id);
+    if(p){ try{ var f = p.querySelector('.rt-name'); if(f) f.focus({preventScroll:true}); }catch(e){} }
+    return g;
+  }
+  function rfActivePanel(){
+    var p = rfSubPanelEl(rfSub.active);
+    if(p) return p;
+    rfTabAdd('양념', true);
+    return rfSubPanelEl(rfSub.active);
+  }
+  function rfSetGroupLabel(id, label){
+    var g = rfSubGroup(id);
+    if(!g) return;
+    label = String(label == null ? '' : label).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 20) || '양념';
+    g.label = label;
+    var p = rfSubPanelEl(id);
+    if(p){
+      var inp = p.querySelector('.rt-glabel');
+      if(inp && inp.value !== label) inp.value = label;
+      $$('.rt-gq-btn', p).forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === label); });
+    }
+    rfPaintSubTabs();
+  }
+  function rfTabDel(){
+    var id = rfSub.active;
+    var g = rfSubGroup(id);
+    if(!g) return;
+    var idx = rfSub.groups.indexOf(g);
+    rfSub.groups.splice(idx, 1);
+    var p = rfSubPanelEl(id);
+    if(p && p.parentNode) p.parentNode.removeChild(p);
+    var next = rfSub.groups[idx] || rfSub.groups[idx - 1] || rfSub.groups[0] || null;
+    rfSubShow(next ? next.id : '');
+    rfPaintSubTabs();
+    rfPresetClose();
+    toast('‘' + g.label + '’ 탭을 지웠어요');
+  }
+  function rfAppendRow(kind, row, boxEl){
+    var box = boxEl || rtTableEl(kind);
     if(!box) return null;
     var wrap = document.createElement('div');
     wrap.innerHTML = rtRowHTML(kind, row || {});
@@ -12070,8 +12351,21 @@
     return el;
   }
   function rfAddRow(kind){
-    if(kind !== 'ing' && kind !== 'sauce' && kind !== 'step') return;
-    var el = rfAppendRow(kind, kind === 'sauce' ? {name:'', amt:'', unit:'T'} : (kind === 'step' ? {text:'', minutes:''} : {name:'', amt:'', unit:''}));
+    if(kind === 'sauce'){
+      var panel = rfActivePanel();
+      if(!panel) return;
+      var tbl = panel.querySelector('.rt-sub-table');
+      if(!tbl) return;
+      var sc = rfAppendRow('sauce', {name:'', amt:'', unit:'T'}, tbl);
+      if(!sc) return;
+      rfPaintSubTabs();
+      var sf = sc.querySelector('input');
+      if(sf){ try{ sf.focus(); }catch(e){} }
+      try{ sc.scrollIntoView({block:'nearest'}); }catch(e){}
+      return;
+    }
+    if(kind !== 'ing' && kind !== 'step') return;
+    var el = rfAppendRow(kind, kind === 'step' ? {text:'', minutes:''} : {name:'', amt:'', unit:''});
     if(!el) return;
     var f = el.querySelector('input, textarea');
     if(f){ try{ f.focus(); }catch(e){} }
@@ -12084,10 +12378,14 @@
     var box = row.parentNode;
     box.removeChild(row);
     if(box.id === 'rfStepTable') rfRenumber();
+    if(box.classList && box.classList.contains('rt-sub-table')) rfPaintSubTabs();
   }
   function rfChipAdd(name, unit){
-    var box = $('#rfSauceTable');
-    if(!box || !name) return;
+    if(!name) return;
+    var panel = rfActivePanel();
+    if(!panel) return;
+    var box = panel.querySelector('.rt-sub-table');
+    if(!box) return;
     var rows = $$('.rt-row', box);
     var found = null, blank = null;
     rows.forEach(function(r){
@@ -12100,7 +12398,7 @@
     if(found){
       var ti = found.querySelector('.rt-name');
       try{ found.scrollIntoView({block:'nearest'}); ti.focus(); ti.select(); }catch(e){}
-      toast('‘' + name + '’ 양념이 이미 있어요 — 그 행으로 이동했어요');
+      toast('‘' + name + '’은(는) 이 탭에 이미 있어요 — 그 행으로 이동했어요');
       return;
     }
     var el = null;
@@ -12110,9 +12408,10 @@
       var sel = el.querySelector('.rt-unit');
       if(sel){ sel.value = unit; if(sel.value !== unit){ /* 목록에 없는 단위면 직접입력 칸으로 */ } }
     } else {
-      el = rfAppendRow('sauce', {name:name, amt:'', unit:unit});
+      el = rfAppendRow('sauce', {name:name, amt:'', unit:unit}, box);
     }
     if(!el) return;
+    rfPaintSubTabs();
     try{ el.scrollIntoView({block:'nearest'}); }catch(e){}
     var amtI = el.querySelector('.rt-amt');
     if(amtI){ try{ amtI.focus(); amtI.select(); }catch(e){} }
@@ -12131,12 +12430,11 @@
     if(d.raw && out.name === (d.rawN || '') && out.amt === (d.rawA || '') && out.unit === (d.rawU || '')) out.raw = d.raw;
     return out;
   }
-  function rfReadRows(kind){
-    var box = rtTableEl(kind);
-    if(!box) return [];
+  function rfReadRowsIn(box, isStep){
     var out = [];
+    if(!box) return out;
     $$('.rt-row', box).forEach(function(r){
-      if(kind === 'step'){
+      if(isStep){
         var ta = r.querySelector('.rt-step'), mi = r.querySelector('.rt-min');
         var txt = stripStepNum(ta ? ta.value : '');
         var m = String(mi ? mi.value : '').replace(/[^0-9]/g, '');
@@ -12148,8 +12446,156 @@
     });
     return out;
   }
+  function rfReadRows(kind){
+    if(kind === 'step') return rfReadRowsIn($('#rfStepTable'), true);
+    if(kind === 'ing') return rfReadRowsIn($('#rfIngTable'), false);
+    if(kind === 'sauce') return rfReadRowsIn(rfSubTableOf(rfSub.active), false);
+    return [];
+  }
+  function rfReadSubGroups(){
+    var out = [];
+    rfSub.groups.forEach(function(g){
+      var rows = rfReadRowsIn(rfSubTableOf(g.id), false);
+      out.push({id: g.id, label: String(g.label || '').trim() || '양념', rows: rows});
+    });
+    return out;
+  }
   function rfTableHasContent(kind){
+    if(kind === 'sauce'){
+      return rfSub.groups.some(function(g){ return rfReadRowsIn(rfSubTableOf(g.id), false).length > 0; });
+    }
     return rfReadRows(kind).length > 0;
+  }
+
+  /* ---- 양념 프리셋 & 다른 레시피 그룹 불러오기 (localStorage recipe_preset:*) ---- */
+  function recipePresets(){ return storeList(RECIPE_PRESET_STORE); }
+  function rfPresetClose(){
+    var b = $('#rfPresetBox');
+    if(b){ b.hidden = true; b.innerHTML = ''; }
+  }
+  function rfPresetPreview(rows){
+    return rows.slice(0, 4).map(function(r){
+      var a = rtRowAmt(r);
+      return r.name + (a ? ' ' + a : '');
+    }).join(' · ') + (rows.length > 4 ? ' …' : '');
+  }
+  function rfPresetPaint(){
+    var box = $('#rfPresetBox');
+    if(!box) return;
+    var presets = recipePresets();
+    var groups = [];
+    var curId = state.recipeId || '';
+    recipes().forEach(function(r){
+      if(curId && r.id === curId) return;
+      var d = recipeData(r);
+      d.subGroups.forEach(function(g, gi){
+        if(g.rows.length) groups.push({rid:r.id, gi:gi, title:r.title || '레시피', g:g});
+      });
+    });
+    var rowsHtml = '';
+    presets.forEach(function(p){
+      var rows = (p.rows || []).map(rtNormRow).filter(rtRowHas);
+      if(!rows.length) return;
+      rowsHtml += '<div class="rf-preset-row">' +
+        '<button type="button" class="rf-preset-main" data-act="rf-preset-pick" data-src="preset" data-id="' + esc(p.id) + '">' +
+          '<span class="rf-preset-l"><b>' + esc(p.label || '양념') + '</b><em>프리셋 · ' + rows.length + '행 · ' + esc(rfPresetPreview(rows)) + '</em></span>' +
+          '<span class="rf-preset-go">넣기</span>' +
+        '</button>' +
+        '<button type="button" class="rf-preset-del" data-act="rf-preset-del" data-id="' + esc(p.id) + '" aria-label="프리셋 지우기">×</button>' +
+      '</div>';
+    });
+    groups.forEach(function(it){
+      rowsHtml += '<div class="rf-preset-row">' +
+        '<button type="button" class="rf-preset-main" data-act="rf-preset-pick" data-src="group" data-rid="' + esc(it.rid) + '" data-gi="' + it.gi + '">' +
+          '<span class="rf-preset-l"><b>' + esc(it.g.label || '양념') + '</b><em>' + esc(it.title) + ' · ' + it.g.rows.length + '행 · ' + esc(rfPresetPreview(it.g.rows)) + '</em></span>' +
+          '<span class="rf-preset-go">넣기</span>' +
+        '</button>' +
+      '</div>';
+    });
+    if(!rowsHtml) rowsHtml = '<p class="rf-preset-empty">아직 저장된 프리셋이나 다른 레시피의 양념 탭이 없어요.<br>탭에서 ‘프리셋으로 저장’을 누르면 여기에 모여요.</p>';
+    box.innerHTML = '<div class="rf-preset-h"><b>불러올 양념 · 육수</b><button type="button" data-act="rf-preset-close">닫기</button></div>' +
+      '<p class="rf-preset-sub">저장해 둔 프리셋이나 다른 레시피의 양념·육수 탭을 이 레시피의 새 탭으로 넣어요.</p>' +
+      '<div class="rf-preset-list">' + rowsHtml + '</div>';
+    box.hidden = false;
+    try{ box.scrollIntoView({block:'nearest'}); }catch(e){}
+  }
+  function rfPresetToggle(){
+    var box = $('#rfPresetBox');
+    if(!box) return;
+    if(!box.hidden){ rfPresetClose(); return; }
+    rfPresetPaint();
+  }
+  function rfPresetSave(){
+    var panel = rfActivePanel();
+    if(!panel) return;
+    var g = rfSubGroup(rfSub.active);
+    if(!g) return;
+    var label = String(g.label || '양념').trim() || '양념';
+    var rows = rfReadRowsIn(panel.querySelector('.rt-sub-table'), false);
+    if(!rows.length){ toast('저장할 행이 없어요 — 양념을 먼저 적어 주세요'); return; }
+    var exist = recipePresets().filter(function(p){ return String(p.label || '') === label; })[0] || null;
+    function doSave(){
+      var p = exist ? JSON.parse(JSON.stringify(exist)) : {id: uid('rp_'), createdAt: nowISO()};
+      p.id = p.id || uid('rp_');
+      p.label = label;
+      p.rows = rows;
+      p.updatedAt = nowISO();
+      if(!lsSet(RECIPE_PRESET_STORE + p.id, JSON.stringify(p))){ toast('저장 공간이 모자라요'); return; }
+      toast('‘' + label + '’을(를) 프리셋으로 저장했어요');
+      var box = $('#rfPresetBox');
+      if(box && !box.hidden) rfPresetPaint();
+    }
+    if(exist) askDialog('‘' + label + '’ 프리셋이 이미 있어요.\n지금 탭 내용으로 바꿀까요?', '바꾸기', doSave);
+    else doSave();
+  }
+  function rfPresetPick(src, id, rid, gi){
+    var label = '양념', rows = [];
+    if(src === 'preset'){
+      var p = parseJSON(lsGet(RECIPE_PRESET_STORE + id));
+      if(!p) return;
+      label = String(p.label || '양념').trim() || '양념';
+      rows = (p.rows || []).map(rtNormRow).filter(rtRowHas);
+    } else {
+      var r = getRecipe(rid);
+      if(!r) return;
+      var d = recipeData(r);
+      var g = d.subGroups[Number(gi) || 0];
+      if(!g) return;
+      label = g.label || '양념';
+      rows = g.rows || [];
+    }
+    if(!rows.length){ toast('담긴 행이 없어요'); return; }
+    /* 같은 이름 탭이 이미 있으면 ‘양념 2’처럼 번호를 붙인다 */
+    var used = {};
+    rfSub.groups.forEach(function(x){ used[x.label] = 1; });
+    if(used[label]){
+      var base = label, n = 2;
+      while(used[base + ' ' + n]) n++;
+      label = base + ' ' + n;
+    }
+    var g2 = {id: uid('sg_'), label: label.slice(0, 20), rows: rows};
+    rfSub.groups.push(g2);
+    var box = $('#rfSubPanels');
+    if(box){
+      var wrap = document.createElement('div');
+      wrap.innerHTML = rfSubPanelHTML(g2, false);
+      box.appendChild(wrap.firstElementChild);
+    }
+    rfSubShow(g2.id);
+    rfPaintSubTabs();
+    rfPresetClose();
+    toast('‘' + g2.label + '’ 탭을 불러왔어요 · ' + rows.length + '행');
+  }
+  function rfPresetDel(id){
+    if(!id) return;
+    var p = parseJSON(lsGet(RECIPE_PRESET_STORE + id));
+    if(!p) return;
+    askDialog('‘' + (p.label || '양념') + '’ 프리셋을 지울까요?', '지우기', function(){
+      lsDel(RECIPE_PRESET_STORE + id);
+      toast('프리셋을 지웠어요');
+      var box = $('#rfPresetBox');
+      if(box && !box.hidden) rfPresetPaint();
+    });
   }
   /* ---- 척척박사 정리 — 양식 없는 줄글·유튜브 설명란·카톡 메모를 표로 나눈다 ---- */
   var RT_SMART_SAUCE_RE = /(간장|고추장|된장|초장|쌈장|춘장|두반장|고춧가루|고추가루|설탕|올리고당|물엿|꿀|조청|다진\s?마늘|참기름|들기름|식용유|카놀라유|포도씨유|올리브\s?유|올리브\s?오일|버터|마가린|굴소스|식초|소금|천일염|후추|후춧가루|맛술|미림|청주|케첩|마요네즈|머스타드|겨자|스리라차|액젓|피시소스|조미료|다시다|미원|소스|양념|타임|월계수|오레가노|로즈마리|바질|파슬리|계피)/;
@@ -12190,21 +12636,36 @@
     return out.filter(Boolean);
   }
   function rtSmartHeader(line){
-    var t = String(line || '');
+    var orig = String(line || '');
+    var t = orig;
     t = t.replace(/^[\sㅡ\-–—=_~*•·▶▷●○■□✔✅☑️\[\]【】<>]+/, '').replace(/[\sㅡ\-–—=_~*•·\]】>]+$/, '').trim();
     if(!t || t.length > 24 || /#/.test(t)) return null;
     var m = /^([^:：]{1,14})\s*[:：]\s*(.*)$/.exec(t);
-    var key = m ? m[1] : t;
+    var rawKey = (m ? m[1] : t).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
     var rest = m ? m[2].trim() : '';
-    key = key.replace(/\([^)]*\)/g, '').replace(/\d+\s*인\s*분(?:분량)?/g, '').replace(/\s+/g, '');
+    var key = rawKey.replace(/\([^)]*\)/g, '').replace(/\d+\s*인\s*분(?:분량)?/g, '').replace(/\s+/g, '');
+    if(!key) return null;
     var kind = '';
     if(/^(계량|계량법|계량컵|측정|메모|참고|팁|tip|주의|주의사항|포인트|출처|원본|링크|소개|설명)$/i.test(key)) kind = 'memo';
-    else if(/^(양념장?|소스|조미료|양념및소스|양념과소스|부재료|양념분량)$/.test(key)) kind = 'sauce';
     else if(/^(재료|주재료|재료준비|재료및양념|재료와양념|재료·양념|재료\+양념|재료및소스|재료모음|재료분량)$/.test(key)) kind = 'ing';
     else if(/^(조리법|조리순서|조리과정|만드는법|만드는방법|만들기|레시피|조리방법|조리단계|과정|방법|요리과정|순서)$/.test(key)) kind = 'step';
     else if(/^(시간|조리시간|총시간|인분|소요시간)$/.test(key)) kind = 'meta';
-    if(!kind) return null;
-    return {kind:kind, rest:rest};
+    else if(/^(양념장?|소스|조미료|양념및소스|양념과소스|부재료|양념분량)$/.test(key)){
+      /* 양념 · 소스 같은 기본 소제목도 그 이름의 그룹 탭이 된다 */
+      return {kind:'group', label:(/소스/.test(key) && !/양념/.test(key)) ? '소스' : '양념', rest:rest};
+    }
+    if(kind) return {kind:kind, rest:rest};
+    /* [육수] · [양념1] · [닭가슴살 양념] · [드레싱] 같은 자유 소제목 — 그 이름의 새 탭이 된다 */
+    var bracketed = /^\s*[\[【<]/.test(orig) && /[\]】>]\s*$/.test(orig.trim());
+    var groupish = /(양념|육수|소스|드레싱|국물|초장|쌈장|잣국물|절임|밑간)/.test(rawKey);
+    if(rawKey.length <= 20 && groupish &&
+       !/(레시피|recipe|제목)/i.test(rawKey) &&
+       !/\d+\s*(g|kg|ml|L|개|대|쪽|알|모|줌|컵|T|t|스푼|분|인분)$/i.test(rawKey) &&
+       (bracketed || !!m)){
+      return {kind:'group', label: rawKey, rest: rest};
+    }
+    if(!m && !bracketed && /^(양념|육수|소스|드레싱)\d{0,2}$/.test(rawKey)) return {kind:'group', label: rawKey, rest: ''};
+    return null;
   }
   function rtSmartTitle(line){
     var t = String(line || '').trim();
@@ -12276,7 +12737,17 @@
     if(parts.length > 1 && parts.every(function(p){ return p.length <= 18 && !RT_SMART_STEP_RE.test(p); })) return true;
     return false;
   }
-  function rtSmartAddIngLine(line, section, res){
+  /* 줄글에서 양념/육수/소스 그룹을 만든다 — 같은 이름이 또 나오면 그 그룹으로 합친다 */
+  function rtSmartSubGroup(res, label){
+    label = String(label || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 20) || '양념';
+    for(var i = 0; i < res.subGroups.length; i++){
+      if(res.subGroups[i].label === label) return res.subGroups[i];
+    }
+    var g = {id: 'sg_' + (res.subGroups.length + 1), label: label, rows: []};
+    res.subGroups.push(g);
+    return g;
+  }
+  function rtSmartAddIngLine(line, section, res, group){
     var t = rtSmartStripBullet(line);
     var parts = rtSmartSplitTop(t);
     var n = 0;
@@ -12287,8 +12758,13 @@
       var row = rtParseIngLine(item);
       if(!row) return;
       if(!row.name) row.name = item;
-      if(section === 'sauce' || RT_SMART_SAUCE_RE.test(row.name)) res.sauceRows.push(row);
-      else res.ingRows.push(row);
+      if(group){
+        group.rows.push(row);
+      } else if(section === 'group' || section === 'sauce' || RT_SMART_SAUCE_RE.test(row.name)){
+        rtSmartSubGroup(res, '양념').rows.push(row);
+      } else {
+        res.ingRows.push(row);
+      }
       n++;
     });
     return n;
@@ -12315,12 +12791,12 @@
     res.stepRows.push(st);
     return st;
   }
-  /* 줄글을 {title, sub, minutes, serv, ingRows, sauceRows, stepRows, memo} 로 분해한다.
+  /* 줄글을 {title, sub, minutes, serv, ingRows, subGroups, sauceRows, stepRows, memo} 로 분해한다.
      어떤 줄도 버리지 않는다 — 표에 못 넣는 줄은 전부 memo 로 간다. */
   function smartParseRecipe(raw){
     var text = String(raw || '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ');
     var lines = text.split('\n');
-    var res = {title:'', sub:'', minutes:'', serv:'', ingRows:[], sauceRows:[], stepRows:[], memoLines:[]};
+    var res = {title:'', sub:'', minutes:'', serv:'', ingRows:[], subGroups:[], sauceRows:[], stepRows:[], memoLines:[]};
     var metaAll = rtSmartMetaCandidates(text.replace(/\n+/g, ' '));
     res.minutes = metaAll.minutes;
     res.serv = metaAll.serv;
@@ -12369,8 +12845,66 @@
       if(deco || cleanTitle.length <= 40){ res.title = cleanTitle; titleIdx = li; break; }
     }
 
-    var section = '';      /* '', 'ing', 'sauce', 'step', 'memo' */
+    /* ㅡ 구분선으로 덩어리가 나뉜 글(초계국수 등) — 소제목이 없는 덩어리는 대부분이 양념·육수면
+       그 이름의 그룹 탭으로, 재료면 재료로 통째로 보낸다. */
+    var blockRole = {};
+    (function(){
+      var hasSep = false;
+      for(var si = 0; si < lines.length; si++){
+        var sl = rtSmartCleanLine(lines[si]);
+        if(sl && rtSmartIsSep(sl)){ hasSep = true; break; }
+      }
+      if(!hasSep) return;
+      var blocks = [], cur = null;
+      for(var bi = 0; bi < lines.length; bi++){
+        var cl = rtSmartCleanLine(lines[bi]);
+        if(!cl || rtSmartIsSep(cl)){
+          if(cur){ blocks.push(cur); cur = null; }
+          continue;
+        }
+        if(!cur) cur = {idx: []};
+        cur.idx.push(bi);
+      }
+      if(cur) blocks.push(cur);
+      var cand = [];
+      blocks.forEach(function(b){
+        var hasHeader = false, ingCount = 0, sauceCount = 0, stepCount = 0, memoCount = 0;
+        b.idx.forEach(function(li){
+          if(li === titleIdx) return;
+          var ln = rtSmartCleanLine(lines[li]);
+          if(rtSmartHeader(ln)){ hasHeader = true; return; }
+          if(rtSmartStepStart(ln) || (RT_SMART_STEP_RE.test(ln) && !rtSmartIngLike(ln))){ stepCount++; return; }
+          if(rtSmartIsUnitEquality(ln) || rtSmartChatter(ln) || rtSmartNarrative(ln)){ memoCount++; return; }
+          if(rtSmartIngLike(ln)){
+            ingCount++;
+            var r0 = rtParseIngLine(rtSmartStripBullet(ln));
+            if((r0 && r0.name && RT_SMART_SAUCE_RE.test(r0.name)) || RT_SMART_SAUCE_RE.test(ln)) sauceCount++;
+          } else memoCount++;
+        });
+        if(hasHeader || stepCount > 0 || ingCount < 1 || memoCount > ingCount) return;
+        cand.push({b: b, ing: ingCount, sauce: sauceCount});
+      });
+      var gCount = 0;
+      cand.forEach(function(c){ if(c.sauce * 2 >= c.ing) gCount++; });
+      var plainN = 0;
+      cand.forEach(function(c){
+        if(c.sauce * 2 >= c.ing){
+          var txt = c.b.idx.map(function(li){ return rtSmartCleanLine(lines[li]); }).join(' ');
+          var label = '';
+          if(/육수/.test(txt)) label = '육수';
+          else if(/드레싱/.test(txt)) label = '드레싱';
+          else if(/소스/.test(txt)) label = '소스';
+          if(!label){ plainN++; label = gCount > 1 ? ('양념' + plainN) : '양념'; }
+          c.b.idx.forEach(function(li){ blockRole[li] = {kind: 'group', label: label}; });
+        } else {
+          c.b.idx.forEach(function(li){ blockRole[li] = {kind: 'ing'}; });
+        }
+      });
+    })();
+
+    var section = '';      /* '', 'ing', 'group', 'step', 'memo' */
     var stepNumbered = false;
+    var curGroup = null;
 
     for(var i = 0; i < lines.length; i++){
       if(i === titleIdx) continue;
@@ -12378,6 +12912,20 @@
       if(!line){ if(section === 'memo') section = ''; continue; }
       if(rtSmartIsSep(line)) continue;
       if(forceMemo[i] && !rtSmartHeader(line) && !rtSmartStepStart(line)){ res.memoLines.push(line); continue; }
+
+      /* ㅡ 구분선 덩어리 — 그 덩어리 성격에 맞는 탭·재료로 통째로 담는다 */
+      if(blockRole[i]){
+        var br = blockRole[i];
+        if(br.kind === 'group'){
+          section = 'group';
+          curGroup = rtSmartSubGroup(res, br.label);
+          rtSmartAddIngLine(line, 'group', res, curGroup);
+        } else {
+          section = 'ing'; curGroup = null;
+          rtSmartAddIngLine(line, 'ing', res);
+        }
+        continue;
+      }
 
       /* "제목: ..." / "소개: ..." / "출처: ..." 같은 라벨 줄 */
       var lab = /^(제목|한\s?줄\s?소개|소개|설명|메모|팁|TIP|주의|출처|원본|링크|영상)\s*[:：]\s*(.*)$/i.exec(line);
@@ -12400,8 +12948,15 @@
           if(mh.minutes && !res.minutes) res.minutes = mh.minutes;
           if(mh.serv && !res.serv) res.serv = mh.serv;
           if(rtSmartIsMetaOnly(line)) continue;
+        } else if(hdr.kind === 'group'){
+          /* [육수] · [양념1] · [닭가슴살 양념] · [드레싱] — 새 탭(그룹)을 연다 */
+          section = 'group';
+          curGroup = rtSmartSubGroup(res, hdr.label || '양념');
+          if(hdr.rest) line = hdr.rest;
+          else continue;
         } else {
           section = hdr.kind;
+          curGroup = null;
           if(hdr.kind === 'step') stepNumbered = false;
           if(hdr.kind === 'memo'){ res.memoLines.push(line); continue; }
           if(hdr.rest) line = hdr.rest;
@@ -12414,7 +12969,7 @@
       if(section === 'memo'){
         /* 메모 구역의 '1스푼 = 10ml' 계량 안내는 메모로, 조리 문장이 나오면 조리 순서로 전환 */
         if(!rtSmartIsUnitEquality(line) && (rtSmartStepStart(line) || RT_SMART_STEP_RE.test(line))){
-          section = 'step'; stepNumbered = false;
+          section = 'step'; stepNumbered = false; curGroup = null;
         } else { res.memoLines.push(line); continue; }
       }
 
@@ -12424,9 +12979,9 @@
         continue;
       }
 
-      if(section === 'ing' || section === 'sauce'){
+      if(section === 'group'){
         if(rtSmartStepStart(line) && RT_SMART_STEP_RE.test(line) && !rtSmartIngLike(line)){
-          section = 'step'; stepNumbered = true;
+          section = 'step'; stepNumbered = true; curGroup = null;
           rtSmartAddStep(line, res, false);
           continue;
         }
@@ -12434,11 +12989,30 @@
           res.memoLines.push(line); continue;
         }
         if(RT_SMART_STEP_RE.test(line) && !rtSmartIngLike(line) && line.length > 24){
-          section = 'step'; stepNumbered = false;
+          section = 'step'; stepNumbered = false; curGroup = null;
           rtSmartAddStep(line, res, false);
           continue;
         }
-        rtSmartAddIngLine(line, section, res);
+        /* 이 탭은 키워드와 상관없이 탭에 적힌 행을 모두 그 탭으로 모은다 (예: 육수의 물·냉면육수) */
+        rtSmartAddIngLine(line, 'group', res, curGroup);
+        continue;
+      }
+
+      if(section === 'ing'){
+        if(rtSmartStepStart(line) && RT_SMART_STEP_RE.test(line) && !rtSmartIngLike(line)){
+          section = 'step'; stepNumbered = true; curGroup = null;
+          rtSmartAddStep(line, res, false);
+          continue;
+        }
+        if(/^[※*☞]/.test(line) || rtSmartIsUnitEquality(line) || /^(참고|주의|팁|메모|tip)\b/i.test(line)){
+          res.memoLines.push(line); continue;
+        }
+        if(RT_SMART_STEP_RE.test(line) && !rtSmartIngLike(line) && line.length > 24){
+          section = 'step'; stepNumbered = false; curGroup = null;
+          rtSmartAddStep(line, res, false);
+          continue;
+        }
+        rtSmartAddIngLine(line, 'ing', res);
         continue;
       }
 
@@ -12465,6 +13039,13 @@
       res.memoLines.push(line);
     }
 
+    res.subGroups = (res.subGroups || []).map(function(g, i){
+      g.id = g.id || ('sg_' + (i + 1));
+      g.rows = g.rows.map(rtNormRow).filter(rtRowHas);
+      return g;
+    }).filter(function(g){ return g.rows.length > 0; });
+    res.sauceRows = [];
+    res.subGroups.forEach(function(g){ g.rows.forEach(function(row){ res.sauceRows.push(row); }); });
     res.memo = res.memoLines.join('\n');
     delete res.memoLines;
     return res;
@@ -12502,25 +13083,37 @@
     var ta = $('#rfSmartText');
     if(ta) ta.value = '';
   }
+  /* 척척박사·링크로 읽은 결과를 표에 꽂는다 — 양념은 subGroups 탭들로 나눠 담는다 */
+  function rfApplyParsedTables(p){
+    var gs = (p.subGroups && p.subGroups.length) ? p.subGroups : ((p.sauceRows && p.sauceRows.length) ? [{id:'sg_1', label:'양념', rows:p.sauceRows}] : []);
+    if(p.ingRows.length || gs.length){
+      rfPaintTable('ing', p.ingRows.length ? p.ingRows : [{name:'', amt:'', unit:''}]);
+      if(!gs.length) gs = [{id:'sg_1', label:'양념', rows:[{name:'', amt:'', unit:'T'}]}];
+      rfSubInit(gs.map(function(g, i){ return {id: g.id || ('sg_' + (i + 1)), label: g.label || '양념', rows: g.rows || []}; }));
+    }
+    if(p.stepRows.length) rfPaintTable('step', p.stepRows);
+  }
   function rfSmartApply(p){
     if(p.title) $('#rfTitle').value = p.title;
     if(p.sub) $('#rfSub').value = p.sub;
     if(p.minutes) $('#rfMin').value = p.minutes;
     if(p.serv){ state.recipeServ = Math.max(1, Math.min(4, Number(p.serv) || 1)); paintRfServ(); }
-    if(p.ingRows.length || p.sauceRows.length){
-      rfPaintTable('ing', p.ingRows.length ? p.ingRows : [{name:'', amt:'', unit:''}]);
-      rfPaintTable('sauce', p.sauceRows.length ? p.sauceRows : [{name:'', amt:'', unit:'T'}]);
-    }
-    if(p.stepRows.length) rfPaintTable('step', p.stepRows);
+    rfApplyParsedTables(p);
     if(p.memo) rfSmartAppendMemo(p.memo);
   }
   function rfSmartParseText(raw, lead){
     var p = smartParseRecipe(raw);
     rfSmartApply(p);
     var msg = lead || '척척박사 정리 완료';
-    var n = p.ingRows.length + p.sauceRows.length + p.stepRows.length;
+    var subN = (p.subGroups || []).reduce(function(a, g){ return a + ((g.rows && g.rows.length) || 0); }, 0);
+    var n = p.ingRows.length + subN + p.stepRows.length;
     if(n || p.memo){
-      msg += ' · 재료 ' + p.ingRows.length + ' · 양념 ' + p.sauceRows.length + ' · 순서 ' + p.stepRows.length +
+      msg += ' · 재료 ' + p.ingRows.length + ' · ';
+      if(p.subGroups && p.subGroups.length){
+        if(p.subGroups.length === 1) msg += (p.subGroups[0].label || '양념') + ' ' + p.subGroups[0].rows.length;
+        else msg += p.subGroups.map(function(g){ return g.label + ' ' + g.rows.length; }).join(' / ');
+      } else msg += '양념 0';
+      msg += ' · 순서 ' + p.stepRows.length +
         (p.memo ? ' · 메모 ' + p.memo.split('\n').length + '줄' : '');
     }
     toast(msg);
@@ -12627,11 +13220,8 @@
         if(srcTxt && !rfTableHasContent('ing') && !rfTableHasContent('sauce') && !rfTableHasContent('step')){
           /* 제목 줄을 먼저 붙여 설명란의 첫 줄(잡담)이 제목으로 빠져 사라지지 않게 한다 */
           var sp = smartParseRecipe((d.title ? d.title + '\n\n' : '') + srcTxt);
-          if(sp.ingRows.length || sp.sauceRows.length){
-            rfPaintTable('ing', sp.ingRows.length ? sp.ingRows : [{name:'', amt:'', unit:''}]);
-            rfPaintTable('sauce', sp.sauceRows.length ? sp.sauceRows : [{name:'', amt:'', unit:'T'}]);
-          }
-          if(sp.stepRows.length) rfPaintTable('step', sp.stepRows);
+          if(sp.ingRows.length || sp.sauceRows.length || (sp.subGroups && sp.subGroups.length)) rfApplyParsedTables(sp);
+          else if(sp.stepRows.length) rfPaintTable('step', sp.stepRows);
           if(sp.memo) rfSmartAppendMemo(sp.memo);
           if(sp.minutes && !$('#rfMin').value) $('#rfMin').value = sp.minutes;
           if(sp.serv){ state.recipeServ = Math.max(1, Math.min(4, Number(sp.serv) || 1)); paintRfServ(); }
@@ -12669,11 +13259,11 @@
     if($('#rfLink')) $('#rfLink').value = '';
     rfSmartReset();
     $('#rfDel').hidden = !r;
-    var d = r ? recipeData(r) : {ingRows:[], sauceRows:[], stepRows:[]};
+    var d = r ? recipeData(r) : {ingRows:[], subGroups:[], stepRows:[]};
     rfPaintChips();
     rfPaintTable('ing', d.ingRows.length ? d.ingRows : [{name:'', amt:'', unit:''}]);
-    rfPaintTable('sauce', d.sauceRows.length ? d.sauceRows : [{name:'', amt:'', unit:'T'}]);
     rfPaintTable('step', d.stepRows.length ? d.stepRows : [{text:'', minutes:''}]);
+    rfSubInit(d.subGroups.length ? d.subGroups : [{id:'sg_1', label:'양념', rows:[{name:'', amt:'', unit:'T'}]}]);
     paintRfServ();
     paintRfMore();
     paintRecipePhoto();
@@ -12701,8 +13291,13 @@
     var photo = state.recipePhoto || '';
     if(!photo && url) photo = url;
     var ingRows = rfReadRows('ing');
-    var sauceRows = rfReadRows('sauce');
     var stepRows = rfReadRows('step');
+    /* 양념·육수·소스 탭 — 행이 있는 탭만 저장한다 */
+    var subGroups = rfReadSubGroups().filter(function(g){ return g.rows.length > 0; }).map(function(g){
+      return {id: g.id, label: String(g.label || '양념').trim() || '양념', rows: g.rows};
+    });
+    var sauceRows = [];
+    subGroups.forEach(function(g){ g.rows.forEach(function(row){ sauceRows.push(row); }); });
     /* 기존 레시피 객체를 바탕으로 제자리 갱신 — 예전에 붙어 있던 다른 필드도 지우지 않는다 */
     var r = prev ? JSON.parse(JSON.stringify(prev)) : {id: state.recipeId || uid('rc_'), createdAt: nowISO()};
     r.id = r.id || state.recipeId || uid('rc_');
@@ -12710,11 +13305,12 @@
     r.sub = $('#rfSub').value.trim();
     r.minutes = $('#rfMin').value.replace(/[^0-9]/g, '');
     r.serv = state.recipeServ || 1;
-    /* 검색·내보내기·옛 버전 호환을 위해 문자열도 함께 맞춰 둔다 */
+    /* 검색·내보내기·옛 버전 호환을 위해 문자열·평탄화 sauceRows 도 함께 맞춰 둔다 */
     r.ingredients = rtIngString(ingRows, sauceRows);
     r.steps = rtStepString(stepRows);
     r.ingRows = ingRows;
     r.sauceRows = sauceRows;
+    r.subGroups = subGroups;
     r.stepRows = stepRows;
     r.memo = $('#rfMemo').value.trim();
     r.tip = ($('#rfTip') ? $('#rfTip').value.trim() : '');
@@ -14264,6 +14860,16 @@
       case 'rf-row-add': rfAddRow(t.dataset.k); break;
       case 'rf-row-del': rfDelRow(t); break;
       case 'rf-chip': rfChipAdd(t.dataset.n, t.dataset.u); break;
+      /* 양념·육수·소스 다중 탭(그룹) */
+      case 'rf-tab': rfTabSelect(t.dataset.g); break;
+      case 'rf-tab-add': rfTabAdd(); break;
+      case 'rf-tab-del': rfTabDel(); break;
+      case 'rf-glabel-set': rfSetGroupLabel(rfSub.active, t.dataset.v); break;
+      case 'rf-preset-save': rfPresetSave(); break;
+      case 'rf-preset-load': rfPresetToggle(); break;
+      case 'rf-preset-close': rfPresetClose(); break;
+      case 'rf-preset-pick': rfPresetPick(t.dataset.src, t.dataset.id, t.dataset.rid, t.dataset.gi); break;
+      case 'rf-preset-del': rfPresetDel(t.dataset.id); break;
       case 'rv-timer': rStepTimerStart(Number(t.dataset.i)); break;
       case 'rv-tpause': rStepTimerToggle(); break;
       case 'rv-treset': rStepTimerReset(); break;
@@ -14777,6 +15383,25 @@
     setTrackOn(Number(t.dataset.track), !!t.checked);
   });
 
+  /* 레시피 탭 이름 입력 칸·행 이름 — 글자를 치는 대로 탭 치과 rfSub.groups 이름·행 수를 맞춘다 */
+  document.addEventListener('input', function(e){
+    var t = e.target;
+    if(!t || !t.classList) return;
+    if(t.classList.contains('rt-name')){
+      var sp = t.closest ? t.closest('.rt-subpanel') : null;
+      if(sp) rfPaintSubTabs();
+      return;
+    }
+    if(!t.classList.contains('rt-glabel')) return;
+    var p = t.closest ? t.closest('.rt-subpanel') : null;
+    var g = p ? rfSubGroup(p.getAttribute('data-g')) : null;
+    if(!g) return;
+    var label = String(t.value || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 20) || '양념';
+    g.label = label;
+    $$('.rt-gq-btn', p).forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === label); });
+    rfPaintSubTabs();
+  });
+
   /* 레시피 단위 select 에서 '직접입력'을 고르면 글자 입력 칸으로 바뀐다 */
   document.addEventListener('change', function(e){
     var t = e.target;
@@ -14960,7 +15585,10 @@
     if(!$('#wearSheet').hidden){ closeSheetEl('wearSheet'); return; }
     if(!$('#outfitSheet').hidden){ closeSheetEl('outfitSheet'); return; }
     if(!$('#workoutSheet').hidden){ closeSheetEl('workoutSheet'); return; }
-    if(!$('#recipeForm').hidden){ closeSheetEl('recipeForm'); return; }
+    if(!$('#recipeForm').hidden){
+      if(!$('#rfPresetBox').hidden){ rfPresetClose(); return; }
+      closeSheetEl('recipeForm'); return;
+    }
     if(!$('#recipeView').hidden){ closeSheetEl('recipeView'); return; }
     if(!$('#closetSheet').hidden){ closeSheetEl('closetSheet'); return; }
     if(!$('#albumSheet').hidden){ closeAlbumPhoto(); return; }
