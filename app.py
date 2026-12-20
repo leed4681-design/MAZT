@@ -1072,8 +1072,6 @@ def _title_brand(title, brand=""):
     if not t:
         return ""
     bk = _cloth_key(brand)
-    if bk and bk in _cloth_key(t):
-        return brand.strip()
     # 상점 이름이 앞에 붙은 제목은 떼고 본다 (예: ‘[AK수원점] 아크네스튜디오 …’)
     probe = re.sub(r"^(?:\[[^\]]{1,24}\]\s*)+", "", t) or t
     # 영문 대문자로 시작하는 브랜드 (대문자 토큰만 — ‘ACNE STUDIOS Men …’ → ACNE STUDIOS)
@@ -1113,6 +1111,9 @@ def _title_brand(title, brand=""):
             first = cand.split()[0]
             if first not in CLOTH_HEAD_STOP_WORDS and len(first) >= 2 and not first.isdigit():
                 return cand
+    # 제목 앞머리에서 못 찾았으면 브랜드 칸에 적은 말이 제목에 들어 있을 때 쓴다
+    if bk and bk in _cloth_key(t):
+        return brand.strip()
     return ""
 
 # 제품 이름·카테고리에서 옷의 종류를 짐작한다
@@ -1270,6 +1271,8 @@ def _daum_clothes(q, brand="", gender=""):
             continue
         pm = DAUM_PRICE_RE.search(block)
         price = pm.group(1).replace(",", "") if pm else "0"
+        if not price or price == "0":
+            continue        # 가격 없는 카드(블로그·커뮤니티 글)는 상품이 아니므로 뺀다
         mm = DAUM_MALL_RE.search(block)
         mall = _clean(mm.group(1)) if mm else ""
         tm = DAUM_THUMB_RE.search(block)
