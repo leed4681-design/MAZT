@@ -1603,6 +1603,167 @@
   .of-pf{display:block;font-size:10.5px;line-height:1.6;color:var(--accent);margin-top:6px}
   .of-pf::before{content:'향 · ';font-family:var(--sans);font-size:9px;letter-spacing:.08em;color:var(--ink-3)}
 
+  /* ================= 옷장 개편 (2026-12-20) — 내 탭 · 척척박사 · 스펙 표 · 코디 탭/프리셋 ================= */
+  .wd-cats.cl-cats{flex-wrap:wrap;overflow:visible;row-gap:6px}
+  .wd-cat.add{border-style:dashed;color:var(--accent);border-color:var(--line-2);background:transparent}
+  .wd-cat.ct{display:inline-flex;align-items:center;gap:4px}
+  .wd-cat.ct::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.7;flex:0 0 auto}
+  .wd-cat.ct.on::before{background:var(--paper);opacity:.8}
+  .wd-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+  .wd-tag{
+    display:inline-block;font-size:9.5px;line-height:1.35;padding:2px 6px;border-radius:6px;
+    background:var(--paper-2);color:var(--ink-2);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .wd-tag.ut{background:color-mix(in srgb, var(--accent) 14%, transparent);color:var(--accent)}
+  .cl-tabedit{display:flex;align-items:center;gap:7px;margin:-2px 0 8px}
+  .cl-tabedit input{
+    flex:1;min-width:0;appearance:none;border:1px solid var(--line-2);border-radius:10px;background:var(--field);
+    color:var(--ink);font-family:var(--sans);padding:7px 10px;outline:none;
+  }
+  .cl-tabedit input:focus{border-color:var(--accent)}
+  .cl-tabedit .btn{white-space:nowrap;font-size:11.5px}
+  .cl-tabtools{display:flex;align-items:center;gap:8px;margin:-1px 0 9px;font-size:10px;color:var(--ink-3)}
+  .cl-tabtools span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+  .cl-tabtools button{
+    appearance:none;border:1px solid var(--line-2);background:transparent;border-radius:999px;
+    color:var(--ink-2);font-family:var(--sans);font-size:10px;padding:4px 9px;cursor:pointer;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .cl-tabtools button.danger{color:var(--accent)}
+
+  /* 새 옷 폼 — 척척박사 패널 */
+  .ws-smart{border:1px solid var(--line);border-radius:15px;background:var(--field);padding:12px 12px 11px;margin:0 0 16px}
+  .ws-smart-h{
+    display:flex;align-items:baseline;justify-content:space-between;gap:8px;width:100%;
+    appearance:none;border:0;background:transparent;padding:0;margin:0;cursor:pointer;text-align:left;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ws-smart-h strong{font-family:var(--serif);font-size:13px;font-weight:600;color:var(--ink);letter-spacing:.01em}
+  .ws-smart-h em{font-style:normal;font-size:10px;color:var(--ink-3);white-space:nowrap}
+  .ws-smart-h em::after{content:' ▾';font-size:9px;color:var(--ink-3)}
+  .ws-smart-h[aria-expanded="true"] em::after{content:' ▴'}
+  .ws-smart-panel{margin-top:10px}
+  .ws-smart-panel[hidden]{display:none !important}
+  .ws-smart-panel textarea{
+    display:block;width:100%;border:1px solid var(--line-2);border-radius:10px;background:var(--card);
+    color:var(--ink);font-family:var(--sans);padding:9px 10px;line-height:1.55;resize:vertical;min-height:84px;outline:none;
+  }
+  .ws-smart-panel textarea:focus{border-color:var(--accent)}
+  .ws-smart-panel textarea::placeholder{color:var(--ink-3);font-size:13px}
+  .ws-smart-acts{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 2px}
+  .ws-smart-acts button{
+    appearance:none;border:1px solid var(--line-2);border-radius:999px;background:transparent;color:var(--ink-2);
+    font-family:var(--sans);font-size:11.5px;padding:7px 12px;cursor:pointer;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .ws-smart-acts button.ws-go{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:600}
+  .ws-smart-acts button:active{opacity:.6}
+  .ws-smart-acts button.on{border-color:var(--accent);color:var(--accent)}
+  .ws-link{margin:9px 0 0}
+  .ws-link[hidden]{display:none !important}
+  html.wide .ws-smart-panel textarea{min-height:104px}
+
+  /* 새 옷 폼 — 상세 스펙 표 */
+  .ws-glabel{
+    flex:1;min-width:0;width:100%;appearance:none;border:1px solid var(--line-2);border-radius:10px;background:var(--field);
+    color:var(--ink);font-family:var(--serif);font-size:13.5px;font-weight:600;letter-spacing:.01em;
+    padding:7px 10px;outline:none;-webkit-appearance:none;
+  }
+  .ws-glabel:focus{border-color:var(--accent)}
+  .ws-glabel::placeholder{color:var(--ink-3);font-weight:400}
+  .ws-rows{display:block}
+  .ws-row{display:grid;grid-template-columns:94px minmax(0,1fr) 26px;gap:6px;align-items:center;padding:6px 9px;border-top:1px solid var(--line)}
+  .ws-row:first-child{border-top:0}
+  .ws-row .ws-k{font-weight:600;color:var(--ink-2);text-align:center;padding-left:4px;padding-right:4px}
+  .ws-row .ws-v{min-width:0}
+  .ws-ut-hint{font-style:normal;font-size:10.5px;color:var(--ink-3);align-self:center;margin-right:2px}
+  .ws-newtab{display:flex;align-items:center;gap:7px;margin:8px 0 0}
+  .ws-newtab[hidden]{display:none !important}
+  .ws-newtab input{
+    flex:1;min-width:0;appearance:none;border:1px solid var(--line-2);border-radius:10px;background:var(--field);
+    color:var(--ink);font-family:var(--sans);padding:7px 10px;outline:none;
+  }
+  .ws-newtab input:focus{border-color:var(--accent)}
+  .ws-newtab .btn{white-space:nowrap;font-size:11.5px}
+  @media (max-width:360px){ .ws-row{grid-template-columns:80px minmax(0,1fr) 24px;gap:4px;padding:6px 6px} }
+
+  /* 코디 — 착장 구성 탭 · 프리셋 · 슬롯 */
+  .of-gtools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:0 0 10px}
+  .of-preset-save{display:flex;align-items:center;gap:7px;margin:0 0 10px}
+  .of-preset-save[hidden]{display:none !important}
+  .of-preset-save input{
+    flex:1;min-width:0;appearance:none;border:1px solid var(--line-2);border-radius:10px;background:var(--field);
+    color:var(--ink);font-family:var(--sans);padding:7px 10px;outline:none;
+  }
+  .of-preset-save input:focus{border-color:var(--accent)}
+  .of-preset-save .btn{white-space:nowrap;font-size:11.5px}
+  .of-slotbox{
+    border:1px solid var(--line);border-radius:14px;background:var(--field);
+    padding:8px 10px;margin:0 0 12px;display:flex;flex-direction:column;gap:6px;min-height:46px;
+  }
+  .of-slot{
+    display:flex;align-items:center;gap:9px;padding:7px 9px;background:var(--card);
+    border:1px solid var(--line);border-radius:11px;
+  }
+  .of-slot-th{
+    flex:0 0 32px;width:32px;height:40px;border-radius:7px;overflow:hidden;background:var(--paper-2);
+    display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--ink-3);font-weight:600;
+  }
+  .of-slot-th img{width:100%;height:100%;object-fit:cover;display:block}
+  .of-slot-t{flex:1;min-width:0}
+  .of-slot-n{display:block;font-size:12px;font-weight:600;color:var(--ink);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .of-slot-s{display:block;font-size:10px;color:var(--ink-3);line-height:1.4;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .of-slot-g{
+    flex:0 0 auto;font-size:9px;letter-spacing:.02em;color:var(--accent);border:1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    background:color-mix(in srgb, var(--accent) 7%, transparent);border-radius:999px;padding:3px 7px;white-space:nowrap;
+  }
+  .of-slot-x{
+    appearance:none;border:0;background:transparent;color:var(--ink-3);font-size:16px;line-height:1;
+    width:24px;height:30px;padding:0;cursor:pointer;flex:0 0 auto;-webkit-tap-highlight-color:transparent;
+  }
+  .of-slot-x:active{color:var(--ink)}
+  .of-slot-empty{margin:4px 2px;font-size:11px;line-height:1.6;color:var(--ink-3)}
+  .of-active-head{margin:2px 0 9px}
+  .of-ah{display:flex;align-items:center;gap:7px;margin:0 0 5px}
+  .of-ah>em{flex:0 0 auto;font-style:normal;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase}
+  .of-ah-sub{margin:0;font-size:10px;color:var(--ink-3);line-height:1.5}
+  .of-pf-th{display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff !important;font-weight:700;letter-spacing:.02em}
+  .of-pick-wait{font-size:11px;color:var(--ink-3);padding:4px 0 8px}
+
+  /* 코디 — 참고 룩 (핀터레스트·유튜브 링크/캡처) */
+  .of-look{border:1px solid var(--line);border-radius:15px;background:var(--field);padding:12px 12px 11px;margin:0 0 16px}
+  .of-look-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 8px}
+  .of-look-head strong{font-family:var(--serif);font-size:13px;font-weight:600;color:var(--ink);letter-spacing:.01em}
+  .of-look-head em{font-style:normal;font-size:10px;color:var(--ink-3);white-space:nowrap}
+  .of-look-link{margin:0 0 9px}
+  .of-look-link input{background:var(--card)}
+  .of-look-link .btn{white-space:nowrap;font-size:11.5px}
+  .of-look-acts{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .of-look-src{font-size:10px;color:var(--ink-3);margin-left:auto;white-space:nowrap}
+  .of-look-prev{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+  .of-look-prev[hidden]{display:none !important}
+  .of-ref-frame{display:block;width:100%;border-radius:12px;overflow:hidden;background:var(--paper-2);border:1px solid var(--line)}
+  .of-ref-frame img{display:block;width:100%;max-height:340px;object-fit:cover}
+  .of-look-open{
+    align-self:flex-start;display:inline-flex;align-items:center;gap:5px;max-width:100%;
+    font-size:11px;color:var(--accent);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);background:color-mix(in srgb, var(--accent) 7%, transparent);
+    border-radius:999px;padding:5px 11px;
+  }
+  html.wide .of-ref-frame img{max-height:420px}
+  /* 코디 목록 카드 — 참고 룩 썸네일 + 내 옷 스트립 */
+  .of-card.has-ref{padding:11px 11px 13px}
+  .of-ref-row{display:flex;gap:12px;align-items:flex-start}
+  .of-ref-shot{flex:0 0 88px;width:88px;aspect-ratio:3/4;border-radius:10px;overflow:hidden;background:var(--paper-2);display:block}
+  .of-ref-shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .of-ref-main{flex:1;min-width:0;display:block}
+  .of-card.has-ref .of-strip{margin:10px 0 0}
+  .of-ref-chip{
+    display:inline-block;margin-top:6px;font-size:9.5px;line-height:1.35;padding:2px 7px;border-radius:6px;
+    background:color-mix(in srgb, var(--accent) 12%, transparent);color:var(--accent);max-width:100%;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+
   /* ================= 향수장 · 레이어링 추천 ================= */
   .pf-hero{
     position:relative;border:1px solid var(--line);border-radius:15px;padding:13px 15px 14px;
@@ -2932,9 +3093,25 @@
       <h2 id="wearHead">옷</h2>
       <button class="btn" data-act="close-wear">닫기</button>
     </div>
-    <div class="rf-link">
-      <input id="wearLink" type="text" maxlength="500" placeholder="상품 링크 붙여넣기 (무신사·브랜드몰)" autocomplete="off" inputmode="url">
-      <button class="btn" type="button" data-act="wear-fetch">불러오기</button>
+    <div class="ws-smart" id="wsSmart">
+      <button type="button" class="ws-smart-h" id="wsSmartBtn" data-act="ws-smart-toggle" aria-expanded="true" aria-controls="wsSmartPanel">
+        <strong>🧠 척척박사 정리</strong>
+        <em>주문내역·줄글·캡처를 표로</em>
+      </button>
+      <div class="ws-smart-panel" id="wsSmartPanel">
+        <textarea id="wsSmartText" rows="3" placeholder="주문내역·카톡·상품 설명을 양식 없이 붙여넣으세요.&#10;예) 무신사 주문완료 · 포터 탱커 숄더백 L&#10;블랙 / FREE / 389,000원 / 나일론 트윌"></textarea>
+        <div class="ws-smart-acts">
+          <button type="button" class="ws-go" data-act="ws-smart-parse">표로 자동 정리</button>
+          <button type="button" data-act="ws-smart-photo">📷 사진 OCR</button>
+          <button type="button" id="wsLinkBtn" data-act="ws-link-toggle">🔗 링크</button>
+        </div>
+        <div class="rf-link ws-link" id="wsLinkRow" hidden>
+          <input id="wearLink" type="text" maxlength="500" placeholder="상품 링크 붙여넣기 (무신사·브랜드몰)" autocomplete="off" inputmode="url">
+          <button class="btn" type="button" data-act="wear-fetch">불러오기</button>
+        </div>
+        <div class="rf-smart-status" id="wsSmartStatus" hidden></div>
+        <p class="rf-smart-hint">브랜드·제품명·가격·카테고리와 상세 스펙(사이즈·색상·소재·구매처)을 표로 나눠 담고, 표에 안 들어가는 줄은 메모에 그대로 보존해요. 사진 글자는 필요할 때만 무료 OCR(Tesseract.js)을 불러와 읽어요.</p>
+      </div>
     </div>
     <div class="draft">
       <button type="button" class="wd-shot-prev" id="wearShot" data-act="wear-file" aria-label="사진 올리기"><span>사진</span></button>
@@ -2947,6 +3124,19 @@
     <label class="fld"><span>가격</span><input id="wearPrice" type="text" inputmode="numeric" maxlength="14" placeholder="가격 (선택)"></label>
     <input id="wearUrl" type="hidden">
     <div class="fld"><span>카테고리</span><div class="wd-cats" id="wearCats"></div></div>
+    <div class="fld"><span>내 탭</span>
+      <div class="rt-tabs" id="wearUTabs"></div>
+      <div class="ws-newtab" id="wearNewTabRow" hidden>
+        <input id="wearNewTabName" type="text" maxlength="16" placeholder="새 탭 이름 (예: 출근룩)" autocomplete="off">
+        <button type="button" class="btn" data-act="ws-utab-create">추가</button>
+        <button type="button" class="btn link" data-act="ws-utab-cancel">취소</button>
+      </div>
+    </div>
+    <div class="rt-sec" id="wsSpecSec">
+      <div class="rt-sec-h"><span>상세 스펙 · 내 탭</span><em>행별 입력 · 탭 이름 자유롭게</em></div>
+      <div class="rt-tabs" id="wearSpecTabs" role="tablist" aria-label="상세 스펙 탭"></div>
+      <div class="rt-subpanels" id="wearSpecPanels"></div>
+    </div>
     <label class="fld"><span>메모</span><textarea id="wearMemo" rows="2" placeholder="사이즈 · 색 · 언제 입는지 (선택)"></textarea></label>
     <div class="sheet-actions" style="justify-content:space-between">
       <button class="btn link danger" data-act="wear-del" id="wearDel" hidden>삭제</button>
@@ -2967,12 +3157,44 @@
       <h2 id="outfitHead">코디</h2>
       <button class="btn" data-act="close-outfit">닫기</button>
     </div>
+    <div class="of-look" id="ofLook">
+      <div class="of-look-head">
+        <strong>참고 룩</strong>
+        <em>핀터레스트 · 유튜브 · 룩북 링크나 캡처</em>
+      </div>
+      <div class="rf-link of-look-link">
+        <input id="ofRefUrl" type="text" maxlength="500" placeholder="참고 룩 링크 붙여넣기 (Pinterest · YouTube)" autocomplete="off" inputmode="url">
+        <button class="btn" type="button" data-act="of-ref-fetch">링크 불러오기</button>
+      </div>
+      <div class="of-look-acts">
+        <button type="button" class="rt-gact" data-act="of-ref-photo">📷 캡처 올리기</button>
+        <button type="button" class="rt-gact rt-gact-del" id="ofRefClear" data-act="of-ref-clear" hidden>사진 지우기</button>
+        <span class="of-look-src" id="ofRefSource" hidden></span>
+      </div>
+      <div class="of-look-prev" id="ofRefPrev" hidden></div>
+    </div>
     <label class="fld"><span>코디 이름</span><input id="ofTitle" type="text" maxlength="50" placeholder="예: 검정 팬츠 + 니트" autocomplete="off"></label>
     <div class="fld"><span>상황 · 태그</span>
       <div class="of-tags" id="ofTags"></div>
       <input id="ofWhen" type="text" maxlength="40" placeholder="직접 적기 (예: 비 오는 날)" autocomplete="off">
     </div>
-    <div class="fld"><span>옷 고르기</span><div id="ofPick"></div></div>
+    <div class="rt-sec" id="ofGrpSec">
+      <div class="rt-sec-h"><span>착장 구성 탭</span><em>부위 · 향수 · 원하는 탭으로 추가</em></div>
+      <div class="rt-tabs" id="ofGroupTabs" role="tablist" aria-label="착장 구성 탭"></div>
+      <div class="of-gtools">
+        <button type="button" class="rt-gact" data-act="of-preset-save">프리셋으로 저장</button>
+        <button type="button" class="rt-gact" id="ofPresetLoadBtn" data-act="of-preset-load">불러오기</button>
+      </div>
+      <div class="of-preset-save" id="ofPresetSaveBox" hidden>
+        <input id="ofPresetName" type="text" maxlength="30" placeholder="프리셋 이름 (예: 하의+신발+향수 기본셋)" autocomplete="off">
+        <button type="button" class="btn primary" data-act="of-preset-save-go">저장</button>
+        <button type="button" class="btn link" data-act="of-preset-save-cancel">취소</button>
+      </div>
+      <div class="rf-preset-box" id="ofPresetBox" hidden></div>
+      <div class="of-slotbox" id="ofSlots"></div>
+      <div class="of-active-head" id="ofActiveHead"></div>
+      <div id="ofPick"></div>
+    </div>
     <label class="fld"><span>한 줄 메모</span><textarea id="ofMemo" rows="2" placeholder="왜 이 조합인지, 신발은 뭘 신는지 (선택)"></textarea></label>
     <p class="of-pf" id="ofPerfNote" hidden style="margin:-4px 0 12px"></p>
     <div class="sheet-actions" style="justify-content:flex-start;margin:0 0 12px">
@@ -3172,6 +3394,8 @@
 <input type="file" id="wearFile" accept="image/*" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
 <input type="file" id="recipeFile" accept="image/*" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
 <input type="file" id="rfSmartImg" accept="image/*" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
+<input type="file" id="wsSmartImg" accept="image/*" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
+<input type="file" id="ofRefFile" accept="image/*" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
 <input type="file" id="mediaFile" accept="image/*" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
 <input type="file" id="albumFile" accept="image/*" multiple aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
 <input type="file" id="cardFile" accept="image/*" aria-hidden="true" tabindex="-1" style="position:fixed;left:-9999px;width:1px;height:1px;opacity:0">
@@ -3296,6 +3520,10 @@
     wearId:null,
     outfitId:null,
     outfitPick:[],
+    outfitGroups:[],
+    outfitActive:'',
+    outfitRef:{photo:'', url:'', source:''},
+    closetTabEdit:null,
     /* 레시피북 */
     recipeQ:'',
     recipeId:null,
@@ -4573,7 +4801,7 @@
   var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym', dressroom:'dressing room'};
   /* 드레스룸 시안 B(확정) — 우드 벽면 옷장(왼쪽·가운데) + 우측 창가 화장대·향수 트레이 */
   var DRESS_LAYOUT = 'b';
-  var ASSET_VER = '?v=20261220a';
+  var ASSET_VER = '?v=20261220b';
   function asset(src){
     if(window.__MAZT_FILE__ || String(src).indexOf('data:') === 0) return src;
     return src + ASSET_VER;
@@ -6734,7 +6962,7 @@
      책·LP·영화·문구·설정만 담고, 사진첩이 엉키지 않게 불러오기도 사진은 건드리지 않는다.
      (그림 자체를 들고 온 photo 항목은 그림만 있으면 보이므로 그대로 받는다.) */
   var REC_ALLOW = ['book:', 'lp:', 'movie:', 'quote:', 'folder:', 'photo:', 'meta:', 'mazt:', 'wish:',
-                   'wear:', 'wearwish:', 'outfit:', 'recipe_preset:', 'recipe:', 'workout:', 'perfume:', 'board:'];
+                   'wear:', 'wearwish:', 'outfit:', 'closet_tab:', 'outfit_preset:', 'recipe_preset:', 'recipe:', 'workout:', 'perfume:', 'board:'];
   var REC_BOX_DEFAULT =
     '<button class="btn" data-act="export-records">내 기록 백업 저장 (.json)</button>' +
     '<button class="btn primary" data-act="import-records">내 기록 불러오기 (.json)</button>';
@@ -6749,7 +6977,7 @@
     return false;
   }
   function recCounts(data){
-    var c = {book:0, lp:0, movie:0, quote:0, wish:0, wear:0, wearwish:0, outfit:0, recipe:0, recipe_preset:0, workout:0, perfume:0};
+    var c = {book:0, lp:0, movie:0, quote:0, wish:0, wear:0, wearwish:0, outfit:0, closet_tab:0, outfit_preset:0, recipe:0, recipe_preset:0, workout:0, perfume:0};
     Object.keys(data).forEach(function(k){
       var p = k.split(':')[0];
       if(p === 'perfume' && (k === 'perfume:today' || k === 'perfume:seed')) return;
@@ -6767,6 +6995,8 @@
     if(c.wear) parts.push('옷장 ' + c.wear);
     if(c.wearwish) parts.push('옷 위시 ' + c.wearwish);
     if(c.outfit) parts.push('코디 ' + c.outfit);
+    if(c.closet_tab) parts.push('내 분류 탭 ' + c.closet_tab);
+    if(c.outfit_preset) parts.push('코디 프리셋 ' + c.outfit_preset);
     if(c.recipe) parts.push('레시피 ' + c.recipe);
     if(c.recipe_preset) parts.push('양념 프리셋 ' + c.recipe_preset);
     if(c.workout) parts.push('운동 기록 ' + c.workout);
@@ -6866,7 +7096,7 @@
       });
       var c = recCounts(data);
       if(!c.book && !c.lp && !c.movie && !c.quote && !c.wish &&
-         !c.wear && !c.wearwish && !c.outfit && !c.recipe && !c.recipe_preset && !c.workout &&
+         !c.wear && !c.wearwish && !c.outfit && !c.closet_tab && !c.outfit_preset && !c.recipe && !c.recipe_preset && !c.workout &&
          !data['meta:settings'] && !data['mazt:lastFirstTrack']){
         toast('이 파일에 담긴 기록이 없어요');
         return;
@@ -6886,7 +7116,8 @@
         if(k.indexOf('book:') === 0 || k.indexOf('lp:') === 0 || k.indexOf('movie:') === 0 ||
            k.indexOf('quote:') === 0 || k.indexOf('wish:') === 0 ||
            k.indexOf('wear:') === 0 || k.indexOf('wearwish:') === 0 ||
-           k.indexOf('outfit:') === 0 || k.indexOf('recipe_preset:') === 0 || k.indexOf('recipe:') === 0 ||
+           k.indexOf('outfit:') === 0 || k.indexOf('closet_tab:') === 0 || k.indexOf('outfit_preset:') === 0 ||
+           k.indexOf('recipe_preset:') === 0 || k.indexOf('recipe:') === 0 ||
            k.indexOf('workout:') === 0 ||
            k.indexOf('meta:seeded') === 0 || k === 'meta:seed'){
           drop.push(k);
@@ -9983,6 +10214,8 @@
   var WEAR_STORE = 'wear:';
   var WEAR_WISH = 'wearwish:';
   var OUTFIT_STORE = 'outfit:';
+  var CLOSET_TAB_STORE = 'closet_tab:';
+  var OUTFIT_PRESET_STORE = 'outfit_preset:';
   var CATS = [
     {k:'all',    name:'전체'},
     {k:'outer',  name:'아우터'},
@@ -10024,8 +10257,11 @@
     lsDel(WEAR_STORE + id);
     lsDel(WEAR_WISH + id);
     outfits().forEach(function(o){
-      if(!o.itemIds || o.itemIds.indexOf(id) < 0) return;
-      o.itemIds = o.itemIds.filter(function(x){ return x !== id; });
+      var had = (o.itemIds && o.itemIds.indexOf(id) >= 0) ||
+        (Array.isArray(o.outfitGroups) && o.outfitGroups.some(function(g){ return (g.itemIds || []).indexOf(id) >= 0; }));
+      if(!had) return;
+      if(o.itemIds) o.itemIds = o.itemIds.filter(function(x){ return x !== id; });
+      if(Array.isArray(o.outfitGroups)) o.outfitGroups.forEach(function(g){ if(Array.isArray(g.itemIds)) g.itemIds = g.itemIds.filter(function(x){ return x !== id; }); });
       o.updatedAt = nowISO();
       saveOutfit(o);
     });
@@ -10058,6 +10294,107 @@
     return false;
   }
 
+  /* ---- 내 분류 탭 (closet_tab:*) — 기본 카테고리 옆에 사용자가 만드는 탭 ---- */
+  function closetCustomTabs(){
+    var out = storeList(CLOSET_TAB_STORE);
+    out.sort(function(a, b){
+      var d = (Number(a.order) || 0) - (Number(b.order) || 0);
+      return d || String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+    });
+    return out;
+  }
+  function closetTabGet(id){
+    if(!id) return null;
+    var o = parseJSON(lsGet(CLOSET_TAB_STORE + id));
+    return (o && o.id) ? o : null;
+  }
+  function closetTabLabel(id){
+    var t = closetTabGet(id);
+    return t ? String(t.label || '') : '';
+  }
+  function closetTabAddRaw(label){
+    label = String(label || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 16);
+    if(!label){ toast('탭 이름을 적어 주세요'); return null; }
+    var dup = closetCustomTabs().some(function(t){ return String(t.label || '') === label; }) ||
+      CATS.some(function(c){ return c.name === label; });
+    if(dup){ toast('같은 이름의 탭이 이미 있어요'); return null; }
+    var maxOrder = -1;
+    closetCustomTabs().forEach(function(t){ maxOrder = Math.max(maxOrder, Number(t.order) || 0); });
+    var t = {id: uid('ct_'), label: label, order: maxOrder + 1, createdAt: nowISO(), updatedAt: nowISO()};
+    if(!lsSet(CLOSET_TAB_STORE + t.id, JSON.stringify(t))){ toast('저장 공간이 모자라요'); return null; }
+    return t;
+  }
+  function closetTabRename(id, label){
+    var t = closetTabGet(id);
+    if(!t) return null;
+    label = String(label || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 16);
+    if(!label){ toast('탭 이름을 적어 주세요'); return null; }
+    var dup = closetCustomTabs().some(function(x){ return x.id !== id && String(x.label || '') === label; }) ||
+      CATS.some(function(c){ return c.name === label; });
+    if(dup){ toast('같은 이름의 탭이 이미 있어요'); return null; }
+    t.label = label;
+    t.updatedAt = nowISO();
+    if(!lsSet(CLOSET_TAB_STORE + id, JSON.stringify(t))){ toast('저장 공간이 모자라요'); return null; }
+    return t;
+  }
+  function closetTabDel(id){
+    var t = closetTabGet(id);
+    if(!t) return;
+    lsDel(CLOSET_TAB_STORE + id);
+    /* 옷에 붙어 있던 이 탭은 함께 뗀다 */
+    wearItems().concat(wearWishItems()).forEach(function(it){
+      if(Array.isArray(it.userTabs) && it.userTabs.indexOf(id) >= 0){
+        it.userTabs = it.userTabs.filter(function(x){ return x !== id; });
+        it.updatedAt = nowISO();
+        saveWear(it);
+      }
+    });
+    if(wearDraft && Array.isArray(wearDraft.userTabs)){
+      wearDraft.userTabs = wearDraft.userTabs.filter(function(x){ return x !== id; });
+    }
+    if(state.closetCat === id) state.closetCat = 'all';
+    if(state.closetTabEdit && state.closetTabEdit.id === id) state.closetTabEdit = null;
+  }
+  function wearSpecSummary(it){
+    var gs = (it && Array.isArray(it.specGroups)) ? it.specGroups : [];
+    var vals = [];
+    ['사이즈', '색상'].forEach(function(wk){
+      for(var i = 0; i < gs.length; i++){
+        var rows = gs[i].rows || [];
+        for(var j = 0; j < rows.length; j++){
+          var k = String(rows[j].k || '').trim(), v = String(rows[j].v || '').trim();
+          if(!v) continue;
+          if((wk === '사이즈' && /사이즈|핏/.test(k)) || (wk === '색상' && /색상|컬러|색깔/.test(k))){ vals.push(v); return; }
+        }
+      }
+    });
+    if(!vals.length){
+      for(var a = 0; a < gs.length && vals.length < 2; a++){
+        var rr = gs[a].rows || [];
+        for(var b = 0; b < rr.length && vals.length < 2; b++){
+          var vv = String(rr[b].v || '').trim();
+          if(vv) vals.push(vv);
+        }
+      }
+    }
+    var s = vals.join(' · ');
+    return s.length > 24 ? s.slice(0, 24) + '…' : s;
+  }
+  function closetTabEditHTML(){
+    var ed = state.closetTabEdit;
+    if(!ed) return '';
+    var cur = '';
+    if(ed.mode === 'rename'){
+      var t = closetTabGet(ed.id);
+      cur = t ? String(t.label || '') : '';
+    }
+    return '<div class="cl-tabedit">' +
+      '<input id="closetTabName" type="text" maxlength="16" autocomplete="off" placeholder="' + (ed.mode === 'rename' ? '새 이름' : '새 탭 이름 (예: 출근룩)') + '" value="' + esc(cur) + '" aria-label="내 분류 탭 이름">' +
+      '<button type="button" class="btn primary" data-act="closet-tab-save">' + (ed.mode === 'rename' ? '이름 바꾸기' : '추가') + '</button>' +
+      '<button type="button" class="btn link" data-act="closet-tab-cancel">취소</button>' +
+    '</div>';
+  }
+
   function closetTabsHTML(){
     var n = {wear:wearItems().length, wish:wearWishItems().length, outfit:outfits().length};
     function tab(v, label){
@@ -10083,21 +10420,46 @@
     '</div>';
   }
   function catsHTML(){
-    return '<div class="wd-cats">' + CATS.map(function(c){
+    var customs = closetCustomTabs();
+    var html = '<div class="wd-cats cl-cats">' + CATS.map(function(c){
       return '<button type="button" class="wd-cat' + (state.closetCat === c.k ? ' on' : '') + '"' +
         ' data-act="closet-cat" data-v="' + c.k + '">' + c.name + '</button>';
-    }).join('') + '</div>';
+    }).join('') + customs.map(function(t){
+      return '<button type="button" class="wd-cat ct' + (state.closetCat === t.id ? ' on' : '') + '"' +
+        ' data-act="closet-cat" data-v="' + esc(t.id) + '">' + esc(t.label) + '</button>';
+    }).join('') + '<button type="button" class="wd-cat add" data-act="closet-tab-add">+ 탭 추가</button></div>';
+    if(state.closetTabEdit){
+      html += closetTabEditHTML();
+    } else if(state.closetCat && state.closetCat.indexOf('ct_') === 0){
+      var cur = closetTabGet(state.closetCat);
+      if(cur){
+        html += '<div class="cl-tabtools"><span>내 탭 ‘' + esc(cur.label) + '’</span>' +
+          '<button type="button" data-act="closet-tab-rename">이름 변경</button>' +
+          '<button type="button" class="danger" data-act="closet-tab-del">탭 삭제</button></div>';
+      }
+    }
+    return html;
   }
   function wearCardHTML(it){
     var shot = it.photo
       ? '<img src="' + esc(it.photo) + '" alt="" loading="lazy">'
       : '<span class="ph">' + esc(it.title || '옷') + '</span>';
     var sub = [it.brand, catName(it.cat || 'etc')].filter(Boolean).join(' · ');
+    var tags = '';
+    if(Array.isArray(it.userTabs)){
+      it.userTabs.forEach(function(tid){
+        var lab = closetTabLabel(tid);
+        if(lab) tags += '<span class="wd-tag ut">' + esc(lab) + '</span>';
+      });
+    }
+    var sp = wearSpecSummary(it);
+    if(sp) tags += '<span class="wd-tag">' + esc(sp) + '</span>';
     return '<button type="button" class="wd-card" data-act="wear-open" data-id="' + esc(it.id) + '">' +
       '<span class="wd-shot">' + shot + '</span>' +
       '<span class="wd-t">' + esc(it.title || '옷') + '</span>' +
       (sub ? '<span class="wd-s">' + esc(sub) + '</span>' : '') +
       (it.price ? '<span class="wd-p">' + esc(priceText(it.price)) + '</span>' : '') +
+      (tags ? '<span class="wd-tags">' + tags + '</span>' : '') +
     '</button>';
   }
   /* 위시리스트 카드는 아래에 ‘구매 완료’ 한 줄을 더 둔다 — 한 번 누르면 있는 옷으로 옮겨진다 */
@@ -10137,13 +10499,18 @@
     html += closetSearchHTML();
     html += catsHTML();
     var wish = state.closetTab === 'wish';
+    var customSel = (state.closetCat && state.closetCat.indexOf('ct_') === 0) ? closetTabGet(state.closetCat) : null;
     var items = (wish ? wearWishItems() : wearItems()).filter(function(it){
-      return state.closetCat === 'all' || (it.cat || 'etc') === state.closetCat;
+      if(state.closetCat === 'all') return true;
+      if(state.closetCat.indexOf('ct_') === 0) return Array.isArray(it.userTabs) && it.userTabs.indexOf(state.closetCat) >= 0;
+      return (it.cat || 'etc') === state.closetCat;
     });
     if(!items.length){
-      html += '<div class="wd-empty">' + (wish
-        ? '아직 담아 둔 것이 없어요.<br>찾고 있는 옷을 검색해서 담거나 직접 적어 두세요.'
-        : '옷장이 비어 있어요.<br>위에서 제품을 찾아 담거나, 직접 적어 넣어 보세요.') + '</div>';
+      html += '<div class="wd-empty">' + (customSel
+        ? '‘' + esc(customSel.label) + '’ 탭에 담긴 옷이 없어요.<br>옷을 눌러 내 탭에서 이 탭을 켜 주세요.'
+        : (wish
+          ? '아직 담아 둔 것이 없어요.<br>찾고 있는 옷을 검색해서 담거나 직접 적어 두세요.'
+          : '옷장이 비어 있어요.<br>위에서 제품을 찾아 담거나, 직접 적어 넣어 보세요.')) + '</div>';
     } else {
       html += '<div class="wd-grid">' + items.map(function(it){ return wearCellHTML(it, wish); }).join('') + '</div>';
     }
@@ -10155,12 +10522,22 @@
       return '<span class="of-th">' + (it.photo ? '<img src="' + esc(it.photo) + '" alt="" loading="lazy">' : '') + '</span>';
     }).join('');
     if(items.length > 5) strip += '<span class="of-th more">+' + (items.length - 5) + '</span>';
-    return '<button type="button" class="of-card' + (rec ? ' rec' : '') + '" data-act="outfit-open" data-id="' + esc(o.id) + '">' +
-      (strip ? '<span class="of-strip">' + strip + '</span>' : '') +
-      (o.when ? '<span class="of-kicker">' + esc(o.when) + (rec ? ' · 오늘 날씨에 어울려요' : '') + '</span>' : (rec ? '<span class="of-kicker">오늘 날씨에 어울려요</span>' : '')) +
+    var kick = (o.when ? '<span class="of-kicker">' + esc(o.when) + (rec ? ' · 오늘 날씨에 어울려요' : '') + '</span>' : (rec ? '<span class="of-kicker">오늘 날씨에 어울려요</span>' : ''));
+    var hasRef = !!o.refPhoto;
+    var refChip = (!hasRef && o.refUrl) ? '<span class="of-ref-chip">참고 룩 · ' + esc(o.refSource || '링크') + '</span>' : '';
+    var text = kick +
       '<span class="of-t">' + esc(o.title || '코디') + '</span>' +
       (o.memo ? '<span class="of-m">' + esc(o.memo) + '</span>' : '') +
-      (o.perfumeLine ? '<span class="of-pf">' + esc(o.perfumeLine) + '</span>' : '') +
+      (o.perfumeLine ? '<span class="of-pf">' + esc(o.perfumeLine) + '</span>' : '') + refChip;
+    var head = hasRef
+      ? '<span class="of-ref-row">' +
+          '<span class="of-ref-shot"><img src="' + esc(o.refPhoto) + '" alt="" loading="lazy"></span>' +
+          '<span class="of-ref-main">' + text + (o.refSource ? '<span class="of-ref-chip">참고 룩 · ' + esc(o.refSource) + '</span>' : '') + '</span>' +
+        '</span>'
+      : text;
+    var stripHtml = strip ? '<span class="of-strip">' + strip + '</span>' : '';
+    return '<button type="button" class="of-card' + (rec ? ' rec' : '') + (hasRef ? ' has-ref' : '') + '" data-act="outfit-open" data-id="' + esc(o.id) + '">' +
+      (hasRef ? head + stripHtml : stripHtml + head) +
     '</button>';
   }
   function paintClosetRes(){
@@ -10203,6 +10580,7 @@
     if(navGuard()) return;
     state.closetTab = (tab === 'wish' || tab === 'outfit') ? tab : 'wear';
     state.closetCat = 'all';
+    state.closetTabEdit = null;
     state.closetRows = null;
     state.closetBrand = '';
     state.closetQ = '';
@@ -10254,6 +10632,8 @@
       source: row.source || '',
       photo: null,
       wish: wish,
+      userTabs: [],
+      specGroups: [],
       createdAt: nowISO(),
       updatedAt: nowISO()
     };
@@ -10272,6 +10652,584 @@
       saveWear(cur);
       var s2 = $('#closetSheet');
       if(s2 && !s2.hidden) paintCloset();
+    });
+  }
+
+  /* ---- 상세 스펙 · 내 탭 (specGroups) — 새 옷 폼 안의 다중 스펙 표 ---- */
+  var WS_SPEC_QUICK = ['사이즈·핏', '관리·세탁', '구매처', '착용감'];
+  var wsSpec = {groups: [], active: ''};
+  function wsSpecDefault(){
+    return {id: uid('wg_'), label: '사이즈·핏', rows: [{k:'사이즈', v:''}, {k:'색상', v:''}, {k:'소재', v:''}]};
+  }
+  function wsSpecGroup(id){
+    for(var i = 0; i < wsSpec.groups.length; i++){ if(wsSpec.groups[i].id === id) return wsSpec.groups[i]; }
+    return null;
+  }
+  function wsSpecPanelEl(id){
+    if(!id) return null;
+    var box = $('#wearSpecPanels');
+    if(!box) return null;
+    var list = $$('.ws-specpanel', box);
+    for(var i = 0; i < list.length; i++){ if(list[i].getAttribute('data-g') === id) return list[i]; }
+    return null;
+  }
+  function wsSpecRowHTML(row){
+    row = row || {};
+    return '<div class="ws-row">' +
+      '<input class="ws-k" type="text" maxlength="16" placeholder="항목 (예: 사이즈)" aria-label="스펙 항목" value="' + esc(row.k || '') + '">' +
+      '<input class="ws-v" type="text" maxlength="80" placeholder="내용 (예: M · 블랙)" aria-label="스펙 내용" value="' + esc(row.v || '') + '">' +
+      '<button type="button" class="rt-x" data-act="ws-spec-row-del" aria-label="스펙 행 삭제">×</button>' +
+    '</div>';
+  }
+  function wsSpecPanelHTML(g, active){
+    var rows = (g.rows && g.rows.length) ? g.rows : [{k:'', v:''}];
+    var label = g.label || '사이즈·핏';
+    return '<div class="rt-subpanel ws-specpanel" data-g="' + esc(g.id) + '" role="tabpanel"' + (active ? '' : ' hidden') + '>' +
+      '<div class="rt-subhead">' +
+        '<div class="rt-grow"><em>탭 이름</em>' +
+          '<input class="ws-glabel" type="text" maxlength="16" placeholder="예: 관리·세탁" aria-label="스펙 탭 이름" value="' + esc(label) + '">' +
+        '</div>' +
+        '<div class="rt-gq" aria-label="탭 이름 추천">' +
+          WS_SPEC_QUICK.map(function(q){
+            return '<button type="button" class="rt-gq-btn' + (q === label ? ' on' : '') + '" data-act="ws-glabel-set" data-v="' + esc(q) + '">' + esc(q) + '</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="rt-gacts">' +
+          '<button type="button" class="rt-gact rt-gact-del" data-act="ws-spec-tab-del">탭 삭제</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rt-box">' +
+        '<div class="ws-rows">' + rows.map(wsSpecRowHTML).join('') + '</div>' +
+        '<button type="button" class="rt-add" data-act="ws-spec-row-add">+ 스펙 행 추가</button>' +
+      '</div>' +
+    '</div>';
+  }
+  function wsSpecRowCount(id){
+    var p = wsSpecPanelEl(id);
+    if(!p) return 0;
+    var n = 0;
+    $$('.ws-row', p).forEach(function(r){
+      var k = r.querySelector('.ws-k'), v = r.querySelector('.ws-v');
+      if((k && k.value.trim()) || (v && v.value.trim())) n++;
+    });
+    return n;
+  }
+  function wsPaintSpecTabs(){
+    var box = $('#wearSpecTabs');
+    if(!box) return;
+    var h = '';
+    wsSpec.groups.forEach(function(g){
+      var on = g.id === wsSpec.active;
+      var n = wsSpecRowCount(g.id);
+      h += '<button type="button" class="rt-tab' + (on ? ' on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-act="ws-spec-tab" data-g="' + esc(g.id) + '">' +
+        '<span>' + esc(g.label || '사이즈·핏') + '</span>' + (n ? '<b>' + n + '</b>' : '') + '</button>';
+    });
+    h += '<button type="button" class="rt-tab-add" data-act="ws-spec-tab-add" aria-label="새 스펙 탭 추가">+ 탭 추가</button>';
+    box.innerHTML = h;
+  }
+  function wsSpecInit(groups){
+    var list = (groups && groups.length) ? groups : [wsSpecDefault()];
+    var seen = {};
+    wsSpec.groups = list.map(function(g, i){
+      var id = String((g && g.id) || ('wg_' + (i + 1)));
+      while(seen[id]) id = uid('wg_');
+      seen[id] = 1;
+      var label = String(g && g.label != null ? g.label : '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 16) || '사이즈·핏';
+      return {id: id, label: label, rows: ((g && g.rows) || []).map(function(r){ return {k: (r && r.k) || '', v: (r && r.v) || ''}; })};
+    });
+    wsSpec.active = wsSpec.groups[0].id;
+    var box = $('#wearSpecPanels');
+    if(box) box.innerHTML = wsSpec.groups.map(function(g, i){ return wsSpecPanelHTML(g, i === 0); }).join('');
+    wsPaintSpecTabs();
+  }
+  function wsSpecShow(id){
+    if(!wsSpecGroup(id)) id = wsSpec.groups[0] ? wsSpec.groups[0].id : '';
+    wsSpec.active = id;
+    $$('#wearSpecPanels .ws-specpanel').forEach(function(p){ p.hidden = p.getAttribute('data-g') !== wsSpec.active; });
+  }
+  function wsSpecTabSelect(id){
+    if(!wsSpecGroup(id)) return;
+    wsSpecShow(id);
+    wsPaintSpecTabs();
+    try{ var tb = $('#wearSpecTabs .rt-tab.on'); if(tb) tb.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(e){}
+  }
+  function wsSpecNextLabel(){
+    var used = {};
+    wsSpec.groups.forEach(function(g){ used[g.label] = 1; });
+    var base = '스펙';
+    if(!used[base]) return base;
+    for(var n = 2; n < 99; n++){ if(!used[base + ' ' + n]) return base + ' ' + n; }
+    return base + ' ' + (wsSpec.groups.length + 1);
+  }
+  function wsSpecTabAdd(label, silent){
+    var g = {id: uid('wg_'), label: label || wsSpecNextLabel(), rows: [{k:'', v:''}]};
+    wsSpec.groups.push(g);
+    var box = $('#wearSpecPanels');
+    if(box){
+      var wrap = document.createElement('div');
+      wrap.innerHTML = wsSpecPanelHTML(g, false);
+      box.appendChild(wrap.firstElementChild);
+    }
+    wsSpecShow(g.id);
+    wsPaintSpecTabs();
+    if(!silent) toast('스펙 탭 ‘' + g.label + '’을 추가했어요');
+    try{ var tb = $('#wearSpecTabs .rt-tab.on'); if(tb) tb.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(e){}
+    var p = wsSpecPanelEl(g.id);
+    if(p && !silent){ try{ var f = p.querySelector('.ws-k'); if(f) f.focus({preventScroll:true}); }catch(e){} }
+    return g;
+  }
+  function wsSpecSetLabel(id, label){
+    var g = wsSpecGroup(id);
+    if(!g) return;
+    label = String(label == null ? '' : label).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 16) || '사이즈·핏';
+    g.label = label;
+    var p = wsSpecPanelEl(id);
+    if(p){
+      var inp = p.querySelector('.ws-glabel');
+      if(inp && inp.value !== label) inp.value = label;
+      $$('.rt-gq-btn', p).forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-v') === label); });
+    }
+    wsPaintSpecTabs();
+  }
+  function wsSpecTabDel(){
+    var id = wsSpec.active;
+    var g = wsSpecGroup(id);
+    if(!g) return;
+    if(wsSpec.groups.length <= 1){
+      /* 마지막 탭은 지우지 않고 빈 한 줄로만 되돌린다 */
+      var p0 = wsSpecPanelEl(id);
+      if(p0){
+        var rr = p0.querySelector('.ws-rows');
+        if(rr) rr.innerHTML = wsSpecRowHTML({k:'', v:''});
+        var nm = p0.querySelector('.ws-glabel');
+        if(nm) nm.value = '사이즈·핏';
+      }
+      g.label = '사이즈·핏';
+      wsPaintSpecTabs();
+      toast('‘' + g.label + '’ 탭을 비웠어요');
+      return;
+    }
+    var idx = wsSpec.groups.indexOf(g);
+    wsSpec.groups.splice(idx, 1);
+    var p = wsSpecPanelEl(id);
+    if(p && p.parentNode) p.parentNode.removeChild(p);
+    var next = wsSpec.groups[idx] || wsSpec.groups[idx - 1] || wsSpec.groups[0] || null;
+    wsSpecShow(next ? next.id : '');
+    wsPaintSpecTabs();
+    toast('‘' + g.label + '’ 스펙 탭을 지웠어요');
+  }
+  function wsSpecAddRow(){
+    var p = wsSpecPanelEl(wsSpec.active);
+    if(!p) return;
+    var rows = p.querySelector('.ws-rows');
+    if(!rows) return;
+    var wrap = document.createElement('div');
+    wrap.innerHTML = wsSpecRowHTML({k:'', v:''});
+    var el = wrap.firstElementChild;
+    rows.appendChild(el);
+    wsPaintSpecTabs();
+    try{ el.querySelector('.ws-k').focus(); el.scrollIntoView({block:'nearest'}); }catch(e){}
+  }
+  function wsSpecDelRow(btn){
+    var row = btn && btn.closest ? btn.closest('.ws-row') : null;
+    if(!row || !row.parentNode) return;
+    var box = row.parentNode;
+    box.removeChild(row);
+    if(!box.querySelector('.ws-row')){
+      var wrap = document.createElement('div');
+      wrap.innerHTML = wsSpecRowHTML({k:'', v:''});
+      box.appendChild(wrap.firstElementChild);
+    }
+    wsPaintSpecTabs();
+  }
+  function wsReadSpecGroups(){
+    var out = [];
+    wsSpec.groups.forEach(function(g){
+      var p = wsSpecPanelEl(g.id);
+      var label = String(g.label || '').trim() || '사이즈·핏';
+      var gi = p ? p.querySelector('.ws-glabel') : null;
+      if(gi) label = String(gi.value || '').replace(/\s+/g, ' ').trim().slice(0, 16) || label;
+      var rows = [];
+      if(p){
+        $$('.ws-row', p).forEach(function(r){
+          var k = String((r.querySelector('.ws-k') || {}).value || '').trim();
+          var v = String((r.querySelector('.ws-v') || {}).value || '').trim();
+          if(k || v) rows.push({k: k, v: v});
+        });
+      } else if(Array.isArray(g.rows) && g.rows.length){
+        g.rows.forEach(function(r){ if(r && (r.k || r.v)) rows.push({k: r.k || '', v: r.v || ''}); });
+      }
+      out.push({id: g.id, label: label, rows: rows});
+    });
+    return out;
+  }
+  function wsSpecGroupFor(key){
+    if(/관리|세탁|케어/.test(key)) return '관리·세탁';
+    if(/구매|판매|쇼핑몰|구입|몰/.test(key)) return '구매처';
+    if(/품번|모델/.test(key)) return '기타 정보';
+    return '사이즈·핏';
+  }
+  /* 척척박사로 읽은 스펙 행을 탭에 맞춰 합친다 — 같은 항목이 있으면 값을 채우고 없으면 새 행 */
+  function wsSpecMerge(specs){
+    var touched = {};
+    (specs || []).forEach(function(sp){
+      var k = String(sp.k || '').trim(), v = String(sp.v || '').trim();
+      if(!k || !v) return;
+      var label = wsSpecGroupFor(k);
+      var g = null;
+      for(var i = 0; i < wsSpec.groups.length; i++){ if(wsSpec.groups[i].label === label) g = wsSpec.groups[i]; }
+      if(!g) g = wsSpecTabAdd(label, true);
+      touched[g.id] = 1;
+      var p = wsSpecPanelEl(g.id);
+      if(!p) return;
+      var rowsBox = p.querySelector('.ws-rows');
+      if(!rowsBox) return;
+      var hit = null, blankK = null;
+      $$('.ws-row', rowsBox).forEach(function(r){
+        var ki = r.querySelector('.ws-k'), vi = r.querySelector('.ws-v');
+        var kv = String(ki ? ki.value : '').trim();
+        var vv = String(vi ? vi.value : '').trim();
+        if(kv === k && !hit) hit = r;
+        if(!kv && !vv && !blankK) blankK = r;
+      });
+      if(hit){
+        var vi2 = hit.querySelector('.ws-v');
+        if(vi2 && !String(vi2.value || '').trim()) vi2.value = v;
+      } else if(blankK){
+        blankK.querySelector('.ws-k').value = k;
+        blankK.querySelector('.ws-v').value = v;
+      } else {
+        var wrap = document.createElement('div');
+        wrap.innerHTML = wsSpecRowHTML({k: k, v: v});
+        rowsBox.appendChild(wrap.firstElementChild);
+      }
+    });
+    var ids = Object.keys(touched);
+    if(ids.length){ wsSpecShow(ids[0]); wsPaintSpecTabs(); }
+  }
+
+  /* ---- 새 옷 척척박사 — 주문내역·카톡·상품 설명 줄글을 칸과 스펙 표로 ---- */
+  var WS_BRANDS = ['무신사 스탠다드','룰루레몬','나이키','아디다스','유니클로','아크네 스튜디오','아크네','포터','폴로 랄프로렌','라코스테','노스페이스','파타고니아','컬럼비아','뉴발란스','아식스','살로몬','호카','온러닝','커버낫','자크뮈스','메종키츠네','스톤아일랜드','반스','컨버스','크록스','버켄스탁','닥터마틴','팀버랜드','캐나다구스','몽클레어','무스너클','MLB','디스퀘어드','아미','메종 마르지엘라','마르지엘라','발렌시아가','구찌','프라다','몽블랑','쌤소나이트','이스트팩','에르메스','빈폴','헤지스','타미힐피거','캘빈클라인','디키즈','칼하트','스투시','지오다노','스파오','에잇세컨즈','탑텐','COS','ZARA','자라','H&M','UNIQLO','NIKE','ADIDAS','LULULEMON','데상트','휠라','리복','프로스펙스'];
+  var WS_ORDER_STORE_RE = /^(무신사|쿠팡|네이버\s*쇼핑|네이버|SSF\s*샵|SSF|29CM|지그재그|W컨셉|롯데온|11번가|G마켓|옥션|브랜디|에이블리|아울렛|자사몰|공식몰|온라인\s*스토어)\s*(주문\s*완료|주문완료|주문|결제\s*완료|결제완료|결제|배송\s*완료|배송완료|배송|구매\s*완료|구매완료|구매|영수증|주문내역|내역)\s*[·•\-|:]?\s*/i;
+  var WS_CHATTER_RE = /(구독|좋아요|알림\s?설정|댓글|공유|채널|인스타|블로그|문의|협찬|제휴|쿠팡\s*파트너스|감사합니다|감사해요|주문해\s*주셔서|배송\s*조회|운송장|택배\s*조회)/;
+  var WS_KEY_FIELDS = {'브랜드':'brand','제품명':'title','상품명':'title','이름':'title','품명':'title','가격':'price','판매가':'price','구매가':'price','결제금액':'price','금액':'price','카테고리':'cat','분류':'cat','종류':'cat','메모':'memo','참고':'memo','기타':'memo'};
+  var WS_SPEC_KEYS = {'사이즈':'사이즈','핏':'핏','착용감':'착용감','색상':'색상','색깔':'색상','컬러':'색상','컬러명':'색상','소재':'소재','재질':'소재','혼용률':'소재','관리':'관리·세탁','세탁':'관리·세탁','관리법':'관리·세탁','세탁방법':'관리·세탁','케어':'관리·세탁','구매처':'구매처','판매처':'구매처','쇼핑몰':'구매처','구입처':'구매처','몰':'구매처','품번':'품번','모델명':'품번','스타일코드':'품번'};
+  var WS_COLOR_RE = /^(블랙|검정|검은색|흰색|화이트|아이보리|크림|회색|그레이|차콜|네이비|남색|다크네이비|파랑|블루|하늘색|스카이|베이지|연베이지|카키|브라운|갈색|카멜|와인|버건디|레드|빨강|그린|초록|카모|핑크|분홍|옐로우|노랑|민트|라벤더|퍼플|보라|실버|골드|오트밀|멜란지|데님|연청|중청|흑청|멀티|패턴|무지|스트라이프|체크)(\s*(색|컬러|칼라))?$/i;
+  var WS_MAT_RE = /(면|코튼|cotton|울|wool|캐시미어|cashmere|나일론|nylon|폴리에스터|폴리|poly|린넨|마|hemp|가죽|레더|leather|스웨이드|suede|데님|denim|트윌|twill|플리스|fleece|기모|텐셀|모달|스판|스판덱스|패딩|구스|덕다운|고어텍스|메쉬|저지|혼방|혼용|리사이클|\d+\s*%)/i;
+  var WS_STORE_RE = /(무신사|쿠팡|네이버|SSF|29CM|지그재그|W컨셉|유니클로|자라|나이키|아디다스|공식몰|공식\s*스토어|스토어|백화점|아울렛|편집샵|직구|해외|매장)/i;
+  var WS_CAT_WORDS = [
+    ['shoes', /(운동화|스니커즈|러닝화|워킹화|트레킹화|부츠|로퍼|샌들|슬리퍼|구두|더비|옥스포드|첼시|레인부츠|슈즈|신발)/],
+    ['outer', /(코트|자켓|재킷|패딩|구스다운|덕다운|점퍼|블레이저|바람막이|후리스|플리스|파카|트렌치|무스탕|아노락|윈드브레이커|아우터)/],
+    ['top', /(티셔츠|반팔|긴팔|셔츠|맨투맨|후드티|후드|스웨트|크루넥|니트|가디건|카디건|폴로|탱크탑|나시|블라우스|tee|shirt|hoodie|sweater|cardigan|knit)/i],
+    ['bottom', /(팬츠|바지|조거|슬랙스|데님|청바지|반바지|숏팬츠|스커트|치마|레깅스|카고|pants|jeans|shorts|jogger|slacks)/i],
+    ['etc', /(가방|백팩|크로스백|숄더백|토트백|에코백|메신저백|파우치|지갑|모자|볼캡|스냅백|비니|버킷햇|양말|삭스|벨트|머플러|목도리|스카프|장갑|시계|안경|선글라스|목걸이|팔찌|반지|키링|우산|액세서리)/]
+  ];
+  function wsCleanLine(l){ return String(l || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function wsIsSep(l){ var t = String(l || '').trim(); return !t || /^[ㅡ\-–—_=~•·\s]+$/.test(t) || /^[=\-*_~]{3,}$/.test(t); }
+  function wsStripBullet(t){ return String(t || '').replace(/^[\-–—•·*▶▷●○■□✔✅☑️]+\s*/, '').replace(/^\d{1,2}\s*[.)](?!\d)\s*/, '').trim(); }
+  function wsSplitTokens(line){
+    var out = [], buf = '', depth = 0, s = String(line || '');
+    for(var i = 0; i < s.length; i++){
+      var ch = s[i];
+      if(ch === '(' || ch === '[') depth++;
+      else if(ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+      if(depth === 0 && (ch === '/' || ch === '|' || ch === '·')){
+        if(buf.trim()) out.push(buf.trim());
+        buf = ''; continue;
+      }
+      if(depth === 0 && ch === ','){
+        var pv = s[i - 1] || '', nx = s[i + 1] || '';
+        if(!(/\d/.test(pv) && /\d/.test(nx))){
+          if(buf.trim()) out.push(buf.trim());
+          buf = ''; continue;
+        }
+      }
+      buf += ch;
+    }
+    if(buf.trim()) out.push(buf.trim());
+    return out.filter(Boolean);
+  }
+  function wsPriceDigits(v){
+    var s = String(v == null ? '' : v);
+    if(!/(원|₩|\d)/.test(s)) return '';
+    var d = s.replace(/[^0-9]/g, '');
+    if(!d || Number(d) <= 0) return '';
+    return d.slice(0, 14);
+  }
+  function wsTidySize(v){ return String(v || '').trim().slice(0, 20); }
+  function wsDetectCat(text){
+    var s = String(text || '');
+    for(var i = 0; i < WS_CAT_WORDS.length; i++){
+      if(WS_CAT_WORDS[i][1].test(s)) return WS_CAT_WORDS[i][0];
+    }
+    return '';
+  }
+  function wsCatKey(val){
+    var s = String(val || '').trim().toLowerCase();
+    if(/^(outer|아우터|겉옷)/.test(s)) return 'outer';
+    if(/^(top|상의)/.test(s)) return 'top';
+    if(/^(bottom|하의|바지)/.test(s)) return 'bottom';
+    if(/^(shoes|신발|슈즈)/.test(s)) return 'shoes';
+    if(/^(etc|기타|악세사리|액세서리)/.test(s)) return 'etc';
+    return wsDetectCat(val);
+  }
+  function wsBrandFromTitle(title){
+    var t = String(title || '').trim();
+    if(!t) return null;
+    var list = WS_BRANDS.slice().sort(function(a, b){ return b.length - a.length; });
+    for(var i = 0; i < list.length; i++){
+      var b = list[i];
+      if(t.toLowerCase().indexOf(b.toLowerCase()) === 0){
+        var rest = t.slice(b.length).replace(/^[\s·\-:]+/, '').trim();
+        if(rest && rest.length >= 2) return {brand: b, title: rest};
+      }
+    }
+    return null;
+  }
+  function wsTokenClassify(tok, res){
+    var t = String(tok || '').trim();
+    if(!t) return false;
+    /* 가격 — '원'으로 끝나거나 ₩, 또는 1,000 처럼 쉼표 묶음 */
+    if(/(원|₩)\s*$/.test(t) || /^₩/.test(t) || /^\d{1,3}(,\d{3})+$/.test(t)){
+      var pr = wsPriceDigits(t);
+      if(pr && pr.length >= 3){ if(!res.price) res.price = pr; return true; }
+    }
+    /* 사이즈 — FREE, S~XXL, 250·265 같은 신발 사이즈, FREE (L) */
+    if(/^(FREE|프리|프리사이즈)$/i.test(t) || /^(XS|S|M|L|XL|XXL|2XL|3XL|F|ONE SIZE)$/i.test(t) ||
+       /^(FREE|프리)\s*\(?[A-Z0-9.가-힣]+\)?$/i.test(t) || /^\d{2,3}(\.\d)?(\s*[~-]\s*\d{2,3})?(mm)?$/i.test(t)){
+      res.specs.push({k:'사이즈', v:t});
+      return true;
+    }
+    if(WS_COLOR_RE.test(t)){ res.specs.push({k:'색상', v:t}); return true; }
+    if(WS_MAT_RE.test(t) && t.length <= 24){ res.specs.push({k:'소재', v:t}); return true; }
+    if(WS_STORE_RE.test(t) && t.length <= 20 && !/(주문|결제|배송|완료|내역)/.test(t)){ res.specs.push({k:'구매처', v:t}); return true; }
+    return false;
+  }
+  /* 줄글을 {title, brand, price, cat, specs:[{k,v}], memo} 로 분해한다. 어떤 줄도 버리지 않는다 —
+     칸에 못 넣는 줄은 전부 memo 로 간다. */
+  var WS_HEADER_RE = /^(주문\s*상품|주문\s*내역|주문\s*상세|주문\s*완료|주문\s*정보|결제\s*정보|배송\s*정보|상품\s*정보|상품\s*상세|구매\s*내역|구매\s*완료|영수증|주문서|장바구니)$/;
+  var WS_STORE_ONLY_RE = /^(무신사|쿠팡|네이버\s*쇼핑|네이버|SSF\s*샵|SSF|29CM|지그재그|W컨셉|롯데온|11번가|G마켓|옥션|브랜디|에이블리)\s*(주문\s*완료|주문|결제\s*완료|배송\s*완료|구매\s*완료|영수증)$/;
+  function wsHalfWidth(s){
+    return String(s == null ? '' : s).replace(/[\uFF01-\uFF5E]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); }).replace(/\u3000/g, ' ');
+  }
+  function smartParseCloth(raw){
+    var text = wsHalfWidth(raw).replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ');
+    var lines = text.split('\n');
+    var res = {title:'', brand:'', price:'', cat:'', specs:[], memoLines:[], pending:[]};
+    function addMemo(l){ var s = String(l || '').trim(); if(s) res.memoLines.push(s); }
+    function applyKeyField(rawKey, val, orig){
+      if(WS_KEY_FIELDS[rawKey]){
+        var f = WS_KEY_FIELDS[rawKey];
+        if(f === 'price'){ var pr = wsPriceDigits(val); if(pr && pr.length >= 2) res.price = pr; else addMemo(orig); }
+        else if(f === 'cat'){ var ck = wsCatKey(val); if(ck) res.cat = ck; else addMemo(orig); }
+        else if(f === 'memo'){ addMemo(val); }
+        else if(f === 'brand'){ res.brand = String(val).trim().slice(0, 40); }
+        else if(f === 'title'){ res.title = String(val).trim().slice(0, 60); }
+        return true;
+      }
+      if(WS_SPEC_KEYS[rawKey]){
+        var sk = WS_SPEC_KEYS[rawKey];
+        if(sk === '사이즈') res.specs.push({k:'사이즈', v: wsTidySize(val) || String(val).trim()});
+        else res.specs.push({k:sk, v:String(val).trim()});
+        return true;
+      }
+      return false;
+    }
+    lines.forEach(function(orig){
+      var line = wsCleanLine(orig);
+      if(!line || wsIsSep(line)) return;
+      var bare = wsStripBullet(line);
+      if(WS_HEADER_RE.test(bare)) return;
+      /* 주문 완료만 적힌 줄은 구매처로 */
+      var storeOnly = WS_STORE_ONLY_RE.exec(bare);
+      if(storeOnly){
+        var stName = storeOnly[1].replace(/\s+/g, '');
+        if(!res.specs.some(function(x){ return x.k === '구매처'; })) res.specs.push({k:'구매처', v:stName});
+        return;
+      }
+      /* '무신사 주문완료 · 포터 탱커 숄더백 L' 같은 주문 한 줄은 접두를 떼고 본다 */
+      var orderStripped = bare.replace(WS_ORDER_STORE_RE, '').replace(/^[\-·•|:\s]+/, '').trim();
+      if(orderStripped && orderStripped !== bare) bare = orderStripped;
+      var m = /^([^:：]{1,8})\s*[:：]\s*(.+)$/.exec(bare);
+      if(m){
+        var rawKey = m[1].replace(/\s+/g, '').trim();
+        if(applyKeyField(rawKey, m[2].trim(), orig)) return;
+      }
+      var m2 = /^(브랜드|제품명|상품명|이름|가격|판매가|카테고리|분류|사이즈|색상|컬러|색깔|소재|재질|구매처|판매처|관리|세탁)\s+(.{1,60})$/.exec(bare);
+      if(m2 && applyKeyField(m2[1], m2[2].trim(), orig)) return;
+      /* 한 줄 전체가 가격뿐 */
+      if(/^(₩?\s*\d{1,3}(,\d{3})+|\d{4,})\s*원?$/.test(bare)){
+        var onlyPr = wsPriceDigits(bare);
+        if(onlyPr && onlyPr.length >= 3){ if(!res.price) res.price = onlyPr; return; }
+      }
+      /* 슬래시·가운뎃점으로 나열한 값들 (예: 블랙 / FREE / 389,000원 / 나일론 트윌) */
+      var parts = wsSplitTokens(bare);
+      if(parts.length >= 2){
+        var known = 0, unknown = [];
+        parts.forEach(function(tok){
+          if(wsTokenClassify(tok, res)) known++;
+          else unknown.push(tok);
+        });
+        if(known > 0){
+          unknown.forEach(function(u){
+            if(!res.title && u.length >= 4 && u.indexOf(' ') >= 0 && !WS_CHATTER_RE.test(u)) res.title = u.slice(0, 60);
+            else addMemo(u);
+          });
+          return;
+        }
+      }
+      res.pending.push(bare);
+    });
+    /* 제목 고르기 — 주문 접두(무신사 주문완료 ·)를 떼고 첫 줄을 제목으로 */
+    if(!res.title){
+      for(var i = 0; i < res.pending.length; i++){
+        var t = res.pending[i].replace(WS_ORDER_STORE_RE, '').replace(/^[\-·•|:\s]+|[\-·•|:\s]+$/g, '').trim();
+        if(!t || t.length < 2) continue;
+        if(WS_CHATTER_RE.test(t) && i < res.pending.length - 1){ addMemo(res.pending[i]); res.pending[i] = ''; continue; }
+        res.title = t.slice(0, 60);
+        res.pending[i] = '';
+        break;
+      }
+    }
+    /* 제목 앞에 브랜드가 붙어 있으면 브랜드 칸으로 나눈다 (예: '포터 탱커 숄더백 L') */
+    if(res.title && !res.brand){
+      var bt = wsBrandFromTitle(res.title);
+      if(bt){ res.brand = bt.brand; res.title = bt.title; }
+    } else if(res.title && res.brand){
+      var tb = String(res.brand).trim();
+      if(tb && res.title.toLowerCase().indexOf(tb.toLowerCase()) === 0){
+        var trest = res.title.slice(tb.length).replace(/^[\s·\-:]+/, '').trim();
+        if(trest && trest.length >= 2) res.title = trest;
+      }
+    }
+    res.pending.forEach(function(l){
+      if(!l) return;
+      var t = l.replace(WS_ORDER_STORE_RE, '').trim();
+      if(!t) return;
+      addMemo(t);
+    });
+    if(!res.cat){
+      var all = [res.title, res.brand].concat(res.specs.map(function(x){ return x.k + ' ' + x.v; })).join(' ');
+      res.cat = wsDetectCat(all) || 'etc';
+    }
+    res.memo = res.memoLines.join('\n');
+    return res;
+  }
+  function wsSmartOpen(on){
+    var p = $('#wsSmartPanel'), b = $('#wsSmartBtn');
+    if(!p) return;
+    p.hidden = !on;
+    if(b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
+  }
+  function wsSmartLinkClose(){
+    var r = $('#wsLinkRow'), b = $('#wsLinkBtn');
+    if(r) r.hidden = true;
+    if(b) b.classList.remove('on');
+  }
+  function wsSmartReset(isNew){
+    wsSmartOpen(!!isNew);
+    wsSmartLinkClose();
+    wsSmartStatus('');
+    var ta = $('#wsSmartText');
+    if(ta) ta.value = '';
+  }
+  function wsSmartStatus(msg, pct){
+    var el = $('#wsSmartStatus');
+    if(!el) return;
+    if(!msg){ el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    var p = pct == null ? null : Math.max(0, Math.min(100, Math.round(pct)));
+    el.innerHTML = '<span class="sc-t">' + esc(msg) + '</span>' +
+      (p == null ? '' : '<span class="sc-bar"><i style="width:' + p + '%"></i></span><b>' + p + '%</b>');
+  }
+  function wsSmartAppendMemo(memoText){
+    var memoEl = $('#wearMemo');
+    if(!memoEl) return;
+    var add = String(memoText || '').trim();
+    if(!add) return;
+    var cur = String(memoEl.value || '').replace(/\s+$/, '');
+    if(!cur) memoEl.value = add;
+    else if(cur.indexOf(add) < 0) memoEl.value = cur + '\n' + add;
+  }
+  function wsSmartApply(p){
+    if(p.title) $('#wearName').value = p.title;
+    if(p.brand) $('#wearBrand').value = p.brand;
+    if(p.price) $('#wearPrice').value = p.price;
+    if(p.cat && wearDraft){ wearDraft.cat = p.cat; paintWearCats(); }
+    if(p.specs && p.specs.length) wsSpecMerge(p.specs);
+    if(p.memo) wsSmartAppendMemo(p.memo);
+  }
+  function wsSmartParseText(raw, lead){
+    var p = smartParseCloth(raw);
+    wsSmartApply(p);
+    var msg = lead || '척척박사 정리 완료';
+    var bits = [];
+    if(p.title) bits.push('이름');
+    if(p.brand) bits.push('브랜드 ' + p.brand);
+    if(p.price) bits.push(priceText(p.price));
+    if(p.specs.length) bits.push('스펙 ' + p.specs.length + '행');
+    if(p.memo) bits.push('메모 ' + p.memo.split('\n').length + '줄');
+    if(bits.length) msg += ' · ' + bits.join(' · ');
+    toast(msg);
+    return p;
+  }
+  function wsSmartRun(){
+    var ta = $('#wsSmartText');
+    var raw = ta ? String(ta.value || '') : '';
+    if(!raw.trim()){ toast('정리할 글을 먼저 붙여넣어 주세요'); if(ta) ta.focus(); return; }
+    wsSmartParseText(raw, '척척박사 정리 완료');
+  }
+  function wsSmartToggle(){
+    var p = $('#wsSmartPanel');
+    if(!p) return;
+    var open = p.hidden;
+    wsSmartOpen(open);
+    if(open){ var ta = $('#wsSmartText'); if(ta){ try{ ta.focus({preventScroll:true}); }catch(e){} } }
+  }
+  function wsLinkToggle(){
+    var r = $('#wsLinkRow'), b = $('#wsLinkBtn'), pn = $('#wsSmartPanel');
+    if(!r) return;
+    if(pn && pn.hidden) wsSmartOpen(true);
+    r.hidden = !r.hidden;
+    if(b) b.classList.toggle('on', !r.hidden);
+    if(!r.hidden){ var inp = $('#wearLink'); if(inp){ try{ inp.focus({preventScroll:true}); }catch(e){} } }
+  }
+  function wsSmartPhotoPick(){
+    var f = $('#wsSmartImg');
+    if(f){ try{ f.value = ''; }catch(e){} try{ f.click(); }catch(e2){ toast('사진 창을 열 수 없어요'); } }
+  }
+  var wsOcrBusy = false;
+  function wsSmartOcrFile(file){
+    if(!file || wsOcrBusy) return;
+    wsOcrBusy = true;
+    wsSmartOpen(true);
+    wsSmartStatus('사진에서 글자를 읽을 준비 중…', 2);
+    rtLoadTesseract().then(function(T){
+      wsSmartStatus('글자 읽기 도구를 준비하는 중…', 8);
+      return T.recognize(file, 'kor+eng', {
+        logger: function(m){
+          if(!m) return;
+          var st = String(m.status || '');
+          var pct = Math.round((Number(m.progress) || 0) * 100);
+          if(st === 'recognizing text') wsSmartStatus('사진에서 글자를 읽는 중…', Math.max(30, pct));
+          else if(/language|traineddata/i.test(st)) wsSmartStatus('한글·영어 글자 모델을 받는 중…', Math.min(30, Math.max(5, pct)));
+          else if(/core|initializ/i.test(st)) wsSmartStatus('글자 읽기 도구를 준비하는 중…', 10);
+        }
+      });
+    }).then(function(res){
+      wsOcrBusy = false;
+      var txt = (res && res.data && res.data.text) ? String(res.data.text) : '';
+      txt = txt.replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      if(!txt){ wsSmartStatus(''); toast('사진에서 글자를 찾지 못했어요 — 더 밝고 또렷한 사진으로 다시 해보세요'); return; }
+      var ta = $('#wsSmartText');
+      if(ta) ta.value = txt;
+      wsSmartStatus('');
+      var conf = res && res.data && res.data.confidence ? Math.round(Number(res.data.confidence)) : 0;
+      wsSmartParseText(txt, '사진에서 글자 읽기 완료' + (conf ? ' (정확도 ' + conf + '%)' : ''));
+    })['catch'](function(){
+      wsOcrBusy = false;
+      wsSmartStatus('');
+      toast('글자 읽기 도구를 불러오지 못했어요 — 인터넷 연결을 확인하거나, 글자를 직접 붙여넣어 주세요');
     });
   }
 
@@ -10295,6 +11253,20 @@
     var cl = $('#wearPhotoClear');
     if(cl) cl.hidden = !(wearDraft && wearDraft.photo);
   }
+  function paintWearUTabs(){
+    var box = $('#wearUTabs');
+    if(!box) return;
+    var cur = (wearDraft && Array.isArray(wearDraft.userTabs)) ? wearDraft.userTabs : [];
+    var tabs = closetCustomTabs();
+    var h = '';
+    if(!tabs.length) h += '<em class="ws-ut-hint">아직 내 탭이 없어요</em>';
+    h += tabs.map(function(t){
+      var on = cur.indexOf(t.id) >= 0;
+      return '<button type="button" class="rt-tab' + (on ? ' on' : '') + '" aria-pressed="' + (on ? 'true' : 'false') + '" data-act="wear-utab" data-id="' + esc(t.id) + '">' + esc(t.label) + '</button>';
+    }).join('');
+    h += '<button type="button" class="rt-tab-add" data-act="ws-utab-new">+ 새 탭</button>';
+    box.innerHTML = h;
+  }
   function fillWearForm(){
     if(!wearDraft) return;
     $('#wearHead').textContent = state.wearId ? '옷' : (wearDraft.wish ? '위시리스트에 담기' : '새 옷');
@@ -10306,6 +11278,7 @@
     $('#wearDel').hidden = !state.wearId;
     $('#wearMove').hidden = !(state.wearId && wearDraft.wish);
     paintWearCats();
+    paintWearUTabs();
     paintWearShot();
   }
   function openWear(id, to){
@@ -10313,11 +11286,17 @@
     state.wearId = it ? it.id : null;
     wearDraft = it ? JSON.parse(JSON.stringify(it)) : {
       id: uid('wr_'), title:'', brand:'', price:'', cat:'top', url:'', memo:'',
-      photo:null, wish:(to === 'wish'), createdAt:nowISO(), updatedAt:nowISO()
+      photo:null, wish:(to === 'wish'), userTabs:[], specGroups:[], createdAt:nowISO(), updatedAt:nowISO()
     };
     if(!wearDraft.cat) wearDraft.cat = 'etc';
+    if(!Array.isArray(wearDraft.userTabs)) wearDraft.userTabs = [];
+    if(!Array.isArray(wearDraft.specGroups)) wearDraft.specGroups = [];
     fillWearForm();
     if($('#wearLink')) $('#wearLink').value = '';
+    var nt = $('#wearNewTabRow'); if(nt) nt.hidden = true;
+    var nti = $('#wearNewTabName'); if(nti) nti.value = '';
+    wsSmartReset(!it);
+    wsSpecInit(wearDraft.specGroups.length ? wearDraft.specGroups : [wsSpecDefault()]);
     openSheetEl('wearSheet');
   }
   /* 상품 링크로 옷 정보 채우기 — 서버가 OpenGraph·JSON-LD 를 읽어 준다 */
@@ -10335,6 +11314,7 @@
         if(d.price) $('#wearPrice').value = d.price;
         if($('#wearUrl')) $('#wearUrl').value = d.url || url;
         if(d.cat && wearDraft){ wearDraft.cat = d.cat; paintWearCats(); }
+        if(d.source) wsSpecMerge([{k:'구매처', v:String(d.source)}]);
         if(d.photo){
           if(String(d.photo).indexOf('data:') === 0){
             if(wearDraft){ wearDraft.photo = d.photo; paintWearShot(); }
@@ -10361,6 +11341,15 @@
     it.price = $('#wearPrice').value.replace(/[^0-9]/g, '');
     it.url = $('#wearUrl').value.trim();
     it.memo = $('#wearMemo').value.trim();
+    /* 내 탭 — 목록에 실제로 있는 탭 id만 남긴다 */
+    var valid = {};
+    closetCustomTabs().forEach(function(t){ valid[t.id] = 1; });
+    it.userTabs = (Array.isArray(it.userTabs) ? it.userTabs : []).filter(function(id){ return !!valid[id]; });
+    /* 상세 스펙 탭 — 내용이 있는 행이 있는 탭만 */
+    var specGroups = wsReadSpecGroups().filter(function(g){ return g.rows.length > 0; }).map(function(g){
+      return {id: g.id, label: String(g.label || '사이즈·핏').trim() || '사이즈·핏', rows: g.rows};
+    });
+    it.specGroups = specGroups;
     it.updatedAt = nowISO();
     if(!it.createdAt) it.createdAt = it.updatedAt;
     if(prev && (!!prev.wish) !== (!!it.wish)) lsDel((prev.wish ? WEAR_WISH : WEAR_STORE) + prev.id);
@@ -10370,8 +11359,94 @@
     toast(it.wish ? '위시리스트에 담았어요' : '옷장에 넣었어요');
   }
 
-  /* 코디 조합 */
+  /* 코디 조합 — 착장 구성 탭(outfitGroups) · 프리셋(outfit_preset:*) -----------
+     outfit:{id} 에 {itemIds(평탄화·동기화), outfitGroups:[{id,label,itemIds}], when, memo, perfumeLine...}.
+     옛 코디(itemIds만 있는 데이터)는 각 옷의 cat에 따라 아우터·상의·하의·신발·기타 탭으로 자동 배정한다.
+     향수는 향수장(perfume:pf_*)의 향수를 'pf:<id>'로 담아 같은 탭 구조에서 고른다. */
   var OF_TAGS = ['출근', '비 오는 날', '운동', '주말', '모임'];
+  var OF_BASE_LABELS = ['아우터', '상의', '하의', '신발', '향수'];
+  var OF_CAT_LABEL = {outer:'아우터', top:'상의', bottom:'하의', shoes:'신발', etc:'기타'};
+  var OF_LABEL_CAT = {'아우터':'outer', '상의':'top', '하의':'bottom', '신발':'shoes', '기타':'etc'};
+  function ofItemExists(id){
+    id = String(id || '');
+    if(!id) return false;
+    if(id.indexOf('pf:') === 0) return !!pfGet(id.slice(3));
+    return !!getWear(id);
+  }
+  function ofItemInfo(id){
+    id = String(id || '');
+    if(id.indexOf('pf:') === 0){
+      var p = pfGet(id.slice(3));
+      if(!p) return null;
+      return {id:id, kind:'pf', title:p.name || '향수', sub:[p.brand, '향수'].filter(Boolean).join(' · '), photo:null, tone:p.tone || null, wish:false};
+    }
+    var it = getWear(id);
+    if(!it) return null;
+    return {id:id, kind:'wear', title:it.title || '옷', sub:[it.brand, catName(it.cat || 'etc')].filter(Boolean).join(' · '), photo:it.photo || null, wish:!!it.wish};
+  }
+  function ofNormGroups(o){
+    var all = (o && Array.isArray(o.itemIds)) ? o.itemIds.slice() : [];
+    var groups = [], byLabel = {};
+    function push(label){
+      label = String(label || '').trim().slice(0, 16) || '기타';
+      if(byLabel[label]) return byLabel[label];
+      var g = {id: uid('og_'), label: label, itemIds: []};
+      groups.push(g); byLabel[label] = g;
+      return g;
+    }
+    OF_BASE_LABELS.forEach(push);
+    if(o && Array.isArray(o.outfitGroups) && o.outfitGroups.length){
+      var seen = {};
+      o.outfitGroups.forEach(function(gr){
+        if(!gr) return;
+        var label = String(gr.label || '').trim().slice(0, 16) || '기타';
+        var g = byLabel[label] || push(label);
+        (Array.isArray(gr.itemIds) ? gr.itemIds : []).forEach(function(id){
+          if(seen[id] || !ofItemExists(id)) return;
+          seen[id] = 1; g.itemIds.push(id);
+        });
+      });
+      all.forEach(function(id){
+        if(seen[id] || !ofItemExists(id)) return;
+        seen[id] = 1;
+        var lab = (id.indexOf('pf:') === 0) ? '향수' : (OF_CAT_LABEL[(getWear(id) || {}).cat || 'etc'] || '기타');
+        (byLabel[lab] || push(lab)).itemIds.push(id);
+      });
+    } else {
+      all.forEach(function(id){
+        if(!ofItemExists(id)) return;
+        var lab = (id.indexOf('pf:') === 0) ? '향수' : (OF_CAT_LABEL[(getWear(id) || {}).cat || 'etc'] || '기타');
+        (byLabel[lab] || push(lab)).itemIds.push(id);
+      });
+    }
+    return groups;
+  }
+  function ofSyncPick(){
+    var flat = [];
+    (state.outfitGroups || []).forEach(function(g){
+      (g.itemIds || []).forEach(function(id){ if(flat.indexOf(id) < 0) flat.push(id); });
+    });
+    state.outfitPick = flat;
+  }
+  function ofGroupById(id){
+    var gs = state.outfitGroups || [];
+    for(var i = 0; i < gs.length; i++){ if(gs[i].id === id) return gs[i]; }
+    return null;
+  }
+  function ofActiveGroup(){
+    var g = ofGroupById(state.outfitActive);
+    if(!g){ g = (state.outfitGroups || [])[0] || null; if(g) state.outfitActive = g.id; }
+    return g;
+  }
+  function ofReadGroups(){
+    var out = [];
+    (state.outfitGroups || []).forEach(function(g){
+      var ids = (g.itemIds || []).filter(ofItemExists);
+      if(!ids.length) return;
+      out.push({id: g.id, label: String(g.label || '').trim().slice(0, 16) || '탭', itemIds: ids});
+    });
+    return out;
+  }
   function paintOutfitTags(){
     var box = $('#ofTags');
     if(!box) return;
@@ -10386,39 +11461,339 @@
     inp.value = (String(inp.value || '').trim() === v) ? '' : v;
     paintOutfitTags();
   }
-  function paintOutfitPick(){
+  function ofPaintTabs(){
+    var box = $('#ofGroupTabs');
+    if(!box) return;
+    var gs = state.outfitGroups || [];
+    var h = gs.map(function(g){
+      var on = g.id === state.outfitActive;
+      var n = (g.itemIds || []).length;
+      return '<button type="button" class="rt-tab' + (on ? ' on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-act="of-group" data-g="' + esc(g.id) + '">' +
+        '<span>' + esc(g.label || '탭') + '</span>' + (n ? '<b>' + n + '</b>' : '') + '</button>';
+    }).join('');
+    h += '<button type="button" class="rt-tab-add" data-act="of-group-add" aria-label="새 탭 추가">+ 탭 추가</button>';
+    box.innerHTML = h;
+  }
+  function ofPaintSlots(){
+    var box = $('#ofSlots');
+    if(!box) return;
+    var rows = '';
+    (state.outfitGroups || []).forEach(function(g){
+      (g.itemIds || []).forEach(function(id){
+        var inf = ofItemInfo(id);
+        if(!inf) return;
+        var th = inf.photo
+          ? '<img src="' + esc(inf.photo) + '" alt="" loading="lazy">'
+          : '<span>' + esc(inf.kind === 'pf' ? '향수' : String(inf.title || '옷').slice(0, 2)) + '</span>';
+        rows += '<div class="of-slot">' +
+          '<span class="of-slot-th">' + th + '</span>' +
+          '<span class="of-slot-t"><span class="of-slot-n">' + esc(inf.title) + '</span><span class="of-slot-s">' + esc(inf.sub) + '</span></span>' +
+          '<span class="of-slot-g">' + esc(g.label || '탭') + '</span>' +
+          '<button type="button" class="of-slot-x" data-act="of-slot-del" data-id="' + esc(id) + '" data-g="' + esc(g.id) + '" aria-label="이 옷 빼기">×</button>' +
+        '</div>';
+      });
+    });
+    box.innerHTML = rows || '<p class="of-slot-empty">아직 고른 옷이 없어요 — 아래 탭에서 부위를 골라 담아 보세요.</p>';
+  }
+  function ofPaintActiveHead(){
+    var box = $('#ofActiveHead');
+    if(!box) return;
+    var g = ofActiveGroup();
+    if(!g){ box.innerHTML = ''; return; }
+    var cat = OF_LABEL_CAT[g.label];
+    var guide = g.label === '향수' ? '향수장에 담아 둔 향수 중에서 골라요'
+      : (cat ? '‘' + g.label + '’ 탭의 옷을 골라요' : '어느 부위든 ‘' + g.label + '’ 탭에 담을 옷을 골라요');
+    box.innerHTML = '<div class="of-ah"><em>탭 이름</em>' +
+        '<input class="ws-glabel of-glabel" type="text" maxlength="16" aria-label="착장 구성 탭 이름" value="' + esc(g.label || '') + '">' +
+        '<button type="button" class="rt-gact rt-gact-del" data-act="of-group-del">탭 삭제</button></div>' +
+      '<p class="of-ah-sub">' + esc(guide) + '</p>';
+  }
+  function ofPaintPick(){
     var box = $('#ofPick');
     if(!box) return;
-    var wear = wearItems(), wish = wearWishItems();
-    var list = wear.concat(wish);
-    if(!list.length){
-      box.innerHTML = '<p class="wd-empty" style="padding:0">있는 옷이 없어요. 먼저 옷장에 옷을 담아 주세요.</p>';
+    var g = ofActiveGroup();
+    if(!g){ box.innerHTML = ''; return; }
+    var label = g.label || '';
+    if(label === '향수'){
+      var shelf = pfShelfRaw();
+      if(!shelf.length){
+        box.innerHTML = '<p class="wd-empty" style="padding:0">향수장에 담은 향수가 없어요. 옷방의 향수장에서 향수를 먼저 담아 주세요.</p>';
+        return;
+      }
+      box.innerHTML = '<div class="of-pick">' + shelf.map(function(p){
+        var pid = 'pf:' + p.id;
+        var on = (g.itemIds || []).indexOf(pid) >= 0;
+        var tone = Array.isArray(p.tone) && p.tone.length >= 2 ? p.tone : ['#4A3624', '#D6A65E'];
+        return '<button type="button" class="' + (on ? 'on' : '') + '" data-act="of-toggle" data-id="' + esc(pid) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<span class="of-th of-pf-th" style="background:linear-gradient(160deg,' + esc(tone[0]) + ',' + esc(tone[1]) + ')">' + esc(String(p.name || '향').slice(0, 1)) + '</span>' +
+          '<span class="nm">' + esc(p.name || '향수') + '</span>' +
+        '</button>';
+      }).join('') + '</div>';
       return;
     }
-    var html = '';
-    CATS.filter(function(c){ return c.k !== 'all'; }).forEach(function(c){
-      var group = list.filter(function(it){ return (it.cat || 'etc') === c.k; });
-      if(!group.length) return;
-      html += '<div class="of-grp"><div class="of-grp-h">' + c.name + '</div><div class="of-pick">' +
-        group.map(function(it){
-          var on = state.outfitPick.indexOf(it.id) >= 0;
-          return '<button type="button" class="' + (on ? 'on' : '') + '" data-act="of-toggle" data-id="' + esc(it.id) + '"' +
-            ' aria-pressed="' + (on ? 'true' : 'false') + '">' +
-            '<span class="of-th">' +
-              (it.photo ? '<img src="' + esc(it.photo) + '" alt="" loading="lazy">' : '') +
-              (it.wish ? '<span class="badge-w">위시</span>' : '') +
-            '</span>' +
-            '<span class="nm">' + esc(it.title || '옷') + '</span>' +
-          '</button>';
-        }).join('') +
-      '</div></div>';
+    var list = wearItems().concat(wearWishItems());
+    var catKey = OF_LABEL_CAT[label];
+    if(catKey) list = list.filter(function(it){ return (it.cat || 'etc') === catKey; });
+    if(!list.length){
+      box.innerHTML = '<p class="wd-empty" style="padding:0">' + (catKey ? '‘' + esc(label) + '’에 담을 옷이 없어요. 옷장에 옷을 먼저 담아 주세요.' : '있는 옷이 없어요. 먼저 옷장에 옷을 담아 주세요.') + '</p>';
+      return;
+    }
+    box.innerHTML = '<div class="of-pick">' + list.map(function(it){
+      var on = (g.itemIds || []).indexOf(it.id) >= 0;
+      return '<button type="button" class="' + (on ? 'on' : '') + '" data-act="of-toggle" data-id="' + esc(it.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="of-th">' +
+          (it.photo ? '<img src="' + esc(it.photo) + '" alt="" loading="lazy">' : '') +
+          (it.wish ? '<span class="badge-w">위시</span>' : '') +
+        '</span>' +
+        '<span class="nm">' + esc(it.title || '옷') + '</span>' +
+      '</button>';
+    }).join('') + '</div>';
+  }
+  function ofPaintAll(){ ofPaintTabs(); ofPaintSlots(); ofPaintActiveHead(); ofPaintPick(); }
+  function ofGroupSelect(id){
+    if(!ofGroupById(id)) return;
+    state.outfitActive = id;
+    ofPaintAll();
+    try{ var tb = $('#ofGroupTabs .rt-tab.on'); if(tb) tb.scrollIntoView({block:'nearest', inline:'nearest'}); }catch(e){}
+  }
+  function ofNextGroupLabel(){
+    var used = {};
+    (state.outfitGroups || []).forEach(function(g){ used[g.label] = 1; });
+    for(var n = 1; n < 99; n++){ var lab = '탭' + n; if(!used[lab]) return lab; }
+    return '탭' + ((state.outfitGroups || []).length + 1);
+  }
+  function ofGroupAdd(){
+    var g = {id: uid('og_'), label: ofNextGroupLabel(), itemIds: []};
+    state.outfitGroups.push(g);
+    state.outfitActive = g.id;
+    ofPaintAll();
+    var inp = $('#ofActiveHead .of-glabel');
+    if(inp){ try{ inp.focus({preventScroll:true}); inp.select(); }catch(e){} }
+  }
+  function ofGroupSetLabel(id, label){
+    var g = ofGroupById(id);
+    if(!g) return;
+    label = String(label == null ? '' : label).replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 16);
+    g.label = label || '탭';
+    ofPaintTabs();
+    ofPaintSlots();
+  }
+  function ofGroupDel(){
+    var g = ofActiveGroup();
+    if(!g) return;
+    var i = state.outfitGroups.indexOf(g);
+    state.outfitGroups.splice(i, 1);
+    var next = state.outfitGroups[i] || state.outfitGroups[i - 1] || state.outfitGroups[0] || null;
+    state.outfitActive = next ? next.id : '';
+    ofSyncPick();
+    ofPaintAll();
+    toast('‘' + g.label + '’ 탭을 뺐어요');
+  }
+  function ofToggle(id){
+    var g = ofActiveGroup();
+    if(!g || !id) return;
+    var at = g.itemIds.indexOf(id);
+    if(at >= 0) g.itemIds.splice(at, 1);
+    else g.itemIds.push(id);
+    ofSyncPick();
+    ofPaintTabs(); ofPaintSlots(); ofPaintPick();
+  }
+  function ofSlotDel(id, gid){
+    var g = gid ? ofGroupById(gid) : null;
+    var gs = g ? [g] : (state.outfitGroups || []);
+    gs.forEach(function(gr){
+      var at = (gr.itemIds || []).indexOf(id);
+      if(at >= 0) gr.itemIds.splice(at, 1);
     });
-    box.innerHTML = html || '<p class="wd-empty" style="padding:0">고를 옷이 없어요.</p>';
+    ofSyncPick();
+    ofPaintTabs(); ofPaintSlots(); ofPaintPick();
+  }
+
+  /* ---- 코디 프리셋 (outfit_preset:*) — 자주 입는 기본셋을 저장·불러오기 ---- */
+  function outfitPresets(){ return storeList(OUTFIT_PRESET_STORE); }
+  function ofPresetSaveClose(){
+    var b = $('#ofPresetSaveBox');
+    if(b) b.hidden = true;
+  }
+  function ofPresetClose(){
+    var b = $('#ofPresetBox');
+    if(b){ b.hidden = true; b.innerHTML = ''; }
+  }
+  function ofPresetPreview(p){
+    var bits = [], first = '';
+    ((p && p.groups) || []).forEach(function(g){
+      var ids = (g.itemIds || []);
+      if(!ids.length) return;
+      bits.push((g.label || '탭') + ' ' + ids.length);
+      if(!first){ var inf = ofItemInfo(ids[0]); if(inf) first = inf.title; }
+    });
+    return bits.join(' · ') + (first ? ' — ' + first : '');
+  }
+  function ofPresetPaint(){
+    var box = $('#ofPresetBox');
+    if(!box) return;
+    var presets = outfitPresets();
+    var rowsHtml = '';
+    presets.forEach(function(p){
+      rowsHtml += '<div class="rf-preset-row">' +
+        '<button type="button" class="rf-preset-main" data-act="of-preset-pick" data-id="' + esc(p.id) + '">' +
+          '<span class="rf-preset-l"><b>' + esc(p.label || '프리셋') + '</b><em>프리셋 · ' + esc(ofPresetPreview(p)) + '</em></span>' +
+          '<span class="rf-preset-go">얹기</span>' +
+        '</button>' +
+        '<button type="button" class="rf-preset-del" data-act="of-preset-del" data-id="' + esc(p.id) + '" aria-label="프리셋 지우기">×</button>' +
+      '</div>';
+    });
+    if(!rowsHtml) rowsHtml = '<p class="rf-preset-empty">아직 저장된 코디 프리셋이 없어요.<br>자주 입는 기본셋을 ‘프리셋으로 저장’으로 담아 두면 여기에 모여요.</p>';
+    box.innerHTML = '<div class="rf-preset-h"><b>불러올 코디 프리셋</b><button type="button" data-act="of-preset-close">닫기</button></div>' +
+      '<p class="rf-preset-sub">저장해 둔 프리셋을 이 코디에 얹어요. 같은 이름의 탭이 있으면 그 탭에 합쳐지고, 없으면 새 탭으로 들어와요.</p>' +
+      '<div class="rf-preset-list">' + rowsHtml + '</div>';
+    box.hidden = false;
+    try{ box.scrollIntoView({block:'nearest'}); }catch(e){}
+  }
+  function ofPresetToggle(){
+    var box = $('#ofPresetBox');
+    if(!box) return;
+    if(!box.hidden){ ofPresetClose(); return; }
+    ofPresetSaveClose();
+    ofPresetPaint();
+  }
+  function ofPresetSaveOpen(){
+    var box = $('#ofPresetSaveBox');
+    if(!box) return;
+    ofPresetClose();
+    var gs = ofReadGroups();
+    if(!gs.length){ toast('저장할 옷을 먼저 골라 주세요'); return; }
+    var inp = $('#ofPresetName');
+    if(inp){ inp.value = gs.map(function(g){ return g.label; }).join('+').slice(0, 30); }
+    box.hidden = false;
+    if(inp){ try{ inp.focus({preventScroll:true}); inp.select(); }catch(e){} }
+  }
+  function ofPresetSaveGo(){
+    var gs = ofReadGroups();
+    if(!gs.length){ toast('저장할 옷이 없어요'); return; }
+    var inp = $('#ofPresetName');
+    var label = String(inp ? inp.value : '').trim().slice(0, 30) || gs.map(function(g){ return g.label; }).join('+');
+    var exist = outfitPresets().filter(function(p){ return String(p.label || '') === label; })[0] || null;
+    function doSave(){
+      var p = exist ? JSON.parse(JSON.stringify(exist)) : {id: uid('op_'), createdAt: nowISO()};
+      p.id = p.id || uid('op_');
+      p.label = label;
+      p.groups = gs.map(function(g){ return {label: g.label, itemIds: g.itemIds.slice()}; });
+      p.updatedAt = nowISO();
+      if(!lsSet(OUTFIT_PRESET_STORE + p.id, JSON.stringify(p))){ toast('저장 공간이 모자라요'); return; }
+      toast('‘' + p.label + '’을(를) 프리셋으로 저장했어요');
+      ofPresetSaveClose();
+      var box = $('#ofPresetBox');
+      if(box && !box.hidden) ofPresetPaint();
+    }
+    if(exist) askDialog('‘' + label + '’ 프리셋이 이미 있어요.\n지금 구성으로 바꿀까요?', '바꾸기', doSave);
+    else doSave();
+  }
+  function ofPresetPick(id){
+    var p = parseJSON(lsGet(OUTFIT_PRESET_STORE + id));
+    if(!p) return;
+    var addedGroups = 0, addedItems = 0, lastId = '';
+    (p.groups || []).forEach(function(pg){
+      var ids = (pg.itemIds || []).filter(ofItemExists);
+      if(!ids.length) return;
+      var label = String(pg.label || '탭').trim().slice(0, 16) || '탭';
+      var g = null;
+      (state.outfitGroups || []).forEach(function(x){ if(x.label === label && !g) g = x; });
+      if(!g){
+        g = {id: uid('og_'), label: label, itemIds: []};
+        state.outfitGroups.push(g);
+      }
+      ids.forEach(function(i){ if(g.itemIds.indexOf(i) < 0){ g.itemIds.push(i); addedItems++; } });
+      addedGroups++; lastId = g.id;
+    });
+    if(!addedGroups){ toast('얹을 수 있는 옷이 없어요'); return; }
+    ofSyncPick();
+    if(lastId) state.outfitActive = lastId;
+    ofPaintAll();
+    ofPresetClose();
+    toast('‘' + (p.label || '프리셋') + '’을(를) 얹었어요 · ' + addedItems + '벌');
+  }
+  function ofPresetDel(id){
+    if(!id) return;
+    var p = parseJSON(lsGet(OUTFIT_PRESET_STORE + id));
+    if(!p) return;
+    askDialog('‘' + (p.label || '프리셋') + '’ 프리셋을 지울까요?', '지우기', function(){
+      lsDel(OUTFIT_PRESET_STORE + id);
+      toast('프리셋을 지웠어요');
+      var box = $('#ofPresetBox');
+      if(box && !box.hidden) ofPresetPaint();
+    });
+  }
+  /* ---- 참고 룩 — 핀터레스트·유튜브 링크나 캡처 사진을 코디와 함께 ---- */
+  function ofRefSet(ref){
+    state.outfitRef = {photo: (ref && ref.photo) || '', url: (ref && ref.url) || '', source: (ref && ref.source) || ''};
+  }
+  function ofRefSafeUrl(u){ var s = String(u || '').trim(); return /^https?:\/\//i.test(s) ? s : ''; }
+  function paintOutfitRef(){
+    var ref = state.outfitRef || {photo:'', url:'', source:''};
+    var hasP = !!ref.photo, hasU = !!ofRefSafeUrl(ref.url);
+    var prev = $('#ofRefPrev');
+    if(prev){
+      prev.hidden = !(hasP || hasU);
+      prev.innerHTML = (hasP ? '<span class="of-ref-frame"><img src="' + esc(ref.photo) + '" alt="참고 룩 미리보기"></span>' : '') +
+        (hasU ? '<a class="of-look-open" href="' + esc(ref.url) + '" target="_blank" rel="noopener">' + (ref.source ? esc(ref.source) + ' · ' : '') + '출처 링크 열기 ↗</a>' : '');
+    }
+    var cl = $('#ofRefClear');
+    if(cl) cl.hidden = !hasP;
+    var src = $('#ofRefSource');
+    if(src){ src.hidden = !(hasP && ref.source); src.textContent = (hasP && ref.source) ? ('출처 · ' + ref.source) : ''; }
+  }
+  function ofRefFetch(){
+    var inp = $('#ofRefUrl');
+    var url = inp ? String(inp.value || '').trim() : '';
+    if(!url){ toast('참고 룩 링크를 붙여넣어 주세요'); if(inp) inp.focus(); return; }
+    toast('참고 룩 링크를 읽는 중이에요…');
+    fetch('api/parse-look-url?url=' + encodeURIComponent(url), {headers:{'Accept':'application/json'}})
+      .then(function(r){ if(!r.ok) throw new Error('bad'); return r.json(); })
+      .then(function(d){
+        if(!d || !d.ok){
+          toast((d && d.note) || '이 링크는 읽지 못했어요 — 직접 캡처 사진을 올려 주세요');
+          return;
+        }
+        if(!state.outfitRef) state.outfitRef = {photo:'', url:'', source:''};
+        if(d.source) state.outfitRef.source = d.source;
+        if(d.url) state.outfitRef.url = d.url;
+        else if(ofRefSafeUrl(url)) state.outfitRef.url = url;
+        if(inp) inp.value = state.outfitRef.url || url;
+        if(d.title && $('#ofTitle') && !String($('#ofTitle').value || '').trim()) $('#ofTitle').value = String(d.title).slice(0, 50);
+        function done(){
+          paintOutfitRef();
+          toast('참고 룩을 불러왔어요' + (d.title ? ' — ' + d.title : ''));
+        }
+        if(d.photo && String(d.photo).indexOf('data:') === 0){
+          state.outfitRef.photo = d.photo; done();
+        } else if(d.photo){
+          fetchCoverUrl(d.photo, function(dataUrl){ if(dataUrl) state.outfitRef.photo = dataUrl; done(); });
+        } else {
+          done();
+        }
+      })['catch'](function(){ toast('지금은 링크를 읽을 수 없어요 — 직접 캡처 사진을 올려 주세요'); });
+  }
+  function ofRefPhotoPick(){
+    var f = $('#ofRefFile');
+    if(f){ try{ f.value = ''; }catch(e){} try{ f.click(); }catch(e2){ toast('사진 창을 열 수 없어요'); } }
+  }
+  function ofRefClear(){
+    if(!state.outfitRef) state.outfitRef = {photo:'', url:'', source:''};
+    state.outfitRef.photo = '';
+    paintOutfitRef();
   }
   function openOutfit(id){
     var o = id ? parseJSON(lsGet(OUTFIT_STORE + id)) : null;
     state.outfitId = o ? o.id : null;
-    state.outfitPick = (o && o.itemIds) ? o.itemIds.slice() : [];
+    ofRefSet(o ? {photo: o.refPhoto, url: o.refUrl, source: o.refSource} : null);
+    if($('#ofRefUrl')) $('#ofRefUrl').value = (o && o.refUrl) || '';
+    paintOutfitRef();
+    state.outfitGroups = ofNormGroups(o);
+    var firstWith = null;
+    state.outfitGroups.forEach(function(g){ if(!firstWith && g.itemIds.length) firstWith = g; });
+    state.outfitActive = (firstWith || state.outfitGroups[0] || {}).id || '';
+    ofSyncPick();
     $('#outfitHead').textContent = o ? '코디' : '새 코디';
     $('#ofTitle').value = o ? (o.title || '') : '';
     $('#ofWhen').value = o ? (o.when || '') : '';
@@ -10426,8 +11801,10 @@
     $('#ofDel').hidden = !o;
     if($('#ofPerf')) $('#ofPerf').hidden = !o;
     if($('#ofPerfNote')){ $('#ofPerfNote').hidden = !(o && o.perfumeLine); $('#ofPerfNote').textContent = (o && o.perfumeLine) ? ('향 · ' + o.perfumeLine) : ''; }
+    ofPresetClose();
+    ofPresetSaveClose();
     paintOutfitTags();
-    paintOutfitPick();
+    ofPaintAll();
     openSheetEl('outfitSheet');
   }
   function outfitAutoTitle(){
@@ -10435,20 +11812,44 @@
       var it = getWear(id);
       return it ? String(it.title || '').trim() : '';
     }).filter(Boolean);
+    if(!names.length){
+      state.outfitPick.forEach(function(id){
+        if(id.indexOf('pf:') === 0){ var p = pfGet(id.slice(3)); if(p) names.push(String(p.name || '').trim()); }
+      });
+    }
     return names.slice(0, 2).join(' + ') || '코디';
   }
   function saveOutfitForm(){
     if(!state.outfitPick.length){ toast('옷을 하나 이상 골라 주세요'); return; }
+    var groups = ofReadGroups();
+    if(!groups.length){ toast('옷을 하나 이상 골라 주세요'); return; }
     var prev = state.outfitId ? parseJSON(lsGet(OUTFIT_STORE + state.outfitId)) : null;
-    var o = {
-      id: state.outfitId || uid('of_'),
-      title: $('#ofTitle').value.trim() || outfitAutoTitle(),
-      when: $('#ofWhen').value.trim(),
-      memo: $('#ofMemo').value.trim(),
-      itemIds: state.outfitPick.slice(),
-      createdAt: prev ? (prev.createdAt || nowISO()) : nowISO(),
-      updatedAt: nowISO()
-    };
+    var o = prev ? JSON.parse(JSON.stringify(prev)) : {id: state.outfitId || uid('of_'), createdAt: nowISO()};
+    o.id = state.outfitId || o.id || uid('of_');
+    o.title = $('#ofTitle').value.trim() || outfitAutoTitle();
+    o.when = $('#ofWhen').value.trim();
+    o.memo = $('#ofMemo').value.trim();
+    o.outfitGroups = groups.map(function(g){ return {id: g.id, label: g.label, itemIds: g.itemIds.slice()}; });
+    o.itemIds = state.outfitPick.slice();
+    /* 참고 룩 — 사진·링크·출처 */
+    var ref = state.outfitRef || {};
+    var typedRef = $('#ofRefUrl') ? String($('#ofRefUrl').value || '').trim() : '';
+    var rurl = ofRefSafeUrl(typedRef);
+    if(ref.photo) o.refPhoto = ref.photo; else delete o.refPhoto;
+    if(rurl){
+      o.refUrl = rurl;
+      var rsrc = (rurl === ofRefSafeUrl(ref.url)) ? (ref.source || '') : '';
+      if(!rsrc){
+        if(/pinterest\./i.test(rurl) || /pin\.it/i.test(rurl)) rsrc = 'Pinterest';
+        else if(/youtube\.com|youtu\.be/i.test(rurl)) rsrc = 'YouTube';
+        else { try{ rsrc = new URL(rurl).hostname.replace(/^www\./, ''); }catch(e){} }
+      }
+      if(rsrc) o.refSource = rsrc; else delete o.refSource;
+    } else {
+      delete o.refUrl; delete o.refSource;
+    }
+    if(!o.createdAt) o.createdAt = nowISO();
+    o.updatedAt = nowISO();
     if(!saveOutfit(o)){ toast('저장 공간이 모자라요'); return; }
     closeSheetEl('outfitSheet');
     paintCloset();
@@ -14764,7 +16165,45 @@
         state.closetRows = null;
         paintCloset();
         break;
-      case 'closet-cat': state.closetCat = t.dataset.v || 'all'; paintCloset(); break;
+      case 'closet-cat': state.closetCat = t.dataset.v || 'all'; if(state.closetTabEdit && state.closetTabEdit.mode === 'add') state.closetTabEdit = null; paintCloset(); break;
+      case 'closet-tab-add':
+        state.closetTabEdit = {mode:'add'};
+        paintCloset();
+        setTimeout(function(){ var f = $('#closetTabName'); if(f){ try{ f.focus({preventScroll:true}); }catch(e){} } }, 30);
+        break;
+      case 'closet-tab-rename':
+        if(state.closetCat && state.closetCat.indexOf('ct_') === 0){
+          state.closetTabEdit = {mode:'rename', id: state.closetCat};
+          paintCloset();
+          setTimeout(function(){ var f = $('#closetTabName'); if(f){ try{ f.focus({preventScroll:true}); f.select(); }catch(e){} } }, 30);
+        }
+        break;
+      case 'closet-tab-cancel': state.closetTabEdit = null; paintCloset(); break;
+      case 'closet-tab-save': {
+        var ed = state.closetTabEdit;
+        var nmEl = $('#closetTabName');
+        var nm = nmEl ? String(nmEl.value || '') : '';
+        if(!ed) break;
+        if(ed.mode === 'rename'){
+          var rt = closetTabRename(ed.id, nm);
+          if(rt){ state.closetTabEdit = null; paintCloset(); toast('탭 이름을 ‘' + rt.label + '’으로 바꿨어요'); }
+        } else {
+          var nt = closetTabAddRaw(nm);
+          if(nt){ state.closetTabEdit = null; state.closetCat = nt.id; paintCloset(); toast('‘' + nt.label + '’ 탭을 만들었어요'); }
+        }
+        break;
+      }
+      case 'closet-tab-del': {
+        var dt = state.closetCat && state.closetCat.indexOf('ct_') === 0 ? closetTabGet(state.closetCat) : null;
+        if(!dt) break;
+        askDialog('‘' + (dt.label || '') + '’ 탭을 지울까요?\n옷에 붙어 있던 이 탭도 함께 떨어져요.', '지우기', function(){
+          closetTabDel(dt.id);
+          state.closetTabEdit = null;
+          paintCloset();
+          toast('‘' + dt.label + '’ 탭을 지웠어요');
+        });
+        break;
+      }
       case 'closet-top-add':
         if(state.closetTab === 'outfit') openOutfit(null);
         else openWear(null, state.closetTab === 'wish' ? 'wish' : 'wear');
@@ -14784,6 +16223,52 @@
       case 'wear-cat':
         if(wearDraft){ wearDraft.cat = t.dataset.v || 'etc'; paintWearCats(); }
         break;
+      case 'wear-utab': {
+        if(!wearDraft) break;
+        if(!Array.isArray(wearDraft.userTabs)) wearDraft.userTabs = [];
+        var utid = t.dataset.id || '';
+        var uat = wearDraft.userTabs.indexOf(utid);
+        if(uat >= 0) wearDraft.userTabs.splice(uat, 1);
+        else if(utid) wearDraft.userTabs.push(utid);
+        paintWearUTabs();
+        break;
+      }
+      case 'ws-utab-new': {
+        var ntr = $('#wearNewTabRow');
+        if(ntr) ntr.hidden = false;
+        var ntn = $('#wearNewTabName');
+        if(ntn){ ntn.value = ''; try{ ntn.focus({preventScroll:true}); }catch(e){} }
+        break;
+      }
+      case 'ws-utab-cancel': {
+        var ntr2 = $('#wearNewTabRow');
+        if(ntr2) ntr2.hidden = true;
+        break;
+      }
+      case 'ws-utab-create': {
+        if(!wearDraft) break;
+        var ntn2 = $('#wearNewTabName');
+        var newT = closetTabAddRaw(ntn2 ? ntn2.value : '');
+        if(!newT) break;
+        if(!Array.isArray(wearDraft.userTabs)) wearDraft.userTabs = [];
+        if(wearDraft.userTabs.indexOf(newT.id) < 0) wearDraft.userTabs.push(newT.id);
+        var ntr3 = $('#wearNewTabRow');
+        if(ntr3) ntr3.hidden = true;
+        if(ntn2) ntn2.value = '';
+        paintWearUTabs();
+        toast('‘' + newT.label + '’ 탭을 만들고 붙였어요');
+        break;
+      }
+      case 'ws-smart-toggle': wsSmartToggle(); break;
+      case 'ws-smart-parse': wsSmartRun(); break;
+      case 'ws-smart-photo': wsSmartPhotoPick(); break;
+      case 'ws-link-toggle': wsLinkToggle(); break;
+      case 'ws-spec-tab': wsSpecTabSelect(t.dataset.g); break;
+      case 'ws-spec-tab-add': wsSpecTabAdd(); break;
+      case 'ws-spec-tab-del': wsSpecTabDel(); break;
+      case 'ws-glabel-set': wsSpecSetLabel(wsSpec.active, t.dataset.v); break;
+      case 'ws-spec-row-add': wsSpecAddRow(); break;
+      case 'ws-spec-row-del': wsSpecDelRow(t); break;
       case 'wear-save': saveWearForm(); break;
       case 'wear-fetch': wearFetch(); break;
       case 'wish-buy': wishBuy(t.dataset.id); break;
@@ -14816,14 +16301,21 @@
       case 'outfit-new': openOutfit(null); break;
       case 'of-tag': ofSetTag(t.dataset.v); break;
       case 'outfit-open': openOutfit(t.dataset.id); break;
-      case 'of-toggle': {
-        var oid = t.dataset.id;
-        var at = state.outfitPick.indexOf(oid);
-        if(at >= 0) state.outfitPick.splice(at, 1);
-        else state.outfitPick.push(oid);
-        paintOutfitPick();
-        break;
-      }
+      case 'of-toggle': ofToggle(t.dataset.id); break;
+      case 'of-group': ofGroupSelect(t.dataset.g); break;
+      case 'of-group-add': ofGroupAdd(); break;
+      case 'of-group-del': ofGroupDel(); break;
+      case 'of-slot-del': ofSlotDel(t.dataset.id, t.dataset.g); break;
+      case 'of-preset-save': ofPresetSaveOpen(); break;
+      case 'of-preset-save-go': ofPresetSaveGo(); break;
+      case 'of-preset-save-cancel': ofPresetSaveClose(); break;
+      case 'of-preset-load': ofPresetToggle(); break;
+      case 'of-preset-close': ofPresetClose(); break;
+      case 'of-preset-pick': ofPresetPick(t.dataset.id); break;
+      case 'of-preset-del': ofPresetDel(t.dataset.id); break;
+      case 'of-ref-fetch': ofRefFetch(); break;
+      case 'of-ref-photo': ofRefPhotoPick(); break;
+      case 'of-ref-clear': ofRefClear(); break;
       case 'outfit-save': saveOutfitForm(); break;
       case 'of-perf': {
         if(!state.outfitId) break;
@@ -15366,6 +16858,28 @@
       if(f) rfSmartOcrFile(f);
     });
   }
+  var wsSmartImgEl = $('#wsSmartImg');
+  if(wsSmartImgEl){
+    wsSmartImgEl.addEventListener('change', function(e){
+      var f = e.target.files && e.target.files[0];
+      if(f) wsSmartOcrFile(f);
+    });
+  }
+  var ofRefFileEl = $('#ofRefFile');
+  if(ofRefFileEl){
+    ofRefFileEl.addEventListener('change', function(e){
+      var f = e.target.files && e.target.files[0];
+      if(!f) return;
+      try{ e.target.value = ''; }catch(err){}
+      photoToDataURLBig(f, 1100, function(d){
+        if(!d) return;
+        if(!state.outfitRef) state.outfitRef = {photo:'', url:'', source:''};
+        state.outfitRef.photo = d;
+        paintOutfitRef();
+        toast('참고 룩 캡처를 놓았어요');
+      });
+    });
+  }
 
   var recFileEl = $('#recFile');
   if(recFileEl){
@@ -15381,6 +16895,25 @@
     if(!t || !t.dataset || t.dataset.track == null) return;
     if(!t.closest || (!t.closest('#setTracks') && !t.closest('#plBody'))) return;
     setTrackOn(Number(t.dataset.track), !!t.checked);
+  });
+
+  /* 옷 스펙 탭 이름·코디 착장 구성 탭 이름 — 글자를 치는 대로 탭 칩 이름을 맞춘다 */
+  document.addEventListener('input', function(e){
+    var t = e.target;
+    if(!t || !t.classList) return;
+    if(t.classList.contains('ws-glabel') && t.closest && t.closest('#wearSpecPanels')){
+      var wp = t.closest('.ws-specpanel');
+      if(wp) wsSpecSetLabel(wp.getAttribute('data-g'), t.value);
+      return;
+    }
+    if(t.classList.contains('of-glabel')){
+      ofGroupSetLabel(state.outfitActive, t.value);
+      return;
+    }
+    if((t.classList.contains('ws-k') || t.classList.contains('ws-v')) && t.closest && t.closest('#wearSpecPanels')){
+      wsPaintSpecTabs();
+      return;
+    }
   });
 
   /* 레시피 탭 이름 입력 칸·행 이름 — 글자를 치는 대로 탭 치과 rfSub.groups 이름·행 수를 맞춘다 */

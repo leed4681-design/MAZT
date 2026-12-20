@@ -1944,6 +1944,128 @@ def parse_cloth_url():
     return jsonify(**data)
 
 
+# ---------------------------------------------------------------- 코디 참고 룩 (Pinterest · YouTube · 룩북)
+LOOK_FALLBACK_NOTE = "이 링크는 봇 차단으로 읽지 못했어요 — 직접 캡처 사진을 올려 주세요."
+
+def _look_source(url):
+    host = (urlparse(url).hostname or "").lower()
+    if "pinterest." in host or host == "pin.it" or host.endswith(".pin.it"):
+        return "Pinterest"
+    if "youtube.com" in host or "youtu.be" in host:
+        return "YouTube"
+    if "instagram.com" in host:
+        return "Instagram"
+    if "lookbook.nu" in host:
+        return "Lookbook"
+    if host.startswith("www."):
+        host = host[4:]
+    return host
+
+
+def _look_get(url):
+    """참고 룩 페이지를 사람 브라우저처럼 받아 온다 — 최종 도착 주소까지 돌려준다(pin.it 짧은 링크 해소)."""
+    resp = requests.get(
+        url,
+        headers={
+            "User-Agent": DESKTOP_UA,
+            "Accept-Language": "ko-KR,ko;q=0.9,en;q=0.8",
+            "Accept": "text/html,application/xhtml+xml",
+            "Referer": "https://www.google.com/",
+        },
+        timeout=max(TIMEOUT, 8),
+        allow_redirects=True,
+    )
+    if resp.status_code != 200:
+        raise requests.RequestException("http %s" % resp.status_code)
+    if not resp.encoding or resp.encoding.lower() in ("iso-8859-1", "ascii"):
+        resp.encoding = resp.apparent_encoding or "utf-8"
+    return resp.text, (resp.url or url)
+
+
+def _parse_look(url):
+    """참고 룩 링크에서 대표 사진·제목·출처를 읽는다.
+    YouTube 는 페이지가 막혀도 공식 oEmbed(제목·썸네일)를 먼저 쓰고,
+    Pinterest·일반 룩북은 og:image·og:title(없으면 JSON-LD 이미지·핀 대표 이미지)을 읽는다."""
+    src = _look_source(url)
+    out = {"title": "", "photo": "", "url": url, "source": src}
+    if src == "YouTube":
+        oe = _yt_oembed(url) or {}
+        out["title"] = str(oe.get("title") or "")[:80]
+        out["photo"] = str(oe.get("photo") or "")
+        if not out["title"] and not out["photo"]:
+            try:
+                html, final_url = _look_get(url)
+                meta = _meta_map(html)
+                t = meta.get("og:title") or meta.get("twitter:title") or ""
+                out["title"] = re.sub(r"\s*[-|]\s*YouTube\s*$", "", t).strip()[:80]
+                out["photo"] = meta.get("og:image") or meta.get("twitter:image") or ""
+                out["url"] = final_url
+            except Exception:
+                pass
+        return out
+    try:
+        html, final_url = _look_get(url)
+    except Exception:
+        return out
+    out["url"] = final_url or url
+    meta = _meta_map(html)
+    title = (meta.get("og:title") or meta.get("twitter:title") or "").strip()
+    if not title:
+        m = re.search(r"<title[^>]*>(.*?)</title>", html, re.S | re.I)
+        if m:
+            title = _clean(m.group(1))
+    title = re.sub(r"\s*[-|•]\s*Pinterest\s*$", "", title, flags=re.I).strip()
+    out["title"] = title[:80]
+    photo = meta.get("og:image") or meta.get("og:image:secure_url") or meta.get("twitter:image") or ""
+    if not photo:
+        for n in _ld_nodes(html):
+            img = n.get("image") if isinstance(n, dict) else None
+            if isinstance(img, list) and img:
+                img = img[0]
+            if isinstance(img, dict):
+                img = img.get("url") or img.get("contentUrl")
+            if isinstance(img, str) and img.startswith("http"):
+                photo = img
+                break
+    if not photo and src == "Pinterest":
+        # 핀 페이지 안에 섞인 i.pinimg 주소 — 파일 확장자까지 정확히 끊고, 목록용 크기(736x·564x)를 먼저 쓴다
+        cands = re.findall(r"https://i\.pinimg\.com/(?:originals|736x|564x|474x)/[A-Za-z0-9/_.-]+\.(?:jpg|jpeg|png|webp)", html)
+        cands = list(dict.fromkeys(cands))
+        def _rank(u):
+            return 0 if "/736x/" in u else (1 if "/564x/" in u else (2 if "/474x/" in u else 3))
+        if cands:
+            photo = sorted(cands, key=_rank)[0]
+    out["photo"] = photo
+    return out
+
+
+@app.get("/api/parse-look-url")
+def parse_look_url():
+    url = _safe_url(request.args.get("url"))
+    if not url:
+        return jsonify(ok=False, note="주소를 확인해 주세요 (http/https)"), 400
+    src = _look_source(url)
+    try:
+        data = _parse_look(url)
+    except Exception:
+        data = {"title": "", "photo": "", "url": url, "source": src}
+    if not data.get("title") and not data.get("photo"):
+        return jsonify(ok=False, source=data.get("source") or src, url=data.get("url") or url, note=LOOK_FALLBACK_NOTE)
+    if not data.get("title"):
+        data["title"] = "%s 참고 룩" % (data.get("source") or src)
+    raw_photo = data.get("photo") or ""
+    photo = _photo_as_data(raw_photo, referer=data.get("url") or url) or raw_photo
+    data["photo"] = photo
+    data["ok"] = True
+    if photo.startswith("data:"):
+        data["note"] = ""
+    elif photo:
+        data["note"] = "사진은 링크 주소 그대로 담았어요 — 안 보이면 캡처 사진을 올려 주세요."
+    else:
+        data["note"] = "대표 사진은 없어 링크만 담았어요 — 캡처 사진을 올려 주세요."
+    return jsonify(**data)
+
+
 # ---------------------------------------------------------------- 오늘 서울 날씨
 # Open-Meteo(무료·무키)에서 서울 현재 기온·체감·날씨 코드를 가져와 30분 동안 캐시한다.
 WEATHER_TTL = 30 * 60
