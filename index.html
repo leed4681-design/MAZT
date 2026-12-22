@@ -2097,6 +2097,12 @@
   .pf-hero-s{font-size:10.5px;line-height:1.6;color:var(--ink-3);margin:5px 0 0;word-break:keep-all}
   .pf-search{border-bottom:1px solid var(--line-2);padding-bottom:4px;margin:0 0 12px}
   .pf-search .bsearch-row{display:flex;align-items:center;gap:10px}
+  .pf-brands{margin:6px 0 2px;padding:0 0 5px}
+  .pf-brands .wd-cat b{font-family:var(--mono);font-weight:500;font-size:9px;opacity:.5;margin-left:4px}
+  .pf-brands .wd-cat.on b{opacity:.75}
+  .pf-res-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 4px;font-size:10.5px;letter-spacing:.05em;color:var(--ink-3)}
+  .pf-res-h b{font-weight:500;color:var(--ink)}
+  .pf-res-h em{font-style:normal;font-family:var(--mono);font-size:9.5px;color:var(--accent)}
   .pf-res-list{max-height:min(34svh,270px);max-height:min(34vh,270px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:6px 0 10px;scrollbar-width:thin}
   .pf-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
   .pf-row:last-child{border-bottom:0}
@@ -3908,6 +3914,7 @@
     /* 향수장 */
     pfTab:'shelf',
     pfQ:'',
+    pfBrand:'',
     pfRes:null,
     pfWeather:'',
     pfOutfit:'',
@@ -5176,7 +5183,7 @@
   var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym', dressroom:'dressing room'};
   /* 드레스룸 시안 B(확정) — 우드 벽면 옷장(왼쪽·가운데) + 우측 창가 화장대·향수 트레이 */
   var DRESS_LAYOUT = 'b';
-  var ASSET_VER = '?v=20261222a';
+  var ASSET_VER = '?v=20261223a';
   function asset(src){
     if(window.__MAZT_FILE__ || String(src).indexOf('data:') === 0) return src;
     return src + ASSET_VER;
@@ -13869,9 +13876,9 @@
      5번째 방(드레스룸) 옆 향수장. 기본 탭은 내 향수장(검색 추가·직접 입력),
      두 번째 탭은 날씨 × 오늘의 옷(칩 또는 저장된 코디/옷)으로 내 향수장 안의 조합과
      밖에서 얹기 좋은 짝꿍을 한 줄 무드 + 분사 순서·비율로 보여 준다.
-     LAYER ARCHIVE 134종 요약(perfumes-data.js 약 38KB)은 향수장을 처음 열 때만 불러온다. */
+     LAYER ARCHIVE 325종 요약(perfumes-data.js 약 86KB)은 향수장을 처음 열 때만 불러온다. */
   var PF_STORE = 'perfume:';
-  var PF_DATA_VER = '?v=20261219b';
+  var PF_DATA_VER = '?v=20261223a';
   var PF_SEED_KEY = 'perfume:seed';
   var PF_SEED_IDS = [];
   var PF_FAMILIES = ['우디','그린','시트러스','플로럴','레더·스모키','스파이시','앰버·구르망','머스크'];
@@ -14378,7 +14385,7 @@
     for(i = 0; i < list.length && out.length < n; i++){ it = list[i]; if(out.indexOf(it) < 0) out.push(it); }
     return out;
   }
-  /* 안 가진 향수 중 추천 — 도감 134종(시판 22개 브랜드)을 고르게 베이스로 오늘 날씨×옷에 맞는 한 병 */
+  /* 안 가진 향수 중 추천 — 도감 325종(48개 브랜드)을 고르게 베이스로 오늘 날씨×옷에 맞는 한 병 */
   function pfCatWxPicks(){
     var havePids = {};
     pfShelfRaw().forEach(function(o){ havePids[o.pid || o.id] = 1; });
@@ -14421,6 +14428,25 @@
     '</div>' +
     (wx ? '<p class="pf-wx-line">' + esc(wx) + (state.liveWeather && state.liveWeather.feels != null ? ' · 체감 ' + Math.round(Number(state.liveWeather.feels)) + '°C' : '') + '</p>' : '');
   }
+  /* 도감 브랜드별 개수 — 브랜드 필터 칩(많은 순)과 안내 문구에 쓴다 */
+  function pfBrandCounts(){
+    var cnt = {}, order = [];
+    pfCatalog().forEach(function(c){
+      if(!cnt[c.brand]){ cnt[c.brand] = 0; order.push(c.brand); }
+      cnt[c.brand]++;
+    });
+    return order.map(function(b){ return { brand:b, n:cnt[b] }; }).sort(function(a, b){ return (b.n - a.n) || String(a.brand).localeCompare(String(b.brand), 'ko'); });
+  }
+  function pfBrandPick(brand){
+    state.pfBrand = brand || '';
+    state.pfQ = '';
+    state.pfRes = null;
+    if(state.pfBrand){
+      var rows = pfCatalog().filter(function(c){ return c.brand === state.pfBrand; });
+      state.pfRes = { rows:rows, brand:state.pfBrand };
+    }
+    paintPerfume();
+  }
   function pfShelfHTML(){
     var html = pfShell();
     var today = pfToday();
@@ -14436,12 +14462,19 @@
         '<input type="text" class="bs-input" id="pfQ" inputmode="search" enterkeyhint="search" autocomplete="off" aria-label="향수 찾기" placeholder="향수 이름 · 브랜드로 찾기 — 우드 이모텔, 딥디크" value="' + esc(state.pfQ) + '">' +
         '<button type="button" class="bs-go" data-act="pf-find">찾기</button>' +
       '</div>' +
-      '<p class="cl-hint">134종 향수 도감에서 찾아 담거나, 아래에서 직접 적어 넣어요</p>' +
+      '<p class="cl-hint">' + pfCatalog().length + '종 · ' + pfBrandCounts().length + '개 브랜드 향수 도감에서 찾아 담거나, 아래 브랜드를 골라 구경해 보세요</p>' +
+      '<div class="wd-cats pf-brands" id="pfBrands" role="group" aria-label="브랜드별로 보기">' +
+        '<button type="button" class="wd-cat' + (!state.pfBrand ? ' on' : '') + '" data-act="pf-brand" data-v="">전체<b>' + pfCatalog().length + '</b></button>' +
+        pfBrandCounts().map(function(b){
+          return '<button type="button" class="wd-cat' + (state.pfBrand === b.brand ? ' on' : '') + '" data-act="pf-brand" data-v="' + esc(b.brand) + '">' + esc(b.brand) + '<b>' + b.n + '</b></button>';
+        }).join('') +
+      '</div>' +
     '</div>';
     if(state.pfRes){
       if(state.pfRes.note){
         html += '<p class="bs-note" style="margin:0 0 10px">' + esc(state.pfRes.note) + '</p>';
       } else if(state.pfRes.rows && state.pfRes.rows.length){
+        if(state.pfRes.brand) html += '<p class="pf-res-h"><b>' + esc(state.pfRes.brand) + '</b><em>' + state.pfRes.rows.length + '종</em></p>';
         html += '<div class="pf-res-list">' +
           state.pfRes.rows.map(function(c){
             var has = pfShelfHasPid(c.pid);
@@ -14477,7 +14510,7 @@
     html += '<div class="wd-more"><button class="btn link" data-act="pf-custom-new">+ 직접 입력해서 담기</button></div>';
     return html;
   }
-  /* 도감 134종의 인기 시그니처 조합 — 내 향수장이 비어 있을 때도 구경하고 바로 담는다 */
+  /* 도감 인기 시그니처 조합 — 내 향수장이 비어 있을 때도 구경하고 바로 담는다 */
   function pfSigTop(n){
     var out = [];
     if(!pfSigMap) return out;
@@ -14502,7 +14535,7 @@
   function pfSigHTML(){
     var list = pfSigTop(6);
     if(!list.length) return '';
-    var html = '<div class="pf-sig-h"><b>도감 인기 시그니처 조합</b><em>134종 · TOP ' + list.length + '</em></div>';
+    var html = '<div class="pf-sig-h"><b>도감 인기 시그니처 조합</b><em>' + pfCatalog().length + '종 · TOP ' + list.length + '</em></div>';
     html += list.map(function(s){
       return '<div class="pf-sig">' + pfSwatch(s.a.tone) +
         '<span class="pf-sig-t"><span class="pf-sig-n">' + esc(s.a.name) + ' + ' + esc(s.b.name) + '</span>' +
@@ -14636,12 +14669,13 @@
     var inp = $('#pfQ');
     var q = String((inp && inp.value) || state.pfQ || '').trim();
     state.pfQ = q;
+    state.pfBrand = '';
     if(!q){ state.pfRes = null; paintPerfume(); return; }
     var ql = q.toLowerCase().replace(/\s+/g, '');
     var rows = pfCatalog().filter(function(c){
       var hay = [c.name, c.nameEn, c.brand, c.family, (c.accords || []).join(' '), c.mood].join(' ').toLowerCase().replace(/\s+/g, '');
       return hay.indexOf(ql) >= 0;
-    }).slice(0, 16);
+    }).slice(0, 40);
     state.pfRes = rows.length ? { rows:rows } : { rows:[], note:'‘' + q + '’ — 도감에 없어요. 아래 + 직접 입력으로 담아 주세요.' };
     paintPerfume();
     var again = $('#pfQ');
@@ -18093,8 +18127,9 @@
         paintPerfume();
         break;
       case 'pf-find': pfFind(); break;
+      case 'pf-brand': pfBrandPick(t.dataset.v || ''); break;
       case 'pf-add':
-        if(pfAddFromCatalog(pfCatById(t.dataset.pid))){ state.pfRes = null; state.pfQ = ''; }
+        if(pfAddFromCatalog(pfCatById(t.dataset.pid))){ state.pfRes = null; state.pfQ = ''; state.pfBrand = ''; }
         paintPerfume();
         break;
       case 'pf-custom-new': openPerfumeForm(null); break;
