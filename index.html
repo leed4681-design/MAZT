@@ -1879,7 +1879,8 @@
     -webkit-tap-highlight-color:transparent;
   }
   .pal-look-lb-sw button[hidden]{display:none}
-  .pal-look-lb-sw button.on{background:var(--pal-green);border-color:var(--pal-green);color:#fff}
+  .pal-look-lb-sw button.on{background:#3F5A45;border-color:#3F5A45;color:#fff;font-weight:700}
+  @media (prefers-color-scheme: dark){ .pal-look-lb-sw button.on{background:#4A6955;border-color:#4A6955;color:#fff} }
   @media (min-width:900px){
     .pal-look-lb-card{width:min(600px,100%)}
   }
@@ -5175,7 +5176,7 @@
   var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym', dressroom:'dressing room'};
   /* 드레스룸 시안 B(확정) — 우드 벽면 옷장(왼쪽·가운데) + 우측 창가 화장대·향수 트레이 */
   var DRESS_LAYOUT = 'b';
-  var ASSET_VER = '?v=20261221a';
+  var ASSET_VER = '?v=20261222a';
   function asset(src){
     if(window.__MAZT_FILE__ || String(src).indexOf('data:') === 0) return src;
     return src + ASSET_VER;
