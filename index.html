@@ -1884,6 +1884,123 @@
   @media (min-width:900px){
     .pal-look-lb-card{width:min(600px,100%)}
   }
+  /* ---- 룩 실시간 컬러 입혀 보기 (2026-12-23) ---- */
+  .pal-trybar{display:flex;align-items:center;gap:8px;margin:0 2px 9px}
+  .pal-tryopen{
+    flex:0 0 auto;appearance:none;display:inline-flex;align-items:center;gap:5px;border:0;
+    background:#3F5A45;color:#fff;border-radius:999px;padding:7px 13px;
+    font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:-.01em;line-height:1.25;
+    white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    box-shadow:0 6px 14px -10px rgba(20,40,25,.6);
+  }
+  .pal-tryopen:active{opacity:.75}
+  .pal-tryhint{font-size:10.5px;color:var(--pal-muted);line-height:1.35;min-width:0}
+  .pal-foot-acts{display:flex;gap:6px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end}
+  .pal-trymini{
+    flex:0 0 auto;appearance:none;border:1px solid #3F5A45;background:#3F5A45;color:#fff;
+    font-family:var(--sans);font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:8px;cursor:pointer;
+    white-space:nowrap;-webkit-tap-highlight-color:transparent;
+  }
+  .pal-trymini:active{opacity:.75}
+  @media (max-width:360px){ .pal-trymini{font-size:10.5px;padding:6px 8px} }
+  .pal-try{position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;padding:8px;--pt-muted:#7B746B}
+  .pal-try[hidden]{display:none}
+  .pal-try-bd{position:absolute;inset:0;background:rgba(16,10,5,.72);opacity:0;transition:opacity .2s ease}
+  .pal-try.open .pal-try-bd{opacity:1}
+  .pal-try-card{
+    position:relative;width:min(940px,100%);max-height:95svh;background:var(--card);border-radius:20px;
+    display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px -26px rgba(0,0,0,.8);
+    transform:translateY(12px) scale(.985);opacity:0;transition:transform .22s ease,opacity .2s ease;
+  }
+  .pal-try.open .pal-try-card{transform:none;opacity:1}
+  .pal-try-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px 9px;border-bottom:1px solid var(--line)}
+  .pal-try-ht{min-width:0}
+  .pal-try-t{display:block;font-family:var(--serif);font-size:15.5px;font-weight:600;color:var(--ink);line-height:1.3}
+  .pal-try-sub{display:block;font-size:10.5px;color:var(--ink-3);line-height:1.4;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pal-try-sub:empty{display:none}
+  .pal-try-head .btn{flex:0 0 auto;white-space:nowrap}
+  .pal-try-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  .pal-try-stage{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--paper);border-bottom:1px solid var(--line);padding:8px 10px 6px}
+  .pal-try-frame{
+    position:relative;height:min(42svh,420px);aspect-ratio:3/4;max-width:100%;background:#fff;
+    border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow:0 8px 20px -16px rgba(40,25,10,.45);
+  }
+  #palTryCanvas{display:block;width:100%;height:100%;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .pal-try-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:6px;background:rgba(255,255,255,.72);font-size:11px;color:#6E6152;font-weight:600}
+  .pal-try-load[hidden]{display:none}
+  .pal-try-tip{font-size:10px;color:var(--ink-3);line-height:1.35;text-align:center}
+  .pal-try-panel{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 12px}
+  .pal-try-gender{display:flex;gap:5px;margin-bottom:8px}
+  .pal-try-gender button{
+    flex:1 1 0;appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink-2);
+    font-family:var(--sans);font-size:12px;font-weight:600;padding:7px 6px;border-radius:10px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pal-try-gender button.on{background:#3F5A45;border-color:#3F5A45;color:#fff;font-weight:700}
+  .pal-try-styles{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:2px}
+  .pal-try-style{
+    appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink-2);border-radius:999px;
+    padding:5px 10px;font-family:var(--sans);font-size:11.5px;font-weight:600;line-height:1.25;white-space:nowrap;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .pal-try-style.on{background:#3F5A45;border-color:#3F5A45;color:#fff;font-weight:700}
+  .pal-try-sect{font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.03em;color:var(--pt-muted);margin:10px 2px 5px}
+  .pal-try-parts{display:flex;flex-wrap:wrap;gap:5px}
+  .pal-try-part{
+    appearance:none;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink-2);border-radius:999px;padding:4px 10px 4px 5px;font-family:var(--sans);font-size:11.5px;
+    font-weight:600;line-height:1.3;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .pal-try-part i{width:17px;height:17px;border-radius:50%;flex:0 0 17px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.16)}
+  .pal-try-part.on{background:#3F5A45;border-color:#3F5A45;color:#fff;font-weight:700}
+  .pal-try-part.on i{box-shadow:0 0 0 1.5px #fff, inset 0 0 0 1px rgba(0,0,0,.15)}
+  .pal-try-colorbar{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+  .pal-try-colors{display:contents}
+  .pal-try-cc{
+    appearance:none;display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink-2);border-radius:999px;padding:3px 7px 3px 4px;font-family:var(--sans);font-size:10.5px;
+    font-weight:600;line-height:1.3;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .pal-try-cc .pal-dot{width:13px;height:13px;flex:0 0 13px}
+  .pal-try-cc.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+  .pal-try-cc.on .pal-dot{box-shadow:0 0 0 1.5px var(--card), inset 0 0 0 1px rgba(0,0,0,.16)}
+  .pal-try-cc:active{opacity:.65}
+  .pal-try-custom{display:inline-flex;align-items:center;gap:4px;border:1px dashed var(--line-2);border-radius:999px;padding:3px 8px 3px 4px;font-family:var(--sans);font-size:10.5px;font-weight:600;color:var(--ink-2);cursor:pointer}
+  .pal-try-custom input{width:17px;height:17px;border:0;padding:0;margin:0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}
+  .pal-try-custom input::-webkit-color-swatch-wrapper{padding:0}
+  .pal-try-custom input::-webkit-color-swatch{border:0;border-radius:50%}
+  .pal-try-tools{display:flex;gap:6px;margin-top:10px}
+  .pal-try-tool{
+    flex:1 1 0;appearance:none;border:1px dashed var(--line-2);
+    background:color-mix(in srgb, var(--paper-2) 72%, var(--card));color:var(--ink);border-radius:999px;
+    padding:6px 8px;font-family:var(--sans);font-size:11.5px;font-weight:600;white-space:nowrap;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pal-try-tool:active{opacity:.6}
+  .pal-try-foot{
+    flex:0 0 auto;display:flex;gap:7px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--line);background:var(--card);
+  }
+  .pal-try-act{
+    flex:1 1 0;appearance:none;border:1px solid var(--line-2);background:var(--paper-2);color:var(--ink);
+    border-radius:11px;padding:9px 8px;font-family:var(--sans);font-size:12px;font-weight:600;line-height:1.25;
+    white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .pal-try-act.solid{background:#3F5A45;border-color:#3F5A45;color:#fff;font-weight:700}
+  .pal-try-act:active{opacity:.7}
+  @media (max-width:359px){ .pal-try-act{font-size:11px;padding:8px 4px} .pal-try-t{font-size:14.5px} }
+  @media (min-width:760px){
+    .pal-try{padding:20px}
+    .pal-try-body{flex-direction:row}
+    .pal-try-stage{width:46%;border-bottom:0;border-right:1px solid var(--line);padding:14px;justify-content:center}
+    .pal-try-frame{height:auto;width:min(100%,430px,calc(min(68svh,620px) * 0.75))}
+    .pal-try-panel{padding:14px 16px 16px}
+    .pal-try-head{padding:14px 16px 11px}
+    .pal-try-t{font-size:17px}
+    .pal-try-foot{justify-content:flex-end;padding:11px 16px calc(11px + env(safe-area-inset-bottom))}
+    .pal-try-act{flex:0 0 auto;padding:9px 16px;font-size:12.5px}
+  }
   /* 내 색조합 폼 */
   .pal-form-rows{display:flex;flex-direction:column;gap:8px;margin-top:2px}
   .pal-frow{display:flex;align-items:center;gap:7px}
@@ -3425,6 +3542,48 @@
         <button type="button" data-act="pal-look-lb-g" data-g="m" aria-pressed="false">👔 남자 룩</button>
         <button type="button" data-act="pal-look-lb-g" data-g="w" aria-pressed="false">👗 여자 룩</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- 룩 실시간 컬러 입혀 보기 -->
+<div class="pal-try" id="palTryModal" hidden role="dialog" aria-modal="true" aria-labelledby="palTryTitle">
+  <div class="pal-try-bd" data-act="pal-try-close"></div>
+  <div class="pal-try-card">
+    <div class="pal-try-head">
+      <span class="pal-try-ht">
+        <span class="pal-try-t" id="palTryTitle">🎨 룩 컬러 입혀 보기</span>
+        <span class="pal-try-sub" id="palTrySub"></span>
+      </span>
+      <button type="button" class="btn" data-act="pal-try-close">닫기</button>
+    </div>
+    <div class="pal-try-body">
+      <div class="pal-try-stage">
+        <div class="pal-try-frame">
+          <canvas id="palTryCanvas" width="600" height="800" aria-label="룩 컬러 미리보기 — 옷을 누르면 그 부위가 골라져요"></canvas>
+          <div class="pal-try-load" id="palTryLoad" hidden><span class="spin"></span>불러오는 중</div>
+        </div>
+        <p class="pal-try-tip">옷을 눌러 부위를 고르고, 아래 색 칩을 누르면 바로 입혀져요</p>
+      </div>
+      <div class="pal-try-panel">
+        <div class="pal-try-gender" id="palTryGender" role="tablist" aria-label="성별"></div>
+        <div class="pal-try-styles" id="palTryStyles" role="tablist" aria-label="스타일"></div>
+        <div class="pal-try-sect">부위</div>
+        <div class="pal-try-parts" id="palTryParts"></div>
+        <div class="pal-try-sect">색 고르기</div>
+        <div class="pal-try-colorbar">
+          <div class="pal-try-colors" id="palTryColors"></div>
+          <label class="pal-try-custom"><input type="color" id="palTryCustom" value="#888888" aria-label="직접 색 고르기"><span>직접 고르기</span></label>
+        </div>
+        <div class="pal-try-tools">
+          <button type="button" class="pal-try-tool" data-act="pal-try-random">🎲 랜덤 배색</button>
+          <button type="button" class="pal-try-tool" data-act="pal-try-white">화이트 초기화</button>
+        </div>
+      </div>
+    </div>
+    <div class="pal-try-foot">
+      <button type="button" class="pal-try-act" data-act="pal-try-save">내 색조합 저장</button>
+      <button type="button" class="pal-try-act solid" data-act="pal-try-outfit">이 색으로 코디 짜기 →</button>
     </div>
   </div>
 </div>
@@ -5183,7 +5342,7 @@
   var ROOM_LAT = {bedroom:'bedroom', living:'living room', kitchen:'kitchen', homegym:'home gym', dressroom:'dressing room'};
   /* 드레스룸 시안 B(확정) — 우드 벽면 옷장(왼쪽·가운데) + 우측 창가 화장대·향수 트레이 */
   var DRESS_LAYOUT = 'b';
-  var ASSET_VER = '?v=20261223a';
+  var ASSET_VER = '?v=20261223b';
   function asset(src){
     if(window.__MAZT_FILE__ || String(src).indexOf('data:') === 0) return src;
     return src + ASSET_VER;
@@ -11915,7 +12074,10 @@
       palLookHTML(p) +
       '<div class="pal-foot">' +
         '<span class="pal-match">' + esc(palMatchText(p)) + '</span>' +
-        '<button type="button" class="pal-go" data-act="pal-to-outfit" data-id="' + esc(p.id) + '">이 색으로 코디 짜기 →</button>' +
+        '<span class="pal-foot-acts">' +
+          '<button type="button" class="pal-trymini" data-act="pal-try-open" data-id="' + esc(p.id) + '" aria-label="' + esc((p.title || '색조합') + ' 색을 룩에 입혀 보기') + '">🎨 입혀 보기</button>' +
+          '<button type="button" class="pal-go" data-act="pal-to-outfit" data-id="' + esc(p.id) + '">이 색으로 코디 짜기 →</button>' +
+        '</span>' +
       '</div>' +
     '</div>';
   }
@@ -11945,6 +12107,10 @@
     var list = paletteVisibleList();
     var active = toks.length || (palColorLabel() !== '') || (f !== 'all');
     return '<div class="pal-pane">' +
+      '<div class="pal-trybar">' +
+        '<button type="button" class="pal-tryopen" data-act="pal-try-open">🎨 룩에 입혀 보기</button>' +
+        '<span class="pal-tryhint">색을 골라 코트·니트·바지·신발에 바로 입혀요</span>' +
+      '</div>' +
       '<div class="pal-colwrap">' +
         '<div class="pal-colbar' + (colsOpen ? ' open' : '') + '" role="group" aria-label="기준 색 고르기">' + colChips + '</div>' +
         '<button type="button" class="pal-ccmore" id="palColMore" data-act="pal-color-more" aria-expanded="' + (colsOpen ? 'true' : 'false') + '" aria-label="기준 색 칩 더보기·접기">' + (colsOpen ? '접기' : '더보기') + '</button>' +
@@ -12305,6 +12471,479 @@
     });
   }
 
+  /* ================= 색조합 — 룩 실시간 컬러 입혀 보기 (2026-12-23) =================
+     8개 흰 베이스 템플릿(assets/recolor/{id}_base.webp)과 부위 라벨맵({id}_mask.png)을
+     multiply 블렌드로 즉시 칠한다. 서버 호출 없음, 지금 보는 템플릿 1개만 디코딩해 둔다.
+     라벨 id: 0 none · 1 outer · 2 top · 3 pants · 4 shoes · 5 bag · 6 lining(=아우터×0.8) */
+  var PALTRY_W = 600, PALTRY_H = 800;
+  var PALTRY_STYLES = [
+    {k:'coat', label:'미니멀 코트'},
+    {k:'casual', label:'캐주얼'},
+    {k:'athleisure', label:'애슬레저'},
+    {k:'amekaji', label:'아메카지'}
+  ];
+  var PALTRY_BAG = {
+    m:{coat:false, casual:false, athleisure:false, amekaji:false},
+    w:{coat:true, casual:true, athleisure:false, amekaji:true}
+  };
+  var PALTRY_PARTS = [
+    {k:'outer', id:1, label:'아우터'},
+    {k:'top', id:2, label:'이너'},
+    {k:'pants', id:3, label:'하의'},
+    {k:'shoes', id:4, label:'신발'},
+    {k:'bag', id:5, label:'가방'}
+  ];
+  var PALTRY_DEFAULT = {outer:'#36383E', top:'#E5DCCB', pants:'#1F1F21', shoes:'#1F1F21', bag:'#4A3327'};
+  var PALTRY_KW = [
+    {g:'outer', re:/아우터|코트|자켓|재킷|블레이저|수트|가디건|셸|집업|무스탕|패딩|점퍼/},
+    {g:'top', re:/니트|이너|셔츠|블라우스|티셔츠|상의|스웻|후드|맨투맨|폴로/},
+    {g:'pants', re:/하의|팬츠|데님|스커트|카고|슬랙스|조거/},
+    {g:'shoes', re:/슈즈|신발|스니커즈|구두|부츠|벨트/},
+    {g:'bag', re:/가방/}
+  ];
+  var palTryLoaded = null;     // {key, base:Uint8ClampedArray, mask:Uint8Array, idx:{partId:Int32Array}}
+  var palTryLoadingKey = '';
+  var palTryLoadingP = null;
+  var palTryOut = null;
+  var palTryHideT = 0;
+
+  function palTryKey(g, style){ return (g === 'w' ? 'women' : 'men') + '_' + style; }
+  function palTryHasBag(g, style){
+    var row = PALTRY_BAG[g === 'w' ? 'w' : 'm'];
+    return !!(row && row[style]);
+  }
+  function palTryPartList(st){
+    var hasBag = palTryHasBag(st.g, st.style);
+    return PALTRY_PARTS.filter(function(p){ return p.k !== 'bag' || hasBag; });
+  }
+  function palTryHexRGB(hex){
+    var h = String(hex || '').replace('#', '');
+    if(h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if(h.length !== 6 || /[^0-9a-f]/i.test(h)) return [255, 255, 255];
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function palTryColorName(hex, st){
+    var up = String(hex || '').toUpperCase();
+    if(st && st.names && st.names[up]) return st.names[up];
+    for(var i = 0; i < PAL_COLOR_CHIPS.length; i++){
+      if(String(PAL_COLOR_CHIPS[i].hex || '').toUpperCase() === up) return PAL_COLOR_CHIPS[i].label;
+    }
+    if(up === '#FFFFFF') return '화이트';
+    return up;
+  }
+  function palTryGroupOf(tok){
+    tok = String(tok || '');
+    if(!tok) return '';
+    if(/스카프|머플러|캡|비니|액세서리|스트랩|양말|모자|안경|시계/.test(tok)) return '';
+    for(var i = 0; i < PALTRY_KW.length; i++){ if(PALTRY_KW[i].re.test(tok)) return PALTRY_KW[i].g; }
+    return '';
+  }
+  /* 색조합 카드의 색·역할을 아우터·이너·하의·신발·가방에 똑똑하게 배분한다.
+     역할 색 이름은 팔레트 색 이름과 살짝 다를 때가 있어(예: ‘다크브라운’ ↔ ‘초코’)
+     정확 일치 → 부분 일치 → 24색 칩 색감 키 겹침 순으로 찾는다. */
+  function palTryChipKeysOf(name){
+    var nm = String(name || '').replace(/\s+/g, '').toLowerCase();
+    var out = [];
+    if(!nm) return out;
+    PAL_COLOR_CHIPS.forEach(function(ch){
+      if(ch.k === 'all' || !ch.keys) return;
+      for(var i = 0; i < ch.keys.length; i++){
+        var key = String(ch.keys[i]).toLowerCase();
+        if(!key) continue;
+        if(nm === key || nm.indexOf(key) >= 0 || (nm.length >= 2 && key.indexOf(nm) >= 0)){ out.push(ch.k); break; }
+      }
+    });
+    return out;
+  }
+  function palTryMapPalette(p){
+    var cols = (p && Array.isArray(p.colors)) ? p.colors : [];
+    var byName = {};
+    cols.forEach(function(c){
+      if(!c || !c.name) return;
+      byName[String(c.name).replace(/\s+/g, '')] = c.hex;
+    });
+    var nameKeys = {};
+    Object.keys(byName).forEach(function(nm){ nameKeys[nm] = palTryChipKeysOf(nm); });
+    function hexOfRole(r){
+      var subs = String(r && r.color || '').split(/[\/·,]+/).map(function(x){ return x.replace(/\s+/g, ''); }).filter(Boolean);
+      if(!subs.length) return '';
+      var i, k, j;
+      for(i = 0; i < subs.length; i++){ if(byName[subs[i]]) return byName[subs[i]]; }
+      for(i = 0; i < subs.length; i++){
+        var sv = subs[i].toLowerCase();
+        if(sv.length < 2) continue;
+        for(k in byName){
+          var kn = k.toLowerCase();
+          if(kn.length >= 2 && (kn.indexOf(sv) >= 0 || sv.indexOf(kn) >= 0)) return byName[k];
+        }
+      }
+      for(i = 0; i < subs.length; i++){
+        var sk = palTryChipKeysOf(subs[i]);
+        if(!sk.length) continue;
+        for(k in byName){
+          var nk = nameKeys[k] || [];
+          for(j = 0; j < sk.length; j++){ if(nk.indexOf(sk[j]) >= 0) return byName[k]; }
+        }
+      }
+      return '';
+    }
+    var roles = (p && Array.isArray(p.roles)) ? p.roles : [];
+    var parsed = roles.map(function(r){
+      var toks = String(r && r.part || '').split(/[·\/,]+/).map(function(x){ return x.replace(/\s+/g, ''); }).filter(Boolean);
+      return {hex:hexOfRole(r), toks:toks};
+    });
+    /* 부위별 후보 색을 적는다 — 역할의 첫 부위(주 부위)가 앞에 오고 뒤 부위는 뒤에 붙는다.
+       예: ‘니트·코트’는 이너(주) · 아우터(보조) */
+    var cand = {outer:[], top:[], pants:[], shoes:[], bag:[]};
+    parsed.forEach(function(r){
+      if(!r.hex) return;
+      for(var i = 0; i < r.toks.length; i++){
+        var g = palTryGroupOf(r.toks[i]);
+        if(!g) continue;
+        if(cand[g].indexOf(r.hex) < 0) cand[g].push(r.hex);
+      }
+    });
+    var out = {outer:'', top:'', pants:'', shoes:'', bag:''};
+    var used = [];
+    /* 앞 부위부터, 아직 안 쓴 색 후보를 먼저 고른다 — 색이 한 부위에 몰리지 않고 골고루 퍼지게 */
+    PALTRY_PARTS.forEach(function(d){
+      var list = cand[d.k];
+      if(!list || !list.length) return;
+      var pick = '';
+      for(var i = 0; i < list.length; i++){ if(used.indexOf(list[i]) < 0){ pick = list[i]; break; } }
+      if(!pick) pick = list[0];
+      out[d.k] = pick;
+      if(used.indexOf(pick) < 0) used.push(pick);
+    });
+    function lum(h){ var c = palTryHexRGB(h); return (c[0] * 299 + c[1] * 587 + c[2] * 114) / 1000; }
+    var hexes = cols.slice().sort(function(a, b){ return (Number(b && b.pct) || 0) - (Number(a && a.pct) || 0); })
+      .map(function(c){ return c && c.hex; })
+      .filter(function(h){ return /^#[0-9a-f]{6}$/i.test(h || ''); });
+    if(!hexes.length) hexes = ['#36383E', '#E5DCCB', '#1F1F21'];
+    if(!out.outer) out.outer = hexes[0];
+    if(!out.pants) out.pants = hexes[Math.min(1, hexes.length - 1)];
+    if(!out.top) out.top = hexes.slice().sort(function(a, b){ return lum(b) - lum(a); })[0];
+    if(!out.shoes) out.shoes = hexes.slice().sort(function(a, b){ return lum(a) - lum(b); })[0];
+    if(!out.bag) out.bag = out.shoes;
+    PALTRY_PARTS.forEach(function(d){
+      if(!/^#[0-9a-f]{6}$/i.test(out[d.k] || '')) out[d.k] = PALTRY_DEFAULT[d.k];
+      out[d.k] = out[d.k].toUpperCase();
+    });
+    return out;
+  }
+  function palTryLoadImages(g, style){
+    var key = palTryKey(g, style);
+    if(palTryLoaded && palTryLoaded.key === key) return Promise.resolve(palTryLoaded);
+    if(palTryLoadingKey === key && palTryLoadingP) return palTryLoadingP;
+    var baseUrl = 'assets/recolor/' + key + '_base.webp' + ASSET_VER;
+    var maskUrl = 'assets/recolor/' + key + '_mask.png' + ASSET_VER;
+    palTryLoadingKey = key;
+    var p = new Promise(function(resolve, reject){
+      var imB = new Image(), imM = new Image(), n = 0, bad = false;
+      function fail(){ if(bad) return; bad = true; palTryLoadingKey = ''; reject(new Error('recolor asset load failed')); }
+      function done(){
+        if(bad || ++n < 2) return;
+        try{
+          var cv = document.createElement('canvas');
+          cv.width = PALTRY_W; cv.height = PALTRY_H;
+          var cx = cv.getContext('2d', {willReadFrequently:true});
+          cx.drawImage(imB, 0, 0, PALTRY_W, PALTRY_H);
+          var bd = cx.getImageData(0, 0, PALTRY_W, PALTRY_H).data;
+          cx.clearRect(0, 0, PALTRY_W, PALTRY_H);
+          cx.drawImage(imM, 0, 0, PALTRY_W, PALTRY_H);
+          var md = cx.getImageData(0, 0, PALTRY_W, PALTRY_H).data;
+          var mask = new Uint8Array(PALTRY_W * PALTRY_H);
+          var counts = [0, 0, 0, 0, 0, 0, 0];
+          for(var i = 0, j = 0; i < mask.length; i++, j += 4){
+            var v = md[j];
+            if(v > 6) v = 0;
+            mask[i] = v;
+            counts[v]++;
+          }
+          var idx = {};
+          for(var pid = 1; pid <= 6; pid++) idx[pid] = new Int32Array(counts[pid]);
+          var fill = [0, 0, 0, 0, 0, 0, 0];
+          for(var i2 = 0; i2 < mask.length; i2++){
+            var pv = mask[i2];
+            if(pv) idx[pv][fill[pv]++] = i2;
+          }
+          palTryLoaded = {key:key, base:bd, mask:mask, idx:idx};
+          palTryLoadingKey = '';
+          resolve(palTryLoaded);
+        }catch(err){
+          fail();
+        }
+      }
+      imB.onload = done; imM.onload = done;
+      imB.onerror = fail; imM.onerror = fail;
+      imB.src = baseUrl; imM.src = maskUrl;
+    });
+    palTryLoadingP = p;
+    return p;
+  }
+  function palTryPaintCanvas(){
+    var st = state.palTry;
+    var cv = $('#palTryCanvas');
+    if(!st || !cv) return;
+    var key = palTryKey(st.g, st.style);
+    if(!palTryLoaded || palTryLoaded.key !== key) return;
+    var L = palTryLoaded;
+    var cx = cv.getContext('2d');
+    if(!palTryOut || palTryOut.width !== PALTRY_W || palTryOut.height !== PALTRY_H) palTryOut = cx.createImageData(PALTRY_W, PALTRY_H);
+    var out = palTryOut, o = out.data, b = L.base;
+    o.set(b);
+    for(var pi = 0; pi < PALTRY_PARTS.length; pi++){
+      var def = PALTRY_PARTS[pi];
+      var hex = st.colors[def.k];
+      if(!hex) continue;
+      var rgb = palTryHexRGB(hex);
+      var arr = L.idx[def.id];
+      if(!arr || !arr.length) continue;
+      for(var n = 0; n < arr.length; n++){
+        var j = arr[n] * 4;
+        o[j] = (b[j] * rgb[0] / 255) | 0;
+        o[j + 1] = (b[j + 1] * rgb[1] / 255) | 0;
+        o[j + 2] = (b[j + 2] * rgb[2] / 255) | 0;
+      }
+    }
+    /* 안감은 아우터 색을 0.8배로 어둡게 */
+    var lin = L.idx[6];
+    if(lin && lin.length){
+      var ar = palTryHexRGB(st.colors.outer || '#36383E');
+      var lr = Math.round(ar[0] * 0.8), lg = Math.round(ar[1] * 0.8), lb = Math.round(ar[2] * 0.8);
+      for(var m = 0; m < lin.length; m++){
+        var k = lin[m] * 4;
+        o[k] = (b[k] * lr / 255) | 0;
+        o[k + 1] = (b[k + 1] * lg / 255) | 0;
+        o[k + 2] = (b[k + 2] * lb / 255) | 0;
+      }
+    }
+    cx.putImageData(out, 0, 0);
+  }
+  function palTryPaintUI(){
+    var st = state.palTry;
+    if(!st) return;
+    var sub = $('#palTrySub');
+    if(sub) sub.textContent = st.srcTitle ? ('‘' + st.srcTitle + '’ 색조합에서 시작') : '';
+    var gEl = $('#palTryGender');
+    if(gEl){
+      gEl.innerHTML = [['m', '남자'], ['w', '여자']].map(function(x){
+        var on = st.g === x[0];
+        return '<button type="button" class="' + (on ? 'on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-act="pal-try-g" data-v="' + x[0] + '">' + x[1] + '</button>';
+      }).join('');
+    }
+    var sEl = $('#palTryStyles');
+    if(sEl){
+      sEl.innerHTML = PALTRY_STYLES.map(function(x){
+        var on = st.style === x.k;
+        return '<button type="button" class="pal-try-style' + (on ? ' on' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-act="pal-try-style" data-v="' + x.k + '">' + x.label + '</button>';
+      }).join('');
+    }
+    var pEl = $('#palTryParts');
+    if(pEl){
+      pEl.innerHTML = palTryPartList(st).map(function(x){
+        var on = st.part === x.k;
+        var hx = /^#[0-9a-f]{6}$/i.test(st.colors[x.k] || '') ? st.colors[x.k] : '#ffffff';
+        return '<button type="button" class="pal-try-part' + (on ? ' on' : '') + '" data-act="pal-try-part" data-v="' + x.k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          '<i style="background:' + esc(hx) + '"></i>' + x.label + '</button>';
+      }).join('');
+    }
+    var cEl = $('#palTryColors');
+    if(cEl){
+      var cur = String(st.colors[st.part] || '').toLowerCase();
+      cEl.innerHTML = PAL_COLOR_CHIPS.filter(function(c){ return c.k !== 'all'; }).map(function(c){
+        var on = cur === String(c.hex || '').toLowerCase();
+        return '<button type="button" class="pal-try-cc' + (on ? ' on' : '') + '" data-act="pal-try-color" data-v="' + esc(c.k) + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(c.name) + '">' +
+          '<i class="pal-dot" style="background:' + esc(c.hex) + '"></i><span>' + esc(c.label) + '</span></button>';
+      }).join('');
+    }
+    var cust = $('#palTryCustom');
+    if(cust){
+      var chx = st.colors[st.part];
+      if(!/^#[0-9a-f]{6}$/i.test(chx || '')) chx = '#ffffff';
+      if(cust.value.toLowerCase() !== chx.toLowerCase()) cust.value = chx.toLowerCase();
+    }
+    palTryPaintCanvas();
+  }
+  function palTryEnsureLoaded(){
+    var st = state.palTry;
+    if(!st) return;
+    var key = palTryKey(st.g, st.style);
+    var ld = $('#palTryLoad');
+    if(palTryLoaded && palTryLoaded.key === key){
+      if(ld) ld.hidden = true;
+      palTryPaintCanvas();
+      return;
+    }
+    if(ld) ld.hidden = false;
+    palTryLoadImages(st.g, st.style).then(function(L){
+      if(!state.palTry) return;
+      if(palTryKey(state.palTry.g, state.palTry.style) !== L.key) return;
+      if(ld) ld.hidden = true;
+      palTryPaintCanvas();
+    }).catch(function(){
+      if(ld) ld.hidden = true;
+      toast('룩 이미지를 불러오지 못했어요');
+    });
+  }
+  function palTryOpen(id){
+    var keep = state.palTry;
+    var p = id ? paletteGet(id) : null;
+    var g = keep ? keep.g : (state.closetGender === 'F' ? 'w' : 'm');
+    var style = keep ? keep.style : 'coat';
+    var part = keep ? keep.part : 'outer';
+    var colors, names = {};
+    var srcTitle = '';
+    if(p){
+      colors = palTryMapPalette(p);
+      srcTitle = p.title || '색조합';
+      (p.colors || []).forEach(function(c){
+        if(c && /^#[0-9a-f]{6}$/i.test(c.hex || '') && c.name) names[String(c.hex).toUpperCase()] = c.name;
+      });
+    } else if(keep && !keep.srcId && keep.colors){
+      colors = JSON.parse(JSON.stringify(keep.colors));
+      names = keep.names || {};
+    } else {
+      colors = JSON.parse(JSON.stringify(PALTRY_DEFAULT));
+    }
+    var tmp = {g:g, style:style};
+    if(!palTryPartList(tmp).some(function(x){ return x.k === part; })) part = 'outer';
+    state.palTry = {g:g, style:style, part:part, colors:colors, names:names, srcId: p ? p.id : '', srcTitle: srcTitle};
+    var modal = $('#palTryModal');
+    if(!modal) return;
+    if(palTryHideT){ clearTimeout(palTryHideT); palTryHideT = 0; }
+    palTryPaintUI();
+    modal.hidden = false;
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ if(state.palTry) modal.classList.add('open'); }); });
+    palTryEnsureLoaded();
+  }
+  function palTryClose(instant){
+    var m = $('#palTryModal');
+    if(!m) return;
+    m.classList.remove('open');
+    if(instant){ m.hidden = true; if(palTryHideT){ clearTimeout(palTryHideT); palTryHideT = 0; } return; }
+    if(palTryHideT) clearTimeout(palTryHideT);
+    palTryHideT = setTimeout(function(){ if(m && !m.classList.contains('open')) m.hidden = true; palTryHideT = 0; }, 230);
+  }
+  function palTrySetG(v){
+    var st = state.palTry;
+    if(!st) return;
+    st.g = (v === 'w') ? 'w' : 'm';
+    if(!palTryPartList(st).some(function(x){ return x.k === st.part; })) st.part = 'outer';
+    palTryPaintUI();
+    palTryEnsureLoaded();
+  }
+  function palTrySetStyle(v){
+    var st = state.palTry;
+    if(!st) return;
+    if(!PALTRY_STYLES.some(function(x){ return x.k === v; })) return;
+    st.style = v;
+    if(!palTryPartList(st).some(function(x){ return x.k === st.part; })) st.part = 'outer';
+    palTryPaintUI();
+    palTryEnsureLoaded();
+  }
+  function palTrySetPart(v){
+    var st = state.palTry;
+    if(!st) return;
+    if(!palTryPartList(st).some(function(x){ return x.k === v; })) return;
+    st.part = v;
+    palTryPaintUI();
+  }
+  function palTrySetColor(hex){
+    var st = state.palTry;
+    if(!st) return;
+    if(!/^#[0-9a-f]{6}$/i.test(hex || '')) return;
+    st.colors[st.part] = String(hex).toUpperCase();
+    palTryPaintUI();
+  }
+  function palTryRandom(){
+    var st = state.palTry;
+    if(!st) return;
+    var pool = PAL_COLOR_CHIPS.filter(function(c){ return c.k !== 'all'; }).map(function(c){ return String(c.hex).toUpperCase(); });
+    var used = [];
+    palTryPartList(st).forEach(function(x){
+      var cand = pool.filter(function(h){ return used.indexOf(h) < 0; });
+      if(!cand.length) cand = pool;
+      var h = cand[Math.floor(Math.random() * cand.length)];
+      used.push(h);
+      st.colors[x.k] = h;
+    });
+    palTryPaintUI();
+    toast('🎲 새 배색을 입혀 봤어요');
+  }
+  function palTryWhite(){
+    var st = state.palTry;
+    if(!st) return;
+    PALTRY_PARTS.forEach(function(d){ st.colors[d.k] = '#FFFFFF'; });
+    palTryPaintUI();
+    toast('화이트로 초기화했어요');
+  }
+  function palTryCanvasTap(e){
+    var st = state.palTry;
+    if(!st || !palTryLoaded) return;
+    var cv = $('#palTryCanvas');
+    if(!cv) return;
+    var r = cv.getBoundingClientRect();
+    if(!r.width || !r.height) return;
+    var x = Math.floor((e.clientX - r.left) / r.width * PALTRY_W);
+    var y = Math.floor((e.clientY - r.top) / r.height * PALTRY_H);
+    if(x < 0 || y < 0 || x >= PALTRY_W || y >= PALTRY_H) return;
+    var pid = palTryLoaded.mask[y * PALTRY_W + x];
+    if(!pid || pid > 5) return;
+    var key = '';
+    PALTRY_PARTS.forEach(function(d){ if(d.id === pid) key = d.k; });
+    if(!key) return;
+    if(!palTryPartList(st).some(function(d){ return d.k === key; })) return;
+    if(st.part !== key){ st.part = key; palTryPaintUI(); }
+  }
+  function palTryStyleLabel(k){
+    var s = '';
+    PALTRY_STYLES.forEach(function(x){ if(x.k === k) s = x.label; });
+    return s || '룩';
+  }
+  function palTryToOutfit(){
+    var st = state.palTry;
+    if(!st) return;
+    var parts = palTryPartList(st);
+    var styleLabel = palTryStyleLabel(st.style);
+    var bits = parts.map(function(x){ return x.label + ' ' + palTryColorName(st.colors[x.k], st); }).join(' · ');
+    var title = st.srcTitle ? String(st.srcTitle).slice(0, 50) : ('커스텀 룩 · ' + styleLabel);
+    var memo = ('룩 컬러 · ' + styleLabel + ' · ' + bits).slice(0, 200);
+    palTryClose(true);
+    closeSheetEl('closetSheet');
+    setTimeout(function(){ openOutfit(null, {title:title, memo:memo}); }, 180);
+  }
+  function palTryToPaletteForm(){
+    var st = state.palTry;
+    if(!st) return;
+    var parts = palTryPartList(st);
+    var styleLabel = palTryStyleLabel(st.style);
+    var pct = [60, 30, 10];
+    var cols = [];
+    ['outer', 'top', 'pants'].forEach(function(k){
+      if(!parts.some(function(x){ return x.k === k; })) return;
+      var hx = st.colors[k];
+      cols.push({hex:hx, name:palTryColorName(hx, st), pct:pct[cols.length]});
+    });
+    if(cols.length < 2) cols.push({hex:'#E5DCCB', name:'아이보리', pct:40});
+    var extra = parts.filter(function(x){ return ['outer', 'top', 'pants'].indexOf(x.k) < 0; })
+      .map(function(x){ return x.label + ' ' + palTryColorName(st.colors[x.k], st); }).join(' · ');
+    var title = st.srcTitle ? (String(st.srcTitle) + ' 나만의 룩').slice(0, 40) : ('나만의 룩 · ' + styleLabel);
+    var memo = ('룩 컬러 · ' + styleLabel + (extra ? ' · ' + extra : '')).slice(0, 120);
+    palTryClose(true);
+    state.paletteEditId = null;
+    state.palRowActive = 0;
+    var h = $('#paletteFormHead'); if(h) h.textContent = '내 색조합';
+    var ti = $('#palTitle'); if(ti) ti.value = title;
+    var me = $('#palMemo'); if(me) me.value = memo;
+    palPaintRows(cols);
+    palPresetPaint();
+    var pb = $('#palPresetBody'); if(pb) pb.hidden = true;
+    var pbtn = $('#palPresetBtn'); if(pbtn) pbtn.setAttribute('aria-expanded', 'false');
+    var del = $('#palDel'); if(del) del.hidden = true;
+    openSheetEl('paletteSheet');
+  }
+
   function closetTabsHTML(){
     var n = {wear:wearItems().length, wish:wearWishItems().length, outfit:outfits().length, palette:BASE_PALETTES.length + customPalettes().length};
     function tab(v, label){
@@ -12524,7 +13163,9 @@
     state.paletteColsOpen = false;
     state.paletteEditId = null;
     state.palLook = null;
+    state.palTry = null;
     if(typeof palLookLbClose === 'function' && palLookLbState) palLookLbClose();
+    if(typeof palTryClose === 'function' && $('#palTryModal') && !$('#palTryModal').hidden) palTryClose(true);
     state.closetRows = null;
     state.closetBrand = '';
     state.closetQ = '';
@@ -18312,6 +18953,16 @@
       case 'pal-look-zoom': palLookZoom(t.dataset.id, t.dataset.g); break;
       case 'pal-look-lb-g': if(palLookLbState && (t.dataset.g === 'm' || t.dataset.g === 'w')){ palLookLbState.g = t.dataset.g; palLookPaintLb(); } break;
       case 'pal-look-lb-close': palLookLbClose(); break;
+      case 'pal-try-open': palTryOpen(t.dataset.id || null); break;
+      case 'pal-try-close': palTryClose(false); break;
+      case 'pal-try-g': palTrySetG(t.dataset.v); break;
+      case 'pal-try-style': palTrySetStyle(t.dataset.v); break;
+      case 'pal-try-part': palTrySetPart(t.dataset.v); break;
+      case 'pal-try-color': { var ptc0 = palColorChip(t.dataset.v); if(ptc0 && ptc0.hex) palTrySetColor(ptc0.hex); break; }
+      case 'pal-try-random': palTryRandom(); break;
+      case 'pal-try-white': palTryWhite(); break;
+      case 'pal-try-outfit': palTryToOutfit(); break;
+      case 'pal-try-save': palTryToPaletteForm(); break;
       case 'pal-edit': openPaletteForm(t.dataset.id); break;
       case 'close-palette': state.paletteEditId = null; closeSheetEl('paletteSheet'); break;
       case 'pal-color-add': palAddRow(); break;
@@ -19216,6 +19867,15 @@
   });
 
   $('#itemSave').addEventListener('click', function(){ saveItemDraft(false); });
+  /* 룩 컬러 입혀 보기 — 캔버스 터치로 부위 선택 · 직접 색 고르기 */
+  (function(){
+    var ptc = $('#palTryCanvas');
+    if(ptc) ptc.addEventListener('click', palTryCanvasTap);
+    document.addEventListener('input', function(e){
+      var t = e.target;
+      if(t && t.id === 'palTryCustom') palTrySetColor(t.value);
+    });
+  })();
 
   /* 같은 제목의 영화·드라마가 이미 등록돼 있으면 브라우저 confirm() 대신
      MAZT 감성의 인앱 팝업을 띄워 한 번 더 묻는다. */
@@ -19266,6 +19926,7 @@
     if(e.key !== 'Escape') return;
     if(!$('#mzDlg').hidden){ closeDialog(false); return; }
     if(palLookLbState){ palLookLbClose(); return; }
+    if(!$('#palTryModal').hidden){ palTryClose(false); return; }
     if(!$('#boardStage').hidden){
       if(state.boardZone) boardZoomTo(null); else closeBoard();
       return;
