@@ -4964,7 +4964,7 @@
         }catch(e){}
       });
       var moved = false;
-      function go(){
+      function commit(){
         if(moved) return;
         moved = true;
         chunk.forEach(function(it){
@@ -4975,8 +4975,15 @@
         });
         next();
       }
-      tx.oncomplete = go;
-      tx.onerror = tx.onabort = go;
+      function abort(){
+        /* 중간에 롤백된 묶음은 하나도 커밋된 것으로 치지 않는다 */
+        if(moved) return;
+        moved = true;
+        next();
+      }
+      tx.oncomplete = commit;
+      tx.onerror = abort;
+      tx.onabort = abort;
     }
     next();
   }
