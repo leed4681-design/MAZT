@@ -2341,8 +2341,8 @@
   .rf-link .btn{white-space:nowrap;font-size:11.5px}
   .rv-top{display:flex;align-items:flex-start;gap:12px;margin:0 0 4px}
   .rv-kicker{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase}
-  .rv-title{font-size:21px;line-height:1.35;color:var(--ink);margin:6px 0 2px}
-  .rv-sub{font-size:12px;color:var(--ink-3);margin:0 0 14px}
+  .rv-title{font-size:21px;line-height:1.35;color:var(--ink);margin:6px 0 2px;word-break:keep-all;overflow-wrap:anywhere}
+  .rv-sub{font-size:12px;color:var(--ink-3);margin:0 0 14px;word-break:keep-all;overflow-wrap:anywhere}
   .rv-serv{display:flex;align-items:center;gap:8px;margin:16px 0 10px;flex-wrap:wrap}
   .rv-serv>em{font-style:normal;font-size:11px;letter-spacing:.06em;color:var(--ink-3);margin-right:2px}
   .rv-serv button{
@@ -2357,8 +2357,8 @@
     padding:8px 2px;border-bottom:1px solid var(--line);
   }
   .rv-ing:last-child{border-bottom:0}
-  .rv-ing-n{font-size:12.5px;color:var(--ink);line-height:1.5}
-  .rv-ing-a{font-family:var(--mono);font-size:10.5px;color:var(--accent);white-space:nowrap}
+  .rv-ing-n{font-size:12.5px;color:var(--ink);line-height:1.5;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+  .rv-ing-a{flex:0 0 auto;font-family:var(--mono);font-size:10.5px;color:var(--accent);white-space:nowrap}
   .rv-ing.on .rv-ing-n,.rv-ing.on .rv-ing-a{text-decoration:line-through;color:var(--ink-3);opacity:.62}
   .rv-ing.on .rv-ing-n::before{content:'✓ ';text-decoration:none;color:var(--accent);opacity:.9}
   .rv-steps{margin:6px 0 0;padding:0;list-style:none;counter-reset:rv}
@@ -2404,7 +2404,7 @@
   .rv-sec-h em{font-style:normal;font-size:10px;color:var(--ink-3);letter-spacing:.01em}
   .rv-sec-h.rv-sec-sauce b{color:var(--accent)}
   .rv-steps li{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .rv-step-t{flex:1;min-width:0;word-break:keep-all}
+  .rv-step-t{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
   .rv-tstep{
     flex:0 0 auto;appearance:none;border:1px solid rgba(160,106,56,.28);
     border-color:color-mix(in srgb, var(--accent) 32%, transparent);
@@ -3178,8 +3178,8 @@
   .rc-thumb.dot img{object-fit:contain}
   .rc-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:1px 2px 0 0}
   .rc-meta{font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;color:var(--ink-3)}
-  .rc-card .rc-title{font-family:var(--serif);font-size:15.5px;font-weight:600;line-height:1.32;margin:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rc-sum{margin:1px 0 0;font-size:11.5px;line-height:1.45;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rc-card .rc-title{font-family:var(--serif);font-size:15.5px;font-weight:600;line-height:1.32;margin:0;color:var(--ink);white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+  .rc-sum{margin:1px 0 0;font-size:11.5px;line-height:1.45;color:var(--ink-2);white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
   .rc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:4px}
   .rc-badge{display:inline-block;font-size:9.5px;letter-spacing:.03em;color:var(--accent);background:rgba(160,106,56,.08);background:color-mix(in srgb, var(--accent) 9%, transparent);border:1px solid rgba(160,106,56,.28);border-color:color-mix(in srgb, var(--accent) 28%, transparent);border-radius:999px;padding:1px 8px;line-height:1.65;white-space:nowrap}
   .rc-share{appearance:none;border:0;background:transparent;color:var(--ink-3);font-family:var(--sans);font-size:10.5px;letter-spacing:.02em;padding:2px 4px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
@@ -3272,11 +3272,15 @@
   .rs-opt b{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--ink);white-space:nowrap}
   .rs-opt em{font-style:normal;font-size:9px;color:var(--ink-3);white-space:nowrap}
   .rs-opt.on{border-color:var(--accent);background:rgba(160,106,56,.07);background:color-mix(in srgb, var(--accent) 8%, var(--card));box-shadow:inset 0 0 0 1px var(--accent)}
-  .rs-prev{margin:0 0 12px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#FAF6EF;box-shadow:0 14px 30px -26px rgba(40,22,8,.8)}
+  .rs-prev{margin:0 0 12px;border-radius:14px;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;max-height:55vh;max-height:55svh;border:1px solid var(--line);background:#FAF6EF;box-shadow:0 14px 30px -26px rgba(40,22,8,.8)}
   .rs-prev img{display:block;width:100%;height:auto}
+  .rs-prev.rs-tall::after{content:'위아래로 넘겨 전체 카드를 볼 수 있어요';display:block;position:sticky;bottom:0;padding:6px 10px;text-align:center;font-size:10px;letter-spacing:.02em;color:var(--ink-3);background:linear-gradient(180deg,rgba(250,246,239,0),rgba(250,246,239,.96) 46%);pointer-events:none}
+  html.wide .rs-prev{max-height:50vh;max-height:50svh}
   .rs-hint{margin:8px 0 0;font-size:10.5px;line-height:1.6;color:var(--ink-3)}
   .rs-acts{display:flex;gap:8px;margin:12px 0 2px;flex-wrap:wrap}
-  .rs-acts .btn{flex:1;min-width:110px;justify-content:center}
+  .rs-acts .btn{flex:1;min-width:110px;justify-content:center;text-align:center;border:1px solid var(--line-2);border-radius:999px;font-size:12.5px;padding:13px 12px;min-height:46px;letter-spacing:.03em}
+  .rs-acts .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
+  .rs-acts .btn:active{opacity:.62}
   .rs-text{margin:0;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--field);font-family:var(--sans);font-size:11.5px;line-height:1.7;color:var(--ink);white-space:pre-wrap;word-break:break-word;max-height:250px;overflow-y:auto}
   .rs-linkbox{padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--field);font-family:var(--mono);font-size:10px;line-height:1.6;color:var(--ink-2);word-break:break-all;-webkit-user-select:all;user-select:all}
   .rs-in-meta{display:flex;flex-wrap:wrap;gap:4px 10px;margin:2px 0 12px;font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:var(--ink-3)}
@@ -16209,7 +16213,8 @@
     var names = [];
     d.ingRows.forEach(function(g){ if(g.name) names.push(g.name); });
     d.subGroups.forEach(function(g){ g.rows.forEach(function(x){ if(x.name) names.push(x.name); }); });
-    var sumTxt = names.length ? (names.slice(0, 7).join(', ') + (names.length > 7 ? '…' : '')) : String(r.sub || '');
+    /* 목록 카드 요약 — 재료가 많아도 잘라 내지 않고 전부 줄바꿈해서 보여 준다 */
+    var sumTxt = names.length ? names.join(', ') : String(r.sub || '');
     var isPhoto = !!r.photo;
     var src = recipePhotoSrc(r);
     return '<article class="rc-card" data-act="recipe-open" data-id="' + esc(r.id) + '">' +
@@ -18247,18 +18252,139 @@
     var d = new Date();
     return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate());
   }
+  /* ---- 포토카드 (Canvas 1080 × 1350+) — 내용이 길면 세로로 늘어나고 절대 자르지 않는다 ----
+     폭은 1080 고정, 높이는 '제목 + 소개 + 재료 + 조리 순서 + 푸터'에 필요한 만큼 늘린다(최소 1350).
+     재료 줄·단계 줄·제목을 말줄임(…)하거나 뒤쪽 단계를 빼는 일은 없다.
+     아주 긴 레시피로 높이가 iOS Safari 캔버스 한도(약 12000px)를 넘을 때만 글자 크기를 살짝 줄인다. */
   function rsDrawCard(r, img){
-    var W = 1080, H = 1350;
+    var W = 1080, MIN_H = 1350, MAX_H = 12000;
+    var PAPER = '#FAF6EF', INK = '#2B231B', INK2 = '#6E6152', INK3 = '#9C8E7C', OLIVE = '#3F5A45', LINE = 'rgba(43,35,27,.14)';
+    var d = recipeData(r);
+    var pad = 64, innerW = W - pad * 2;
+    var heroX = 56, heroY = 56, heroW = W - 112, heroH = 430;
+    var footerH = 94;      /* 맨 아래 푸터 영역 */
+    var footerGap = 56;    /* 본문 끝 → 푸터 구분선까지 여백 */
+    var mctx = document.createElement('canvas').getContext('2d');
+
+    var title = String(r.title || '레시피');
+    var metaBits = [];
+    if(r.minutes) metaBits.push(String(r.minutes).replace(/[^0-9]/g, '') + '분');
+    metaBits.push((Number(r.serv) || 1) + '인분');
+    if(r.sub) metaBits.push(String(r.sub));
+    var metaStr = metaBits.join('  ·  ');
+
+    var ingItems = [];
+    d.ingRows.forEach(function(x){ var a = rtRowAmt(x); ingItems.push(x.name + (a ? ' ' + a : '')); });
+    var multi = d.subGroups.length > 1;
+    d.subGroups.forEach(function(g){
+      g.rows.forEach(function(x, i){
+        var a = rtRowAmt(x);
+        ingItems.push((multi && i === 0 ? '[' + (g.label || '양념') + '] ' : '') + x.name + (a ? ' ' + a : ''));
+      });
+    });
+    var steps = d.stepRows.map(function(s, i){ return {n: (i + 1) + '.', text: s.text, min: s.minutes}; });
+
+    /* 주어진 글자 크기(fs)로 전체 레이아웃을 잰다 — 그리지는 않는다 */
+    function measure(fs, tsBase){
+      var L = {fs: fs};
+      /* 제목 — 길면 조금 줄이되 몇 줄이든 전부 보여 준다 */
+      var ts = tsBase;
+      mctx.font = '600 ' + ts + 'px Hahmlet, Pretendard, sans-serif';
+      var tl = rsWrapLines(mctx, title, innerW);
+      while(tl.length > 3 && ts > Math.round(tsBase * 0.72)){ ts -= 4; mctx.font = '600 ' + ts + 'px Hahmlet, Pretendard, sans-serif'; tl = rsWrapLines(mctx, title, innerW); }
+      L.ts = ts; L.titleLines = tl; L.titleLH = Math.round(ts * 1.24);
+
+      /* 시간 · 인분 · 한 줄 소개 — 줄 수 제한 없이 줄바꿈 */
+      mctx.font = '500 27px Pretendard, sans-serif';
+      L.metaLines = rsWrapLines(mctx, metaStr, innerW);
+      L.metaLH = 36;
+
+      var y = heroY + heroH + 62;
+      y += (L.titleLines.length - 1) * L.titleLH + 14;
+      y += 34;
+      y += (L.metaLines.length - 1) * L.metaLH + 34;
+      L.dividerY = y;
+      y += 46;
+      L.contentTop = y;
+
+      var lh = Math.round(fs * 1.52);
+      L.lh = lh;
+      L.hasIng = ingItems.length > 0;
+      L.hasSteps = steps.length > 0;
+      var cy = L.contentTop;
+
+      /* 재료 · 양념 */
+      if(L.hasIng){
+        mctx.font = '400 ' + fs + 'px Pretendard, sans-serif';
+        var colGap = 40;
+        var twoColW = (innerW - colGap) / 2;
+        /* 두 칸은 '한 줄에 다 들어가는 짧은 재료'가 6개 이상일 때만. 긴 이름은 한 칸으로 넓게 줄바꿈 */
+        var allShort = ingItems.every(function(it){ return mctx.measureText(it).width <= twoColW; });
+        L.cols = (ingItems.length > 5 && allShort) ? 2 : 1;
+        L.colGap = colGap;
+        L.colW = L.cols === 2 ? twoColW : innerW;
+        L.bullet = (L.cols === 1 && ingItems.length > 5);
+        var textW = L.bullet ? innerW - 18 : innerW;
+        var lineSets = ingItems.map(function(it){ return rsWrapLines(mctx, it, textW); });
+        L.ingCols = L.cols === 2
+          ? (function(){ var per = Math.ceil(lineSets.length / 2); return [lineSets.slice(0, per), lineSets.slice(per)]; })()
+          : [lineSets];
+        L.ingItemGap = Math.round(lh * 0.14);
+        L.ingHeadBase = cy + 26;
+        cy += 26 + 16;
+        L.ingTop = cy;
+        L.ingColH = L.ingCols.map(function(col){
+          var n = 0;
+          col.forEach(function(ls){ n += ls.length; });
+          return n * lh + Math.max(0, col.length - 1) * L.ingItemGap;
+        });
+        L.ingMaxH = Math.max.apply(null, L.ingColH);
+        cy += L.ingMaxH + 44;
+      }
+
+      /* 조리 순서 */
+      if(L.hasSteps){
+        mctx.font = '500 ' + Math.max(12, fs - 6) + 'px "JetBrains Mono", monospace';
+        var numW = mctx.measureText(steps[steps.length - 1].n).width;
+        L.numPad = Math.max(42, Math.ceil(numW) + 12);
+        var stepTextW = innerW - L.numPad;
+        L.stepGap = 12;
+        L.stepHeadBase = cy + 26;
+        cy += 26 + 16;
+        L.stepTop = cy;
+        L.stepRows = [];
+        var sh = 0;
+        mctx.font = '400 ' + fs + 'px Pretendard, sans-serif';
+        steps.forEach(function(st, i){
+          var txt = st.text + (st.min ? '  (' + st.min + '분)' : '');
+          var ls = rsWrapLines(mctx, txt, stepTextW);
+          L.stepRows.push({n: st.n, lines: ls});
+          sh += ls.length * lh + (i < steps.length - 1 ? L.stepGap : 0);
+        });
+        L.stepH = sh;
+        cy += sh;
+      }
+      L.contentBottom = cy;
+      L.H = Math.max(MIN_H, Math.ceil(L.contentBottom + footerGap + footerH));
+      return L;
+    }
+
+    var fs = 26, tsBase = 58;
+    var L = measure(fs, tsBase);
+    /* 아주 긴 레시피로 높이가 12000px을 넘으면 글자만 살짝 줄여 한도 안에 들어오게 (단계는 하나도 빼지 않는다) */
+    while(L.H > MAX_H && fs > 14){
+      fs -= 2;
+      tsBase = Math.max(36, Math.round(58 * fs / 26));
+      L = measure(fs, tsBase);
+    }
+
+    var H = L.H;
     var cv = document.createElement('canvas');
     cv.width = W; cv.height = H;
     var ctx = cv.getContext('2d');
-    var PAPER = '#FAF6EF', INK = '#2B231B', INK2 = '#6E6152', INK3 = '#9C8E7C', OLIVE = '#3F5A45', LINE = 'rgba(43,35,27,.14)';
-    var d = recipeData(r);
-    var pad = 64;
     ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
 
     /* 히어로 — 사진 또는 도트 일러스트. 배경색은 그림 가장자리 색에 맞춘다 */
-    var heroX = 56, heroY = 56, heroW = W - 112, heroH = 430;
     var isPhoto = !!(r.photo && img);
     var bg = '#F2EADD';
     if(img && !isPhoto){
@@ -18302,131 +18428,61 @@
     ctx.restore();
     ctx.textBaseline = 'alphabetic';
 
-    var y = heroY + heroH + 62;
     /* 제목 */
-    var title = String(r.title || '레시피');
-    var ts = 58;
+    var y0 = heroY + heroH + 62;
     ctx.fillStyle = INK;
-    ctx.font = '600 ' + ts + 'px Hahmlet, Pretendard, sans-serif';
-    var tl = rsWrapLines(ctx, title, W - pad * 2);
-    while(tl.length > 2 && ts > 40){ ts -= 4; ctx.font = '600 ' + ts + 'px Hahmlet, Pretendard, sans-serif'; tl = rsWrapLines(ctx, title, W - pad * 2); }
-    if(tl.length > 2){ tl = [tl[0], tl[1].slice(0, Math.max(1, tl[1].length - 1)) + '…']; }
-    var titleLH = Math.round(ts * 1.24);
-    tl.forEach(function(line, i){ ctx.fillText(line, pad, y + i * titleLH); });
-    y += (tl.length - 1) * titleLH + 14;
+    ctx.font = '600 ' + L.ts + 'px Hahmlet, Pretendard, sans-serif';
+    L.titleLines.forEach(function(line, i){ ctx.fillText(line, pad, y0 + i * L.titleLH); });
 
     /* 시간 · 인분 · 한 줄 소개 */
-    var metaBits = [];
-    if(r.minutes) metaBits.push(String(r.minutes).replace(/[^0-9]/g, '') + '분');
-    metaBits.push((Number(r.serv) || 1) + '인분');
-    if(r.sub) metaBits.push(String(r.sub));
+    var metaTop = y0 + (L.titleLines.length - 1) * L.titleLH + 14 + 34;
     ctx.font = '500 27px Pretendard, sans-serif';
     ctx.fillStyle = OLIVE;
-    var ml = rsWrapLines(ctx, metaBits.join('  ·  '), W - pad * 2);
-    if(ml.length > 2){ ml = ml.slice(0, 2); ml[1] = ml[1].slice(0, Math.max(1, ml[1].length - 1)) + '…'; }
-    y += 34;
-    ml.forEach(function(line, i){ ctx.fillText(line, pad, y + i * 36); });
-    y += (ml.length - 1) * 36 + 34;
+    L.metaLines.forEach(function(line, i){ ctx.fillText(line, pad, metaTop + i * L.metaLH); });
 
-    ctx.fillStyle = LINE; ctx.fillRect(pad, y, W - pad * 2, 2);
-    y += 46;
+    ctx.fillStyle = LINE; ctx.fillRect(pad, L.dividerY, innerW, 2);
 
-    /* 본문 — 남는 높이에 맞춰 글자를 줄여 배치 */
-    var footerY = H - 94;
-    var availH = footerY - 30 - y;
-    var ingItems = [];
-    d.ingRows.forEach(function(x){ var a = rtRowAmt(x); ingItems.push(x.name + (a ? ' ' + a : '')); });
-    var multi = d.subGroups.length > 1;
-    d.subGroups.forEach(function(g){
-      g.rows.forEach(function(x, i){
-        var a = rtRowAmt(x);
-        ingItems.push((multi && i === 0 ? '[' + (g.label || '양념') + '] ' : '') + x.name + (a ? ' ' + a : ''));
-      });
-    });
-    var steps = d.stepRows.map(function(s, i){ return {n: i + 1, text: s.text, min: s.minutes}; });
-
-    var fs = 26, cols = 1, ingLinesByCol = null, stepLines = null;
-    function compute(fsVal){
-      ctx.font = '400 ' + fsVal + 'px Pretendard, sans-serif';
-      var colGap = 40;
-      cols = ingItems.length > 5 ? 2 : 1;
-      var colW = (W - pad * 2 - (cols === 1 ? 0 : colGap)) / cols;
-      var lh = Math.round(fsVal * 1.52);
-      var h = 0, ingH = 0;
-      ingLinesByCol = null;
-      if(ingItems.length){
-        ingLinesByCol = [];
-        var perCol = Math.ceil(ingItems.length / cols);
-        for(var c = 0; c < cols; c++){
-          var lines = [];
-          ingItems.slice(c * perCol, (c + 1) * perCol).forEach(function(it){
-            var w = it;
-            while(w.length > 2 && ctx.measureText(w).width > colW) w = w.slice(0, w.length - 2);
-            if(w !== it) w += '…';
-            lines.push(w);
-          });
-          ingLinesByCol.push(lines);
-          ingH = Math.max(ingH, lines.length * lh);
-        }
-        h += 42 + ingH + 30;
-      }
-      var stH = 0;
-      stepLines = null;
-      if(steps.length){
-        stepLines = [];
-        steps.forEach(function(st){
-          var txt = st.text + (st.min ? '  (' + st.min + '분)' : '');
-          var ls = rsWrapLines(ctx, txt, W - pad * 2 - 44);
-          if(ls.length > 3){ ls = ls.slice(0, 3); ls[2] = ls[2].slice(0, Math.max(1, ls[2].length - 1)) + '…'; }
-          stepLines.push({n: st.n + '.', lines: ls});
-          stH += ls.length * lh + 10;
-        });
-        h += 42 + stH + 4;
-      }
-      return h;
-    }
-    fs = 26;
-    while(fs > 15 && compute(fs) > availH) fs -= 1;
-    var needH = compute(fs);
-    /* 그래도 넘치면 뒤쪽 단계부터 줄여서 카드 안에 맞춘다 */
-    while(needH > availH && steps.length > 1){ steps.pop(); needH = compute(fs); }
-    var lh = Math.round(fs * 1.52);
-    var colGap = 40, colW = (W - pad * 2 - (cols === 1 ? 0 : colGap)) / cols;
-
-    if(ingItems.length && ingLinesByCol){
+    /* 재료 · 양념 */
+    if(L.hasIng){
       ctx.font = '600 26px Pretendard, sans-serif';
       ctx.fillStyle = OLIVE;
-      ctx.fillText('재료 · 양념', pad, y + 4);
-      y += 26;
-      var ingTop = y + Math.round(lh * 0.15);
-      ctx.font = '400 ' + fs + 'px Pretendard, sans-serif';
+      ctx.fillText('재료 · 양념', pad, L.ingHeadBase);
+      ctx.font = '400 ' + L.fs + 'px Pretendard, sans-serif';
       ctx.fillStyle = INK;
-      var maxRows = 0;
-      ingLinesByCol.forEach(function(lines, c){
-        maxRows = Math.max(maxRows, lines.length);
-        var x0 = pad + c * (colW + colGap);
-        lines.forEach(function(line, i){ ctx.fillText(line, x0, ingTop + (i + 1) * lh - 6); });
-      });
-      y = ingTop + maxRows * lh + 50;
-    }
-    if(stepLines && stepLines.length){
-      ctx.font = '600 26px Pretendard, sans-serif';
-      ctx.fillStyle = OLIVE;
-      ctx.fillText('조리 순서', pad, y + 4);
-      y += 26;
-      stepLines.forEach(function(st){
-        var first = y + lh - 6;
-        ctx.fillStyle = OLIVE; ctx.font = '500 ' + Math.max(12, fs - 6) + 'px "JetBrains Mono", monospace';
-        ctx.fillText(st.n, pad, first);
-        ctx.font = '400 ' + fs + 'px Pretendard, sans-serif';
-        ctx.fillStyle = INK;
-        st.lines.forEach(function(line, i){ ctx.fillText(line, pad + 42, first + i * lh); });
-        y += st.lines.length * lh + 10;
+      var colStep = L.cols === 2 ? (L.colW + L.colGap) : 0;
+      L.ingCols.forEach(function(col, c){
+        var x0 = pad + c * colStep;
+        var ty = L.ingTop;
+        col.forEach(function(ls){
+          ls.forEach(function(line, i){
+            if(L.bullet && i === 0){ ctx.fillStyle = OLIVE; ctx.fillText('·', x0 + 2, ty + L.fs); ctx.fillStyle = INK; }
+            ctx.fillText(line, x0 + (L.bullet ? 18 : 0), ty + L.fs + i * L.lh);
+          });
+          ty += ls.length * L.lh + L.ingItemGap;
+        });
       });
     }
 
-    /* 푸터 */
-    ctx.fillStyle = 'rgba(43,35,27,.14)'; ctx.fillRect(pad, footerY - 26, W - pad * 2, 2);
+    /* 조리 순서 */
+    if(L.hasSteps){
+      ctx.font = '600 26px Pretendard, sans-serif';
+      ctx.fillStyle = OLIVE;
+      ctx.fillText('조리 순서', pad, L.stepHeadBase);
+      var sy = L.stepTop;
+      L.stepRows.forEach(function(st, si){
+        var first = sy + L.fs;
+        ctx.fillStyle = OLIVE;
+        ctx.font = '500 ' + Math.max(12, L.fs - 6) + 'px "JetBrains Mono", monospace';
+        ctx.fillText(st.n, pad, first);
+        ctx.fillStyle = INK;
+        ctx.font = '400 ' + L.fs + 'px Pretendard, sans-serif';
+        st.lines.forEach(function(line, i){ ctx.fillText(line, pad + L.numPad, first + i * L.lh); });
+        sy += st.lines.length * L.lh + (si < L.stepRows.length - 1 ? L.stepGap : 0);
+      });
+    }
+
+    /* 푸터 — 항상 카드 맨 아래 */
+    ctx.fillStyle = LINE; ctx.fillRect(pad, H - footerH - 26, innerW, 2);
     ctx.fillStyle = INK3;
     ctx.font = '500 23px Pretendard, sans-serif';
     ctx.fillText('MY 아지트 · MAZT', pad, H - 50);
@@ -18436,8 +18492,21 @@
     ctx.textAlign = 'left';
     return cv;
   }
+
+  function rsFontsDone(){
+    if(!(document.fonts && document.fonts.load)) return Promise.resolve();
+    var jobs = [];
+    try{
+      jobs.push(document.fonts.load('600 58px Hahmlet', '레시피'));
+      jobs.push(document.fonts.load('500 27px Pretendard', '레시피'));
+      jobs.push(document.fonts.load('400 26px Pretendard', '레시피'));
+      jobs.push(document.fonts.load('500 21px "JetBrains Mono"', 'MAZT RECIPE'));
+    }catch(e){}
+    return Promise.all(jobs.map(function(p){ return (p && p.then) ? p.then(function(){}, function(){}) : p; })).then(function(){}, function(){});
+  }
   function rsMakeCard(r){
-    return rsLoadImg(recipePhotoSrc(r)).then(function(img){ return rsDrawCard(r, img); });
+    /* 글꼴이 준비된 뒤에 재야 줄바꿈이 실제 카드와 어긋나지 않는다 */
+    return Promise.all([rsFontsDone(), rsLoadImg(recipePhotoSrc(r))]).then(function(out){ return rsDrawCard(r, out[1]); });
   }
 
   var rsState = {id:null, mode:'card', cardUrl:'', link:'', text:''};
@@ -18456,7 +18525,7 @@
     if(rsState.mode === 'card'){
       body.innerHTML = '<div class="rs-prev" id="rsPrev"><p class="rs-hint" style="padding:16px">카드를 만드는 중…</p></div>' +
         '<div class="rs-acts"><button type="button" class="btn primary" data-act="rs-card-save" id="rsCardSave">카드 저장 · 공유</button></div>' +
-        '<p class="rs-hint">1080×1350 감성 포토카드예요. 아이폰에서는 공유 시트로 바로 카톡·인스타에 보낼 수 있어요.</p>';
+        '<p class="rs-hint" id="rsDimHint">감성 포토카드예요. 아이폰에서는 공유 시트로 바로 카톡·인스타에 보낼 수 있어요.</p>';
       var wantId = rsState.id;
       rsFontReady();
       rsMakeCard(r).then(function(cv){
@@ -18465,7 +18534,17 @@
         try{ url = cv.toDataURL('image/png'); }catch(e){ url = ''; }
         rsState.cardUrl = url;
         var box = $('#rsPrev');
-        if(box) box.innerHTML = url ? '<img id="rsPrevImg" src="' + url + '" alt="레시피 카드 미리보기">' : '<p class="rs-hint" style="padding:16px">카드를 만들지 못했어요</p>';
+        if(box){
+          box.innerHTML = url ? '<img id="rsPrevImg" src="' + url + '" alt="레시피 카드 미리보기">' : '<p class="rs-hint" style="padding:16px">카드를 만들지 못했어요</p>';
+          box.classList.toggle('rs-tall', !!(url && cv.height > 1350));
+          try{ box.scrollTop = 0; }catch(e){}
+        }
+        var dim = $('#rsDimHint');
+        if(dim && url){
+          dim.textContent = '1080×' + cv.height + ' 감성 포토카드예요. ' +
+            (cv.height > 1350 ? '내용이 길어 세로로 길어졌고, 한 줄도 잘리지 않았어요. ' : '') +
+            '아이폰에서는 공유 시트로 바로 카톡·인스타에 보낼 수 있어요.';
+        }
       });
     } else if(rsState.mode === 'text'){
       rsState.text = recipeShareText(r);
