@@ -1505,6 +1505,20 @@
   .set-dl[aria-busy="true"] .btn{opacity:.4;pointer-events:none}
   .set-file-note{margin:10px 0 0;font-size:10px;line-height:1.7;color:var(--ink-3)}
 
+  /* ---------------- 설정 · 저장 공간 ---------------- */
+  .stg-box{display:flex;flex-direction:column;gap:13px}
+  .stg-item{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .stg-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .stg-head span{font-size:11.5px;color:var(--ink-2);letter-spacing:.01em;min-width:0}
+  .stg-head b{font-family:var(--mono);font-weight:400;font-size:10px;color:var(--ink);letter-spacing:.01em;white-space:nowrap;flex:0 0 auto}
+  .stg-bar{height:5px;border-radius:99px;background:var(--line);overflow:hidden}
+  .stg-bar i{display:block;height:100%;border-radius:99px;background:var(--ink-2);transition:width .35s ease}
+  .stg-bar.warn i{background:var(--accent)}
+  .stg-chips{display:flex;flex-wrap:wrap;gap:5px 6px}
+  .stg-chip{display:inline-flex;align-items:baseline;gap:4px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;font-size:9.5px;color:var(--ink-2);letter-spacing:.01em;background:transparent;line-height:1.2}
+  .stg-chip b{font-family:var(--mono);font-weight:400;font-size:8.5px;color:var(--ink-3)}
+  .stg-none{font-size:10px;line-height:1.6;color:var(--ink-3);letter-spacing:.01em}
+
   /* ---------------- 사진첩 상세 · 저장 ---------------- */
   .al-acts a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
   .al-acts a.btn[aria-disabled="true"]{opacity:.35;pointer-events:none}
@@ -3562,6 +3576,13 @@
       <p class="set-file-note" id="recNote">불러온 기록은 지금 이 브라우저에 저장돼요. 다른 기기에서도 같은 파일 하나로 그대로 옮길 수 있어요.</p>
       <p class="set-file-note" id="recSafety" style="margin-top:8px">※ Render 무료 서버가 초기화(재배포·절전 해제)되면 서버에 올린 앨범·코디 사진 파일은 사라질 수 있어요. 주기적으로 백업해 두거나, 원하면 클라우드 이미지 저장소(Cloudinary 등)를 연결할 수 있어요.</p>
     </div>
+    <div class="set-row col" id="storageRow" style="border-top:1px solid var(--line);padding-top:16px">
+      <div class="set-label">
+        <span>저장 공간</span>
+        <em>사진은 기기 안 넉넉한 저장소(IndexedDB)에 자동 분리 저장돼요.</em>
+      </div>
+      <div class="stg-box" id="stgBox"></div>
+    </div>
     <p class="set-note">음악은 ♪ 버튼으로 끄고 켤 수 있어요. 무음 모드에서는 소리가 나지 않아요.</p>
   </div>
 </div>
@@ -4764,12 +4785,524 @@
   }
 
   /* ================= storage ================= */
-  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
-  function lsSet(k,v){
-    try{ localStorage.setItem(k,v); return true; }
-    catch(e){ toast('저장 공간이 가득 찼어요'); return false; }
+  /* ---- IndexedDB 미디어 저장소 — 사진(base64)을 localStorage 밖으로 분리 ----
+     기록(제목·태그·순서 등)은 지금처럼 localStorage 에 두고, 용량이 큰 사진만
+     IndexedDB('mazt-media' > 'images')에 보관한다. 기록에는 가벼운 참조('idb:<key>')만 남는다.
+     - 옮기기: IndexedDB 쓰기가 커밋(tx.oncomplete)된 것을 확인한 뒤에만 localStorage 를 바꾼다.
+     - 읽기: 부팅 때 저장소를 전부 메모리 캐시(MEDIA_MEM)에 올려 두어 렌더링 함수가 mSrc() 로 동기 해석.
+     - IndexedDB 를 못 쓰는 환경(사생활 보호 모드 등)에서는 예전처럼 dataURL 을 기록에 그대로 둔다. */
+  var MEDIA_DB_NAME = 'mazt-media';
+  var MEDIA_STORE = 'images';
+  var MEDIA_PREFIX = 'idb:';
+  var mediaDb = null, mediaOK = false, mediaOpening = null;
+  var MEDIA_MEM = Object.create(null);    /* key -> dataURL */
+  var MEDIA_META = Object.create(null);   /* key -> {cat, bytes} */
+  var MEDIA_PENDING = Object.create(null);
+  var mediaStatTimer = 0;
+  var LS_QUOTA_APPROX = 5 * 1024 * 1024;
+
+  function mediaHash(str){
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57, im = Math.imul;
+    for(var i = 0, n = str.length; i < n; i++){
+      var ch = str.charCodeAt(i);
+      h1 = im(h1 ^ ch, 2654435761);
+      h2 = im(h2 ^ ch, 1597334677);
+    }
+    h1 = im(h1 ^ (h1 >>> 16), 2246822507) ^ im(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = im(h2 ^ (h2 >>> 16), 2246822507) ^ im(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
   }
-  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+  function mediaKeyFor(src){
+    return 'm' + mediaHash(src) + '_' + src.length.toString(36);
+  }
+  function mediaBytes(src){
+    var s = String(src || '');
+    var i = s.indexOf(',');
+    if(i >= 0 && s.slice(0, i).indexOf(';base64') >= 0) return Math.max(0, Math.floor((s.length - i - 1) * 3 / 4));
+    return s.length;
+  }
+  function mediaCatFor(key){
+    var k = String(key || '');
+    if(k.indexOf('photo:') === 0) return 'photo';
+    if(k.indexOf('wear:') === 0 || k.indexOf('wearwish:') === 0) return 'wear';
+    if(k.indexOf('recipe:') === 0 || k.indexOf('recipe_preset:') === 0) return 'recipe';
+    if(k.indexOf('book:') === 0 || k.indexOf('lp:') === 0 || k.indexOf('movie:') === 0 || k.indexOf('wish:') === 0) return 'cover';
+    if(k.indexOf('outfit:') === 0 || k.indexOf('outfit_preset:') === 0) return 'outfit';
+    return 'other';
+  }
+  function mIsRef(v){ return typeof v === 'string' && v.indexOf(MEDIA_PREFIX) === 0; }
+  /* dataURL 이거나 IndexedDB 참조 — 기록이 ‘그림 자체’를 들고 있는 값인지 */
+  function mIsData(v){ return typeof v === 'string' && (v.indexOf('data:') === 0 || v.indexOf(MEDIA_PREFIX) === 0); }
+  /* 렌더링용 — idb 참조면 캐시에서 실제 그림 문자열을 돌려준다 (동기) */
+  function mSrc(v){
+    if(typeof v !== 'string' || v.indexOf(MEDIA_PREFIX) !== 0) return v;
+    return MEDIA_MEM[v.slice(MEDIA_PREFIX.length)] || '';
+  }
+
+  function mediaOpenDb(){
+    if(mediaOpening) return mediaOpening;
+    mediaOpening = new Promise(function(resolve){
+      var done = false;
+      function fin(ok){
+        if(done) return;
+        done = true;
+        mediaOK = !!ok;
+        resolve(mediaOK);
+      }
+      try{
+        if(!window.indexedDB){ fin(false); return; }
+        var req = indexedDB.open(MEDIA_DB_NAME, 1);
+        req.onupgradeneeded = function(){
+          var db = req.result;
+          if(!db.objectStoreNames.contains(MEDIA_STORE)) db.createObjectStore(MEDIA_STORE);
+        };
+        req.onsuccess = function(){
+          var db = req.result;
+          if(done){ try{ db.close(); }catch(e){} return; }
+          mediaDb = db;
+          db.onversionchange = function(){ try{ db.close(); }catch(e){} mediaDb = null; mediaOK = false; };
+          db.onclose = function(){ mediaDb = null; mediaOK = false; };
+          try{
+            var tx = db.transaction(MEDIA_STORE, 'readonly');
+            var st = tx.objectStore(MEDIA_STORE);
+            var valsReq = st.getAll();
+            tx.oncomplete = function(){
+              try{
+                var vals = valsReq.result || [];
+                for(var i = 0; i < vals.length; i++){
+                  var v = vals[i];
+                  if(!v) continue;
+                  var key = v.key;
+                  var src = typeof v === 'string' ? v : v.src;
+                  if(!key || !src) continue;
+                  MEDIA_MEM[key] = src;
+                  MEDIA_META[key] = {cat: (v && v.cat) || 'other', bytes: (v && v.bytes) || mediaBytes(src)};
+                }
+                fin(true);
+              }catch(e){ fin(false); }
+            };
+            tx.onerror = tx.onabort = function(){ fin(false); };
+          }catch(e){ fin(false); }
+        };
+        req.onerror = function(){ fin(false); };
+        req.onblocked = function(){ fin(false); };
+      }catch(e){ fin(false); }
+      /* 저장소가 열리지 않고 멈춰 있으면 예전 방식으로 계속 쓴다 */
+      setTimeout(function(){ if(!done && !mediaDb) fin(false); }, 2500);
+    });
+    return mediaOpening;
+  }
+  function mediaPutRaw(key, src, cat){
+    return new Promise(function(resolve){
+      if(!mediaOK || !mediaDb){ resolve(false); return; }
+      try{
+        var tx = mediaDb.transaction(MEDIA_STORE, 'readwrite');
+        tx.oncomplete = function(){ resolve(true); };
+        tx.onerror = tx.onabort = function(){ resolve(false); };
+        tx.objectStore(MEDIA_STORE).put({key:key, src:src, cat:cat || 'other', bytes:mediaBytes(src), at:Date.now()}, key);
+      }catch(e){ resolve(false); }
+    });
+  }
+  function mediaGetAsync(key){
+    if(MEDIA_MEM[key]) return Promise.resolve(MEDIA_MEM[key]);
+    return new Promise(function(resolve){
+      if(!mediaOK || !mediaDb){ resolve(''); return; }
+      try{
+        var tx = mediaDb.transaction(MEDIA_STORE, 'readonly');
+        var rq = tx.objectStore(MEDIA_STORE).get(key);
+        tx.oncomplete = function(){
+          var v = rq.result;
+          var src = v ? (typeof v === 'string' ? v : v.src) : '';
+          if(src){
+            MEDIA_MEM[key] = src;
+            if(v && typeof v === 'object') MEDIA_META[key] = {cat: v.cat || 'other', bytes: v.bytes || mediaBytes(src)};
+          }
+          resolve(src || '');
+        };
+        tx.onerror = tx.onabort = function(){ resolve(''); };
+      }catch(e){ resolve(''); }
+    });
+  }
+  /* 새 사진을 IndexedDB 에 넣고, 커밋된 뒤에만 참조(idb:<key>)를 돌려준다.
+     저장소를 못 쓰거나 쓰기가 실패하면 원래 dataURL 을 그대로 돌려준다. */
+  function mediaRefAsync(src, cat){
+    return new Promise(function(resolve){
+      if(!mediaOK || typeof src !== 'string' || src.indexOf('data:image/') !== 0){ resolve(src); return; }
+      var key = mediaKeyFor(src), ref = MEDIA_PREFIX + key;
+      if(MEDIA_MEM[key] && !MEDIA_PENDING[key]){ resolve(ref); return; }
+      MEDIA_PENDING[key] = 1;
+      mediaPutRaw(key, src, cat).then(function(got){
+        delete MEDIA_PENDING[key];
+        if(got){
+          MEDIA_MEM[key] = src;
+          MEDIA_META[key] = {cat: cat || 'other', bytes: mediaBytes(src)};
+          mediaChanged();
+          resolve(ref);
+        } else {
+          resolve(src);
+        }
+      });
+    });
+  }
+  function mediaPutBatch(list, onDone){
+    /* 묶음 트랜잭션 — 커밋(tx.oncomplete)된 항목만 committed 에 담아 돌려준다 */
+    var committed = {};
+    var i = 0;
+    function next(){
+      if(i >= list.length){ onDone(committed); return; }
+      var chunk = list.slice(i, i + 6);
+      i += 6;
+      var tx;
+      try{ tx = mediaDb.transaction(MEDIA_STORE, 'readwrite'); }
+      catch(e){ onDone(committed); return; }
+      var st = tx.objectStore(MEDIA_STORE);
+      var okMap = {};
+      chunk.forEach(function(it){
+        try{
+          var rq = st.put({key:it.key, src:it.src, cat:it.cat || 'other', bytes:mediaBytes(it.src), at:Date.now()}, it.key);
+          rq.onsuccess = function(){ okMap[it.key] = 1; };
+        }catch(e){}
+      });
+      var moved = false;
+      function go(){
+        if(moved) return;
+        moved = true;
+        chunk.forEach(function(it){
+          if(!okMap[it.key]) return;
+          committed[it.key] = 1;
+          MEDIA_MEM[it.key] = it.src;
+          MEDIA_META[it.key] = {cat: it.cat || 'other', bytes: mediaBytes(it.src)};
+        });
+        next();
+      }
+      tx.oncomplete = go;
+      tx.onerror = tx.onabort = go;
+    }
+    next();
+  }
+
+  function mediaWalkPack(node, cat, bag, depth){
+    if(!node || typeof node !== 'object' || depth > 12) return;
+    var keys = Object.keys(node);
+    for(var i = 0; i < keys.length; i++){
+      var k = keys[i], v = node[k];
+      if(typeof v === 'string'){
+        if(v.length > 64 && v.indexOf('data:image/') === 0){
+          var hk = mediaKeyFor(v), ref = MEDIA_PREFIX + hk;
+          node[k] = ref;
+          bag.changed = true;
+          if(!(MEDIA_MEM[hk] && !MEDIA_PENDING[hk]) && !bag.seen[hk]){
+            bag.seen[hk] = 1;
+            bag.puts.push({key: hk, src: v, cat: cat});
+            MEDIA_MEM[hk] = v;
+            MEDIA_META[hk] = {cat: cat, bytes: mediaBytes(v)};
+            MEDIA_PENDING[hk] = 1;
+          }
+        }
+      } else if(v && typeof v === 'object'){
+        mediaWalkPack(v, cat, bag, depth + 1);
+      }
+    }
+  }
+  function mediaCollectPaths(node, path, out, depth){
+    if(!node || typeof node !== 'object' || depth > 12) return;
+    var keys = Object.keys(node);
+    for(var i = 0; i < keys.length; i++){
+      var k = keys[i], v = node[k];
+      if(typeof v === 'string'){
+        if(v.indexOf('data:image/') === 0) out.push({path: path.concat([k]), val: v});
+      } else if(v && typeof v === 'object'){
+        mediaCollectPaths(v, path.concat([k]), out, depth + 1);
+      }
+    }
+  }
+  function mediaSetPath(root, path, val){
+    var o = root;
+    for(var i = 0; i < path.length - 1; i++){ o = o[path[i]]; if(!o) return; }
+    o[path[path.length - 1]] = val;
+  }
+  /* JSON 문자열 안의 data:image/… 값을 IndexedDB 로 옮기고 참조(idb:)로 바꾼 문자열을 돌려준다 */
+  function mediaCompactJsonAsync(text, cat){
+    return new Promise(function(resolve){
+      if(!mediaOK || typeof text !== 'string' || text.indexOf('data:image/') < 0){ resolve(text); return; }
+      var obj;
+      try{ obj = JSON.parse(text); }catch(e){ resolve(text); return; }
+      var refs = [];
+      mediaCollectPaths(obj, [], refs, 0);
+      if(!refs.length){ resolve(text); return; }
+      var uniq = [], seen = {};
+      refs.forEach(function(f){ if(!seen[f.val]){ seen[f.val] = 1; uniq.push(f.val); } });
+      Promise.all(uniq.map(function(s){ return mediaRefAsync(s, cat); })).then(function(mapped){
+        var map = {};
+        uniq.forEach(function(s, i){ map[s] = mapped[i]; });
+        refs.forEach(function(f){ mediaSetPath(obj, f.path, map[f.val]); });
+        try{ resolve(JSON.stringify(obj)); }catch(e){ resolve(text); }
+      });
+    });
+  }
+  function mediaHydrateObject(root){
+    /* 기록 안의 idb: 참조를 실제 dataURL 로 되돌린 사본을 만든다 (내보내기용) */
+    return new Promise(function(resolve){
+      var keys = [];
+      (function collect(n, d){
+        if(!n || typeof n !== 'object' || d > 12) return;
+        Object.keys(n).forEach(function(k){
+          var v = n[k];
+          if(typeof v === 'string'){ if(v.indexOf(MEDIA_PREFIX) === 0) keys.push(v.slice(MEDIA_PREFIX.length)); }
+          else if(v && typeof v === 'object') collect(v, d + 1);
+        });
+      })(root, 0);
+      var uniq = [], seen = {};
+      keys.forEach(function(k){ if(!seen[k]){ seen[k] = 1; uniq.push(k); } });
+      if(!uniq.length){ resolve(root); return; }
+      Promise.all(uniq.map(function(k){ return mediaGetAsync(k); })).then(function(vals){
+        var map = {};
+        uniq.forEach(function(k, i){ map[MEDIA_PREFIX + k] = vals[i] || ''; });
+        (function repl(n, d){
+          if(!n || typeof n !== 'object' || d > 12) return;
+          Object.keys(n).forEach(function(k){
+            var v = n[k];
+            if(typeof v === 'string'){ if(map[v] != null) n[k] = map[v]; }
+            else if(v && typeof v === 'object') repl(v, d + 1);
+          });
+        })(root, 0);
+        resolve(root);
+      });
+    });
+  }
+  function mediaHydrateJsonText(text){
+    return new Promise(function(resolve){
+      if(typeof text !== 'string' || text.indexOf(MEDIA_PREFIX) < 0){ resolve(text); return; }
+      var obj;
+      try{ obj = JSON.parse(text); }catch(e){ resolve(text); return; }
+      mediaHydrateObject(obj).then(function(o){
+        try{ resolve(JSON.stringify(o)); }catch(e){ resolve(text); }
+      });
+    });
+  }
+  function mediaRefUsed(ref){
+    var keys = allKeys();
+    for(var i = 0; i < keys.length; i++){
+      var v = lsGet(keys[i]);
+      if(v && v.indexOf(ref) >= 0) return true;
+    }
+    return false;
+  }
+  function mediaDelete(key){
+    if(!key) return;
+    var had = !!MEDIA_META[key];
+    delete MEDIA_MEM[key]; delete MEDIA_META[key]; delete MEDIA_PENDING[key];
+    if(mediaOK && mediaDb){
+      try{
+        var tx = mediaDb.transaction(MEDIA_STORE, 'readwrite');
+        tx.objectStore(MEDIA_STORE).delete(key);
+      }catch(e){}
+    }
+    if(had) mediaChanged();
+  }
+  function mediaGcRefs(oldRaw, newRaw){
+    /* 기록을 고치거나 지울 때, 더 이상 아무도 안 쓰는 사진은 저장소에서도 정리 */
+    if(!mediaOK || !oldRaw) return;
+    var re = /idb:m[a-z0-9]+_[a-z0-9]+/g;
+    var m, seen = {};
+    while((m = re.exec(oldRaw))){
+      var ref = m[0], key = ref.slice(MEDIA_PREFIX.length);
+      if(seen[key]) continue;
+      seen[key] = 1;
+      if(newRaw && newRaw.indexOf(ref) >= 0) continue;
+      if(mediaRefUsed(ref)) continue;
+      mediaDelete(key);
+    }
+  }
+  function mediaSweepOrphans(){
+    if(!mediaOK) return;
+    var keys = Object.keys(MEDIA_META);
+    if(!keys.length) return;
+    var allText = '';
+    allKeys().forEach(function(k){ var v = lsGet(k); if(v) allText += '\u0000' + v; });
+    keys.forEach(function(key){
+      if(allText.indexOf(MEDIA_PREFIX + key) < 0) mediaDelete(key);
+    });
+  }
+  /* 부팅 뒤 한 번 — 예전 기록에 남아 있는 dataURL 사진을 IndexedDB 로 옮긴다.
+     IndexedDB 커밋(tx.oncomplete)이 끝난 사진만 idb: 참조로 바꿔 저장하고,
+     하나라도 실패하면 그 기록은 dataURL 그대로 둔다 (데이터 유실 없음). */
+  var mediaMigrateStarted = false;
+  function mediaMigrate(){
+    if(!mediaOK || mediaMigrateStarted) return;
+    mediaMigrateStarted = true;
+    var jobs = [];
+    allKeys().forEach(function(k){
+      var raw = lsGet(k);
+      if(!raw || raw.indexOf('data:image/') < 0) return;
+      var obj;
+      try{ obj = JSON.parse(raw); }catch(e){ return; }   /* 깨진 JSON 은 건드리지 않는다 */
+      if(!obj || typeof obj !== 'object') return;
+      var found = [];
+      mediaCollectPaths(obj, [], found, 0);
+      if(!found.length) return;
+      jobs.push({key:k, raw:raw, obj:obj, found:found, cat:mediaCatFor(k)});
+    });
+    if(!jobs.length){ mediaSweepOrphans(); return; }
+    var byKey = {}, list = [];
+    jobs.forEach(function(job){
+      job.found.forEach(function(f){
+        var hk = mediaKeyFor(f.val);
+        f.hk = hk;
+        if(!byKey[hk] && !MEDIA_MEM[hk]){
+          byKey[hk] = 1;
+          list.push({key:hk, src:f.val, cat:job.cat});
+        }
+      });
+    });
+    function finish(committed){
+      var fields = 0, keysMoved = {};
+      jobs.forEach(function(job){
+        var touched = false;
+        job.found.forEach(function(f){
+          if(!committed[f.hk] && !MEDIA_MEM[f.hk]) return;
+          mediaSetPath(job.obj, f.path, MEDIA_PREFIX + f.hk);
+          touched = true; fields++; keysMoved[f.hk] = 1;
+        });
+        if(!touched) return;
+        var out;
+        try{ out = JSON.stringify(job.obj); }catch(e){ return; }
+        if(out.length >= job.raw.length) return;
+        if(rawLsSet(job.key, out)){ job.obj = null; }
+      });
+      var n = Object.keys(keysMoved).length;
+      if(fields){
+        mediaChanged();
+        toast('사진 ' + n + '장을 넉넉한 저장소로 옮겼어요');
+      }
+      mediaSweepOrphans();
+    }
+    if(!list.length){ finish({}); return; }
+    mediaPutBatch(list, finish);
+  }
+  function mediaStats(){
+    var out = {count:0, bytes:0, cats:{photo:0, wear:0, recipe:0, cover:0, outfit:0, other:0}, catBytes:{photo:0, wear:0, recipe:0, cover:0, outfit:0, other:0}};
+    Object.keys(MEDIA_META).forEach(function(k){
+      var mt = MEDIA_META[k];
+      if(!mt) return;
+      var c = mt.cat || 'other';
+      if(out.cats[c] == null) c = 'other';
+      out.count++;
+      out.bytes += mt.bytes || 0;
+      out.cats[c]++;
+      out.catBytes[c] += mt.bytes || 0;
+    });
+    return out;
+  }
+  function lsUsageBytes(){
+    var bytes = 0;
+    allKeys().forEach(function(k){
+      var v = lsGet(k);
+      bytes += (String(k).length + (v ? v.length : 0)) * 2;
+    });
+    return bytes;
+  }
+  function fmtBytes(n){
+    n = Math.max(0, Number(n) || 0);
+    if(n < 1024) return Math.round(n) + ' B';
+    var kb = n / 1024;
+    if(kb < 1024) return (kb < 10 ? kb.toFixed(1) : String(Math.round(kb))) + ' KB';
+    var mb = kb / 1024;
+    return (mb < 100 ? mb.toFixed(1) : String(Math.round(mb))) + ' MB';
+  }
+  function paintStorage(){
+    var box = $('#stgBox');
+    if(!box) return;
+    var lsB = lsUsageBytes();
+    var pct = Math.max(0, Math.min(100, lsB / LS_QUOTA_APPROX * 100));
+    var st = mediaStats();
+    var cats = [['photo','사진첩'], ['wear','옷장'], ['recipe','레시피'], ['cover','표지'], ['outfit','코디'], ['other','기타']];
+    var chips = '';
+    cats.forEach(function(cd){
+      if(!st.cats[cd[0]]) return;
+      chips += '<span class="stg-chip">' + cd[1] + ' <b>' + st.cats[cd[0]] + '</b></span>';
+    });
+    var mediaLine;
+    if(!mediaOK) mediaLine = '사용할 수 없음';
+    else if(st.count) mediaLine = '사진 ' + st.count + '장 · ' + fmtBytes(st.bytes);
+    else mediaLine = '사진 0장 · 0 KB';
+    box.innerHTML =
+      '<div class="stg-item">' +
+        '<div class="stg-head"><span>기록 · 설정 (localStorage)</span><b>' + fmtBytes(lsB) + ' / 약 5 MB</b></div>' +
+        '<div class="stg-bar' + (pct >= 80 ? ' warn' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+      '</div>' +
+      '<div class="stg-item">' +
+        '<div class="stg-head"><span>사진 저장소 (IndexedDB)</span><b>' + mediaLine + '</b></div>' +
+        (chips
+          ? '<div class="stg-chips">' + chips + '</div>'
+          : '<div class="stg-none">' + (mediaOK ? '아직 옮긴 사진이 없어요.' : '이 브라우저에서는 IndexedDB 를 쓸 수 없어 사진을 기록과 함께 저장해요.') + '</div>') +
+      '</div>';
+  }
+  function mediaChanged(){
+    var w = document.getElementById('setSheet');
+    if(!w || w.hidden) return;
+    if(mediaStatTimer) return;
+    mediaStatTimer = setTimeout(function(){
+      mediaStatTimer = 0;
+      try{ paintStorage(); }catch(e){}
+    }, 120);
+  }
+
+  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function rawLsSet(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } }
+  function lsSet(k, v){
+    var prevRaw = null;
+    try{ prevRaw = localStorage.getItem(k); }catch(e){}
+    var out = v, bag = null;
+    if(mediaOK && typeof v === 'string' && v.length > 80 && v.indexOf('data:image/') >= 0){
+      try{
+        var parsed = JSON.parse(v);
+        if(parsed && typeof parsed === 'object'){
+          var b = {puts: [], seen: {}, changed: false};
+          mediaWalkPack(parsed, mediaCatFor(k), b, 0);
+          if(b.changed){ bag = b; out = JSON.stringify(parsed); }
+        }
+      }catch(e){ bag = null; }
+    }
+    var ok = rawLsSet(k, out);
+    if(!ok && bag){
+      /* 참조본이 들어가지 않으면 원본(dataURL 포함) 그대로 다시 시도한다 */
+      for(var i = 0; i < bag.puts.length; i++){
+        delete MEDIA_MEM[bag.puts[i].key]; delete MEDIA_META[bag.puts[i].key]; delete MEDIA_PENDING[bag.puts[i].key];
+      }
+      bag = null;
+      ok = rawLsSet(k, v);
+    }
+    if(!ok){
+      toast('저장 공간이 가득 찼어요 — 설정 > 저장 공간에서 사용량을 확인해 보세요');
+      return false;
+    }
+    if(bag && bag.puts.length){
+      /* IndexedDB 커밋 — 실패하면 그 자리에서 dataURL 로 되돌려 데이터가 사라지지 않게 한다 */
+      bag.puts.forEach(function(it){
+        mediaPutRaw(it.key, it.src, it.cat).then(function(got){
+          delete MEDIA_PENDING[it.key];
+          if(got){ mediaChanged(); return; }
+          var cur = lsGet(k);
+          if(cur && cur.indexOf(MEDIA_PREFIX + it.key) >= 0){
+            delete MEDIA_MEM[it.key]; delete MEDIA_META[it.key];
+            rawLsSet(k, cur.split(MEDIA_PREFIX + it.key).join(it.src));
+            toast('사진을 저장하지 못했어요 — 잠시 뒤 다시 시도해 주세요');
+          }
+        });
+      });
+    }
+    if(prevRaw && prevRaw !== out && prevRaw.indexOf(MEDIA_PREFIX) >= 0) mediaGcRefs(prevRaw, out);
+    mediaChanged();
+    return true;
+  }
+  function lsDel(k){
+    var prevRaw = null;
+    try{ prevRaw = localStorage.getItem(k); }catch(e){}
+    try{ localStorage.removeItem(k); }catch(e){}
+    if(prevRaw && prevRaw.indexOf(MEDIA_PREFIX) >= 0) mediaGcRefs(prevRaw, '');
+    if(prevRaw) mediaChanged();
+  }
   function allKeys(){
     var out = [];
     try{ for(var i=0;i<localStorage.length;i++){ out.push(localStorage.key(i)); } }catch(e){}
@@ -4979,7 +5512,7 @@
         if(state.view === 'room') renderRoom();
         if(state.view === 'collection' && state.coll === 'movies') renderCollection();
       }
-    });
+    }, 'cover');
   }
 
   /* ================= toast ================= */
@@ -5183,8 +5716,9 @@
       var kind = opts.kind || 'book';
       var cls = 'cover' + (kind === 'lp' ? ' sq' : '') + (opts.cls ? ' ' + opts.cls : '');
       var inner;
-      if(item && item.cover){
-        inner = '<img src="' + esc(item.cover) + '" alt="' + esc((item && item.title) || '표지') + '" loading="lazy">';
+      var coverSrc = (item && item.cover) ? mSrc(item.cover) : '';
+      if(coverSrc){
+        inner = '<img src="' + esc(coverSrc) + '" alt="' + esc((item && item.title) || '표지') + '" loading="lazy">';
       } else if(kind === 'lp'){
         inner = genLpCoverSVG(item);
       } else if(kind === 'movie'){
@@ -5211,17 +5745,20 @@
       return cv.toDataURL('image/jpeg', 0.78);
     }
 
-  function photoToDataURL(file, cb){
+  function photoToDataURL(file, cb, cat){
       if(!file) return;
       if(file.type && file.type.indexOf('image/') !== 0){ toast('이미지 파일만 올릴 수 있어요'); return; }
       var reader = new FileReader();
       reader.onload = function(){
         var img = new Image();
+        function give(v){ mediaRefAsync(v, cat || 'cover').then(cb); }
         img.onload = function(){
-          try{ cb(downscaleToDataURL(img)); }
-          catch(e){ cb(String(reader.result)); }
+          var out;
+          try{ out = downscaleToDataURL(img); }
+          catch(e){ out = String(reader.result); }
+          give(out);
         };
-        img.onerror = function(){ cb(String(reader.result)); };
+        img.onerror = function(){ give(String(reader.result)); };
         img.src = String(reader.result);
       };
       reader.onerror = function(){ toast('사진을 읽지 못했어요'); };
@@ -5229,13 +5766,14 @@
     }
 
   /* 옷·레시피 사진 — 카드에 크게 보이도록 조금 큰 해상도로 줄인다 */
-  function photoToDataURLBig(file, maxW, cb){
+  function photoToDataURLBig(file, maxW, cb, cat){
       if(!file) return;
       if(file.type && file.type.indexOf('image/') !== 0){ toast('이미지 파일만 올릴 수 있어요'); return; }
       var reader = new FileReader();
       reader.onerror = function(){ toast('사진을 읽지 못했어요'); };
       reader.onload = function(){
         var img = new Image();
+        function give(v){ mediaRefAsync(v, cat || 'other').then(cb); }
         img.onload = function(){
           try{
             var w = img.naturalWidth || img.width || 600;
@@ -5245,10 +5783,10 @@
             cv.width = Math.max(1, Math.round(w * scale));
             cv.height = Math.max(1, Math.round(h * scale));
             cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-            cb(cv.toDataURL('image/jpeg', 0.8));
-          }catch(e){ cb(String(reader.result)); }
+            give(cv.toDataURL('image/jpeg', 0.8));
+          }catch(e){ give(String(reader.result)); }
         };
-        img.onerror = function(){ cb(String(reader.result)); };
+        img.onerror = function(){ give(String(reader.result)); };
         img.src = String(reader.result);
       };
       reader.readAsDataURL(file);
@@ -5264,12 +5802,16 @@
       img.src = url;
     }
 
-  function fetchCoverUrl(url, cb){
+  function fetchCoverUrl(url, cb, cat){
       if(!url){ cb(null); return; }
       var done = false;
       var finish = function(v){
         if(done) return;
-        done = true; cb(v);
+        done = true;
+        /* 사진은 IndexedDB 에 넣고 커밋된 참조(idb:)로 돌려준다 — 실패하면 dataURL 그대로 */
+        if(v && typeof v === 'string' && v.indexOf('data:image/') === 0){
+          mediaRefAsync(v, cat || 'cover').then(cb);
+        } else { cb(v); }
       };
       var timer = setTimeout(function(){
         urlToDataURL('api/cover-proxy?url=' + encodeURIComponent(url), finish);
@@ -7381,6 +7923,7 @@
   }
   function openSettings(){
     paintSettings();
+    paintStorage();
     paintNow();
     paintTracks();
     if(pendingRecords) renderRecordConfirm();
@@ -7585,25 +8128,33 @@
       var v = lsGet(k);
       if(v != null) out[k] = v;
     });
-    var photos = getPhotos().filter(function(p){ return !p.data; });
-    var i = 0, bytes = 0, dropped = 0;
-    (function step(){
-      if(i >= photos.length){ cb(out, dropped); return; }
-      var p = photos[i++];
-      fetch(photoSrc(p)).then(function(r){
-        if(!r.ok) throw new Error('http ' + r.status);
-        return r.blob();
-      }).then(function(b){
-        return new Promise(function(res){ var fr = new FileReader(); fr.onload = function(){ res(String(fr.result)); }; fr.onerror = function(){ res(null); }; fr.readAsDataURL(b); });
-      }).then(function(d){
-        if(d && bytes + d.length < 14 * 1024 * 1024){
-          bytes += d.length;
-          var cur = parseJSON(out['photo:' + p.id] || 'null');
-          if(cur){ cur.data = d; out['photo:' + p.id] = JSON.stringify(cur); }
-        } else { dropped++; }
-        step();
-      })['catch'](function(){ dropped++; step(); });
-    })();
+    /* IndexedDB 로 옮겨 둔 사진(idb: 참조)도 파일 안에는 실제 그림(dataURL)으로 담는다 */
+    var hydrateKeys = Object.keys(out).filter(function(k){ return out[k].indexOf(MEDIA_PREFIX) >= 0; });
+    function next(){
+      var photos = getPhotos().filter(function(p){ return !p.data; });
+      var i = 0, bytes = 0, dropped = 0;
+      (function step(){
+        if(i >= photos.length){ cb(out, dropped); return; }
+        var p = photos[i++];
+        fetch(photoSrc(p)).then(function(r){
+          if(!r.ok) throw new Error('http ' + r.status);
+          return r.blob();
+        }).then(function(b){
+          return new Promise(function(res){ var fr = new FileReader(); fr.onload = function(){ res(String(fr.result)); }; fr.onerror = function(){ res(null); }; fr.readAsDataURL(b); });
+        }).then(function(d){
+          if(d && bytes + d.length < 14 * 1024 * 1024){
+            bytes += d.length;
+            var cur = parseJSON(out['photo:' + p.id] || 'null');
+            if(cur){ cur.data = d; out['photo:' + p.id] = JSON.stringify(cur); }
+          } else { dropped++; }
+          step();
+        })['catch'](function(){ dropped++; step(); });
+      })();
+    }
+    if(!hydrateKeys.length){ next(); return; }
+    Promise.all(hydrateKeys.map(function(k){
+      return mediaHydrateJsonText(out[k]).then(function(v){ out[k] = v; }, function(){ });
+    })).then(next, next);
   }
 
   function buildAppHtml(mode, done){
@@ -7672,19 +8223,30 @@
     });
   }
 
-  /* 내보낸 파일을 처음 열 때, 담아 둔 기록을 한 번만 심는다 */
+  /* 내보낸 파일을 처음 열 때, 담아 둔 기록을 한 번만 심는다.
+     그림(dataURL)은 IndexedDB 로 먼저 옮겨 커밋한 뒤 가벼운 참조로 넣는다. */
   function importSeed(){
-    try{
-      var seed = window.__MAZT_SEED__;
-      if(!seed) return;
-      if(lsGet('meta:seed') === '1') return;
-      var busy = allKeys().some(function(k){
-        return k.indexOf('quote:') === 0 || k.indexOf('photo:') === 0 || k.indexOf('folder:') === 0;
-      });
-      if(busy) return;
-      Object.keys(seed).forEach(function(k){ try{ lsSet(k, seed[k]); }catch(e){} });
-      lsSet('meta:seed', '1');
-    }catch(e){}
+    return new Promise(function(resolve){
+      try{
+        var seed = window.__MAZT_SEED__;
+        if(!seed){ resolve(); return; }
+        if(lsGet('meta:seed') === '1'){ resolve(); return; }
+        var busy = allKeys().some(function(k){
+          return k.indexOf('quote:') === 0 || k.indexOf('photo:') === 0 || k.indexOf('folder:') === 0;
+        });
+        if(busy){ resolve(); return; }
+        var keys = Object.keys(seed);
+        Promise.all(keys.map(function(k){
+          var v = seed[k];
+          if(typeof v !== 'string'){ try{ v = JSON.stringify(v); }catch(e){ v = ''; } }
+          return mediaCompactJsonAsync(v, mediaCatFor(k)).then(function(cv){ return [k, cv]; });
+        })).then(function(pairs){
+          pairs.forEach(function(pr){ if(pr[1] != null){ try{ lsSet(pr[0], pr[1]); }catch(e){} } });
+          lsSet('meta:seed', '1');
+          resolve();
+        }, resolve);
+      }catch(e){ resolve(); }
+    });
   }
 
   function markStandalone(){
@@ -7746,44 +8308,62 @@
     return parts.length ? parts.join(' · ') : '설정만';
   }
   function buildRecordBackup(){
-    var data = {}, photos = 0;
+    /* Promise<백업 payload> — idb: 참조는 실제 dataURL 로 되돌려 100% 자체 완결로 만든다 */
+    var data = {}, photos = 0, photoKeys = [];
     allKeys().forEach(function(k){
-      /* 사진첩(사진·사진 폴더)은 담지 않는다 */
-      if(k.indexOf('photo:') === 0){ photos++; return; }
+      if(k.indexOf('photo:') === 0){
+        /* 그림 자체를 들고 있는 사진(data/idb 참조)만 담는다 — 서버 사진첩 항목은 지금처럼 담지 않는다 */
+        var p = parseJSON(lsGet(k));
+        if(p && p.id && p.data && mIsData(p.data)){ photoKeys.push(k); }
+        else { photos++; }
+        return;
+      }
       if(k.indexOf('folder:') === 0) return;
       var v = lsGet(k);
       if(v != null) data[k] = v;
     });
-    return {
-      version: 1, app: 'MAZT', kind: 'my-record',
-      exportedAt: nowISO(), photosOmitted: photos, localStorage: data
-    };
+    var keys = Object.keys(data);
+    return Promise.all(keys.map(function(k){
+      return mediaHydrateJsonText(data[k]).then(function(v){ data[k] = v; }, function(){});
+    })).then(function(){
+      return Promise.all(photoKeys.map(function(k){
+        var p = parseJSON(lsGet(k));
+        if(!p) return null;
+        return mediaHydrateObject(p).then(function(pp){ data[k] = JSON.stringify(pp); });
+      }));
+    }).then(function(){
+      return {
+        version: 1, app: 'MAZT', kind: 'my-record',
+        exportedAt: nowISO(), photosOmitted: photos, localStorage: data
+      };
+    });
   }
   function exportRecords(){
-    var payload = buildRecordBackup();
-    var c = recCounts(payload.localStorage);
-    var box = $('#recBox'), note = $('#recNote');
-    var txt, blob, url;
-    try{
-      txt = JSON.stringify(payload);
-      blob = new Blob([txt], {type: 'application/json;charset=utf-8'});
-      url = URL.createObjectURL(blob);
-    }catch(e){ toast('백업 파일을 만들지 못했어요'); return; }
-    var d = new Date();
-    var name = 'MAZT-records-' + d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) + '.json';
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = name;
-    a.style.position = 'fixed';
-    a.style.left = '-9999px';
-    document.body.appendChild(a);
-    try{ a.click(); }catch(e){}
-    setTimeout(function(){ try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(e){} }, 5000);
-    if(box){ box.innerHTML = REC_BOX_DEFAULT; }
-    if(note){
-      note.textContent = recSummary(c) + '를 담아 저장했어요. 앨범 사진은 파일에 담기지 않아요.';
-    }
-    toast('기록 백업 파일을 만들었어요');
+    buildRecordBackup().then(function(payload){
+      var c = recCounts(payload.localStorage);
+      var box = $('#recBox'), note = $('#recNote');
+      var txt, blob, url;
+      try{
+        txt = JSON.stringify(payload);
+        blob = new Blob([txt], {type: 'application/json;charset=utf-8'});
+        url = URL.createObjectURL(blob);
+      }catch(e){ toast('백업 파일을 만들지 못했어요'); return; }
+      var d = new Date();
+      var name = 'MAZT-records-' + d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()) + '.json';
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.style.position = 'fixed';
+      a.style.left = '-9999px';
+      document.body.appendChild(a);
+      try{ a.click(); }catch(e){}
+      setTimeout(function(){ try{ document.body.removeChild(a); URL.revokeObjectURL(url); }catch(e){} }, 5000);
+      if(box){ box.innerHTML = REC_BOX_DEFAULT; }
+      if(note){
+        note.textContent = recSummary(c) + '를 담아 저장했어요. 서버에 있는 앨범 사진은 파일에 담기지 않아요.';
+      }
+      toast('기록 백업 파일을 만들었어요');
+    });
   }
   function pickRecords(){
     var f = $('#recFile');
@@ -7834,11 +8414,13 @@
       Object.keys(data).forEach(function(k){
         if(k.indexOf('photo:') !== 0) return;
         var p = parseJSON(data[k]);
-        if(!p || !p.id || !p.data || String(p.data).indexOf('data:') !== 0){ delete data[k]; skipped++; }
+        if(!p || !p.id || !p.data || !mIsData(p.data)){ delete data[k]; skipped++; }
       });
       var c = recCounts(data);
+      var hasSelfPhoto = Object.keys(data).some(function(k){ return k.indexOf('photo:') === 0; });
       if(!c.book && !c.lp && !c.movie && !c.quote && !c.wish &&
          !c.wear && !c.wearwish && !c.outfit && !c.closet_tab && !c.outfit_preset && !c.palette && !c.recipe && !c.recipe_preset && !c.workout &&
+         !hasSelfPhoto &&
          !data['meta:settings'] && !data['mazt:lastFirstTrack']){
         toast('이 파일에 담긴 기록이 없어요');
         return;
@@ -7868,25 +8450,32 @@
       });
       drop.forEach(function(k){ lsDel(k); });
     }
-    var saved = 0, failed = 0;
-    Object.keys(data).forEach(function(k){
-      if(lsSet(k, data[k])) saved++; else failed++;
+    /* 기록 안의 사진(dataURL)은 IndexedDB 로 먼저 옮겨 커밋한 뒤 가벼운 idb: 참조로 저장한다
+       — 큰 백업을 불러와도 localStorage 5MB 한도에 걸리지 않는다 */
+    var keys = Object.keys(data);
+    Promise.all(keys.map(function(k){
+      return mediaCompactJsonAsync(data[k], mediaCatFor(k)).then(function(cv){ return [k, cv]; }, function(){ return [k, data[k]]; });
+    })).then(function(pairs){
+      var saved = 0, failed = 0;
+      pairs.forEach(function(pr){
+        if(lsSet(pr[0], pr[1])) saved++; else failed++;
+      });
+      /* 기록이 들어왔는데 새로 연 화면처럼 샘플이 다시 심어지지 않게 표시를 세워 둔다 */
+      ['meta:seeded', 'meta:seeded:lp', 'meta:seeded:movie'].forEach(function(k){
+        if(lsGet(k) === null) lsSet(k, '1');
+      });
+      var c = pendingRecords ? pendingRecords.counts : null;
+      pendingRecords = null;
+      if(failed){
+        toast('저장 공간이 모자라 ' + failed + '개를 담지 못했어요 — 설정 > 저장 공간을 확인해 보세요');
+      }else{
+        toast(mode === 'replace' ? '기록을 불러왔어요' : '기록을 더했어요');
+      }
+      var note = $('#recNote');
+      if(note && c) note.textContent = recSummary(c) + '를 불러왔어요. 화면을 새로 고쳐 보여 드릴게요.';
+      closeSettings();
+      setTimeout(function(){ try{ location.reload(); }catch(e){} }, 420);
     });
-    /* 기록이 들어왔는데 새로 연 화면처럼 샘플이 다시 심어지지 않게 표시를 세워 둔다 */
-    ['meta:seeded', 'meta:seeded:lp', 'meta:seeded:movie'].forEach(function(k){
-      if(lsGet(k) === null) lsSet(k, '1');
-    });
-    var c = pendingRecords.counts;
-    pendingRecords = null;
-    if(failed){
-      toast('저장 공간이 모자라 ' + failed + '개를 담지 못했어요');
-    }else{
-      toast(mode === 'replace' ? '기록을 불러왔어요' : '기록을 더했어요');
-    }
-    var note = $('#recNote');
-    if(note) note.textContent = recSummary(c) + '를 불러왔어요. 화면을 새로 고쳐 보여 드릴게요.';
-    closeSettings();
-    setTimeout(function(){ try{ location.reload(); }catch(e){} }, 420);
   }
 
   /* ================= 사진첩 ================= */
@@ -7961,7 +8550,8 @@
      내보낸 파일처럼 서버가 없는 곳에서는 p.data(그림 자체)를 그대로 쓴다. */
   function photoSrc(p, w){
     if(!p) return '';
-    if(p.data) return p.data;
+    var ds = mSrc(p.data);
+    if(ds) return ds;
     var v = (p && p.size) ? p.size : 0;
     var q = 's=3&v=' + v;
     if(w) q = 'w=' + w + '&' + q;
@@ -7969,7 +8559,7 @@
   }
   function photoThumb(p){
     if(!p) return '';
-    return p.thumb || p.data || '';
+    return mSrc(p.thumb) || mSrc(p.data) || '';
   }
 
   function openAlbum(){
@@ -8124,7 +8714,8 @@
     a.setAttribute('aria-disabled', 'true');
     a.setAttribute('download', albumSaveName(p));
     a.removeAttribute('href');
-    if(p.data){ a.href = p.data; a.removeAttribute('aria-disabled'); return; }
+    var pData = mSrc(p.data);
+    if(pData){ a.href = pData; a.removeAttribute('aria-disabled'); return; }
     fetch(photoSrc(p)).then(function(r){
       if(!r.ok) throw new Error('http ' + r.status);
       return r.blob();
@@ -8309,19 +8900,26 @@
             if(ok){
               var rec = {id:id, folder:folder, title:'', caption:'', order:nextPhotoOrder(),
                          w:w, h:h, size:blob.size, createdAt:nowISO()};
-              if(thumb) rec.thumb = thumb;
-              savePhoto(rec);
-              /* 저장 공간이 모자라면 목록용 썸네일을 빼고 다시 — 사진 자체는 남긴다 */
-              if(!getPhoto(id) && rec.thumb){
-                delete rec.thumb;
+              var saveRec = function(){
                 savePhoto(rec);
-              }
-              done++;
+                /* 저장 공간이 모자라면 목록용 썸네일을 빼고 다시 — 사진 자체는 남긴다 */
+                if(!getPhoto(id) && rec.thumb){
+                  delete rec.thumb;
+                  savePhoto(rec);
+                }
+                done++;
+                toast('사진을 넣는 중이에요 ' + (done + failed) + '/' + total);
+                next();
+              };
+              if(thumb){
+                /* 목록용 썸네일도 IndexedDB 로 — 커밋된 참조만 기록에 남긴다 */
+                mediaRefAsync(thumb, 'photo').then(function(ref){ rec.thumb = ref; saveRec(); });
+              } else { saveRec(); }
             } else {
               failed++;
+              toast('사진을 넣는 중이에요 ' + (done + failed) + '/' + total);
+              next();
             }
-            toast('사진을 넣는 중이에요 ' + (done + failed) + '/' + total);
-            next();
           });
         }
         put();
@@ -10513,7 +11111,7 @@
     var themeK = state.cardTheme;
     var imgP = state.cardCustomImg
       ? Promise.resolve(state.cardCustomImg)
-      : ((src.item && src.item.cover) ? loadImg(src.item.cover).catch(function(){ return null; }) : Promise.resolve(null));
+      : ((src.item && src.item.cover) ? loadImg(mSrc(src.item.cover)).catch(function(){ return null; }) : Promise.resolve(null));
     var roomP = themeK === 'pixel' ? loadImg(roomSrc()).catch(function(){ return null; }) : Promise.resolve(null);
     return Promise.all([imgP, roomP, cardFontsReady()]).then(function(res){
       var cv = drawCardCanvas(themeK, R, q, src, res[0], res[1]);
@@ -10727,7 +11325,7 @@
 
   function applyCoverFromRow(row, cb){
     if(!row || !row.coverUrl){ cb(null); return; }
-    fetchCoverUrl(row.coverUrl, function(dataUrl){ cb(dataUrl); });
+    fetchCoverUrl(row.coverUrl, function(dataUrl){ cb(dataUrl); }, 'cover');
   }
 
   /* ================= new item sheet ================= */
@@ -11064,7 +11662,7 @@
     var maxOrder = -1;
     closetCustomTabs().forEach(function(t){ maxOrder = Math.max(maxOrder, Number(t.order) || 0); });
     var t = {id: uid('ct_'), label: label, order: maxOrder + 1, createdAt: nowISO(), updatedAt: nowISO()};
-    if(!lsSet(CLOSET_TAB_STORE + t.id, JSON.stringify(t))){ toast('저장 공간이 모자라요'); return null; }
+    if(!lsSet(CLOSET_TAB_STORE + t.id, JSON.stringify(t))){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return null; }
     return t;
   }
   function closetTabRename(id, label){
@@ -11077,7 +11675,7 @@
     if(dup){ toast('같은 이름의 탭이 이미 있어요'); return null; }
     t.label = label;
     t.updatedAt = nowISO();
-    if(!lsSet(CLOSET_TAB_STORE + id, JSON.stringify(t))){ toast('저장 공간이 모자라요'); return null; }
+    if(!lsSet(CLOSET_TAB_STORE + id, JSON.stringify(t))){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return null; }
     return t;
   }
   function closetTabDel(id){
@@ -12645,7 +13243,7 @@
     p.desc = String(me ? me.value : '').replace(/\s+/g, ' ').trim().slice(0, 120);
     p.custom = true;
     p.updatedAt = nowISO();
-    if(!lsSet(PALETTE_STORE + p.id, JSON.stringify(p))){ toast('저장 공간이 모자라요'); return; }
+    if(!lsSet(PALETTE_STORE + p.id, JSON.stringify(p))){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
     state.paletteEditId = null;
     closeSheetEl('paletteSheet');
     state.paletteFilter = 'all';
@@ -13200,7 +13798,7 @@
   }
   function wearCardHTML(it){
     var shot = it.photo
-      ? '<img src="' + esc(it.photo) + '" alt="" loading="lazy">'
+      ? '<img src="' + esc(mSrc(it.photo)) + '" alt="" loading="lazy">'
       : '<span class="ph">' + esc(it.title || '옷') + '</span>';
     var sub = [it.brand, catName(it.cat || 'etc')].filter(Boolean).join(' · ');
     var tags = '';
@@ -13234,7 +13832,7 @@
     lsDel(WEAR_WISH + id);
     it.wish = false;
     it.updatedAt = nowISO();
-    if(!saveWear(it)){ it.wish = true; saveWear(it); toast('저장 공간이 모자라요'); return; }
+    if(!saveWear(it)){ it.wish = true; saveWear(it); toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
     paintCloset();
     toast('‘' + (it.title || '옷') + '’을 있는 옷으로 옮겼어요');
   }
@@ -13281,7 +13879,7 @@
   function outfitCardHTML(o, rec){
     var items = (o.itemIds || []).map(function(id){ return getWear(id); }).filter(Boolean);
     var strip = items.slice(0, 5).map(function(it){
-      return '<span class="of-th">' + (it.photo ? '<img src="' + esc(it.photo) + '" alt="" loading="lazy">' : '') + '</span>';
+      return '<span class="of-th">' + (it.photo ? '<img src="' + esc(mSrc(it.photo)) + '" alt="" loading="lazy">' : '') + '</span>';
     }).join('');
     if(items.length > 5) strip += '<span class="of-th more">+' + (items.length - 5) + '</span>';
     var kick = (o.when ? '<span class="of-kicker">' + esc(o.when) + (rec ? ' · 오늘 날씨에 어울려요' : '') + '</span>' : (rec ? '<span class="of-kicker">오늘 날씨에 어울려요</span>' : ''));
@@ -13293,7 +13891,7 @@
       (o.perfumeLine ? '<span class="of-pf">' + esc(o.perfumeLine) + '</span>' : '') + refChip;
     var head = hasRef
       ? '<span class="of-ref-row">' +
-          '<span class="of-ref-shot"><img src="' + esc(o.refPhoto) + '" alt="" loading="lazy"></span>' +
+          '<span class="of-ref-shot"><img src="' + esc(mSrc(o.refPhoto)) + '" alt="" loading="lazy"></span>' +
           '<span class="of-ref-main">' + text + (o.refSource ? '<span class="of-ref-chip">참고 룩 · ' + esc(o.refSource) + '</span>' : '') + '</span>' +
         '</span>'
       : text;
@@ -13440,7 +14038,7 @@
       createdAt: nowISO(),
       updatedAt: nowISO()
     };
-    if(!saveWear(it)){ toast('저장 공간이 모자라요'); return; }
+    if(!saveWear(it)){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
     toast(wish ? '위시리스트에 담았어요' : '옷장에 담았어요');
     var sheet = $('#closetSheet');
     if(sheet && !sheet.hidden) paintCloset();
@@ -13455,7 +14053,7 @@
       saveWear(cur);
       var s2 = $('#closetSheet');
       if(s2 && !s2.hidden) paintCloset();
-    });
+    }, 'wear');
   }
 
   /* ---- 상세 스펙 · 내 탭 (specGroups) — 새 옷 폼 안의 다중 스펙 표 ---- */
@@ -14102,7 +14700,7 @@
     var el = $('#wearShot');
     if(el){
       el.innerHTML = (wearDraft && wearDraft.photo)
-        ? '<img src="' + esc(wearDraft.photo) + '" alt="">'
+        ? '<img src="' + esc(mSrc(wearDraft.photo)) + '" alt="">'
         : '<span>사진</span>';
     }
     var cl = $('#wearPhotoClear');
@@ -14172,13 +14770,15 @@
         if(d.source) wsSpecMerge([{k:'구매처', v:String(d.source)}]);
         if(d.photo){
           if(String(d.photo).indexOf('data:') === 0){
-            if(wearDraft){ wearDraft.photo = d.photo; paintWearShot(); }
+            mediaRefAsync(d.photo, 'wear').then(function(ref){
+              if(wearDraft){ wearDraft.photo = ref; paintWearShot(); }
+            });
           } else {
             fetchCoverUrl(d.photo, function(dataUrl){
               if(!dataUrl || !wearDraft) return;
               wearDraft.photo = dataUrl;
               paintWearShot();
-            });
+            }, 'wear');
           }
         }
         toast('링크에서 채웠어요 — 확인하고 저장해 주세요');
@@ -14208,7 +14808,7 @@
     it.updatedAt = nowISO();
     if(!it.createdAt) it.createdAt = it.updatedAt;
     if(prev && (!!prev.wish) !== (!!it.wish)) lsDel((prev.wish ? WEAR_WISH : WEAR_STORE) + prev.id);
-    if(!saveWear(it)){ toast('저장 공간이 모자라요'); return; }
+    if(!saveWear(it)){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
     closeSheetEl('wearSheet');
     paintCloset();
     toast(it.wish ? '위시리스트에 담았어요' : '옷장에 넣었어요');
@@ -14338,7 +14938,7 @@
         var inf = ofItemInfo(id);
         if(!inf) return;
         var th = inf.photo
-          ? '<img src="' + esc(inf.photo) + '" alt="" loading="lazy">'
+          ? '<img src="' + esc(mSrc(inf.photo)) + '" alt="" loading="lazy">'
           : '<span>' + esc(inf.kind === 'pf' ? '향수' : String(inf.title || '옷').slice(0, 2)) + '</span>';
         rows += '<div class="of-slot">' +
           '<span class="of-slot-th">' + th + '</span>' +
@@ -14397,7 +14997,7 @@
       var on = (g.itemIds || []).indexOf(it.id) >= 0;
       return '<button type="button" class="' + (on ? 'on' : '') + '" data-act="of-toggle" data-id="' + esc(it.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
         '<span class="of-th">' +
-          (it.photo ? '<img src="' + esc(it.photo) + '" alt="" loading="lazy">' : '') +
+          (it.photo ? '<img src="' + esc(mSrc(it.photo)) + '" alt="" loading="lazy">' : '') +
           (it.wish ? '<span class="badge-w">위시</span>' : '') +
         '</span>' +
         '<span class="nm">' + esc(it.title || '옷') + '</span>' +
@@ -14535,7 +15135,7 @@
       p.label = label;
       p.groups = gs.map(function(g){ return {label: g.label, itemIds: g.itemIds.slice()}; });
       p.updatedAt = nowISO();
-      if(!lsSet(OUTFIT_PRESET_STORE + p.id, JSON.stringify(p))){ toast('저장 공간이 모자라요'); return; }
+      if(!lsSet(OUTFIT_PRESET_STORE + p.id, JSON.stringify(p))){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
       toast('‘' + p.label + '’을(를) 프리셋으로 저장했어요');
       ofPresetSaveClose();
       var box = $('#ofPresetBox');
@@ -14590,7 +15190,7 @@
     var prev = $('#ofRefPrev');
     if(prev){
       prev.hidden = !(hasP || hasU);
-      prev.innerHTML = (hasP ? '<span class="of-ref-frame"><img src="' + esc(ref.photo) + '" alt="참고 룩 미리보기"></span>' : '') +
+      prev.innerHTML = (hasP ? '<span class="of-ref-frame"><img src="' + esc(mSrc(ref.photo)) + '" alt="참고 룩 미리보기"></span>' : '') +
         (hasU ? '<a class="of-look-open" href="' + esc(ref.url) + '" target="_blank" rel="noopener">' + (ref.source ? esc(ref.source) + ' · ' : '') + '출처 링크 열기 ↗</a>' : '');
     }
     var cl = $('#ofRefClear');
@@ -14621,9 +15221,9 @@
           toast('참고 룩을 불러왔어요' + (d.title ? ' — ' + d.title : ''));
         }
         if(d.photo && String(d.photo).indexOf('data:') === 0){
-          state.outfitRef.photo = d.photo; done();
+          mediaRefAsync(d.photo, 'outfit').then(function(ref){ state.outfitRef.photo = ref; done(); });
         } else if(d.photo){
-          fetchCoverUrl(d.photo, function(dataUrl){ if(dataUrl) state.outfitRef.photo = dataUrl; done(); });
+          fetchCoverUrl(d.photo, function(dataUrl){ if(dataUrl) state.outfitRef.photo = dataUrl; done(); }, 'outfit');
         } else {
           done();
         }
@@ -14706,7 +15306,7 @@
     }
     if(!o.createdAt) o.createdAt = nowISO();
     o.updatedAt = nowISO();
-    if(!saveOutfit(o)){ toast('저장 공간이 모자라요'); return; }
+    if(!saveOutfit(o)){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
     closeSheetEl('outfitSheet');
     paintCloset();
     paintRoomTrace();
@@ -14823,7 +15423,7 @@
       seasons: (c.seasons || []).slice(), mood: c.mood || '', tone: (c.tone || ['#4A3624','#D6A65E']).slice(),
       notes: '', memo: '', custom: false, createdAt: nowISO(), updatedAt: nowISO()
     };
-    if(!pfSave(it)){ toast('저장 공간이 모자라요'); return null; }
+    if(!pfSave(it)){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return null; }
     if(!quiet) toast('‘' + it.name + '’을 내 향수장에 담았어요');
     return it;
   }
@@ -15591,7 +16191,7 @@
       it.tone = (d.t || ['#4A3624', '#D6A65E']).slice();
       if(!prev) it.custom = true;
     }
-    if(!pfSave(it)){ toast('저장 공간이 모자라요'); return; }
+    if(!pfSave(it)){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
     closeSheetEl('perfumeForm');
     state.pfEditId = null;
     paintPerfume();
@@ -15604,7 +16204,7 @@
     var today = { id:'today', date:dateText, dateText:dateText, line:rec.line, names:rec.list.map(function(p){ return p.name; }),
       spray:rec.spray.text, weather:rec.weatherLabel, outfit:rec.outfit.label, savedAt:nowISO() };
     var ok = lsSet(PF_STORE + 'today', JSON.stringify(today));
-    if(!ok){ toast('저장 공간이 모자라요'); return; }
+    if(!ok){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
     if(state.pfOutfit && state.pfOutfit.indexOf('of:') === 0){
       var o = parseJSON(lsGet(OUTFIT_STORE + state.pfOutfit.slice(3)));
       if(o){ o.perfumeLine = rec.list.map(function(p){ return p.name; }).join(' + ') + ' — ' + rec.line; o.updatedAt = nowISO(); saveOutfit(o); }
@@ -15902,7 +16502,7 @@
     var date = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
     var e = prev || { id: uid('bd_'), createdAt: nowISO() };
     e.zone = z.id; e.title = title; e.text = text; e.memo = memo; e.date = date; e.updatedAt = nowISO();
-    if(!lsSet(BOARD_STORE + e.id, JSON.stringify(e))){ toast('저장 공간이 모자라요'); return; }
+    if(!lsSet(BOARD_STORE + e.id, JSON.stringify(e))){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
     state.boardEdit = false; state.boardEditId = null;
     paintBoard();
     var sc = $('#bdScroll'); if(sc){ try{ sc.scrollTop = 0; }catch(e2){} }
@@ -16199,7 +16799,7 @@
   function recipeCatLabel(r){ var c = RECIPE_CAT_MAP[recipeAutoIcon(r)]; return c ? c.label : ''; }
   function recipeDotSrc(cat){ return asset('assets/recipes/' + (RECIPE_CAT_MAP[cat] ? cat : 'rice') + '.webp'); }
   function recipePhotoSrc(r){
-    if(r && r.photo) return r.photo;
+    if(r && r.photo) return mSrc(r.photo) || recipeDotSrc(recipeAutoIcon(r));
     return recipeDotSrc(recipeAutoIcon(r));
   }
 
@@ -16975,7 +17575,7 @@
       p.label = label;
       p.rows = rows;
       p.updatedAt = nowISO();
-      if(!lsSet(RECIPE_PRESET_STORE + p.id, JSON.stringify(p))){ toast('저장 공간이 모자라요'); return; }
+      if(!lsSet(RECIPE_PRESET_STORE + p.id, JSON.stringify(p))){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
       toast('‘' + label + '’을(를) 프리셋으로 저장했어요');
       var box = $('#rfPresetBox');
       if(box && !box.hidden) rfPresetPaint();
@@ -17665,8 +18265,10 @@
           if(sp.serv){ state.recipeServ = Math.max(1, Math.min(4, Number(sp.serv) || 1)); paintRfServ(); }
         }
         if(d.photo && !state.recipePhoto){
-          /* 서버가 미리 받아 둔 dataURL 이면 바로 미리보기로, 아니면 주소칸으로 */
-          if(String(d.photo).indexOf('data:') === 0){ state.recipePhoto = d.photo; paintRecipePhoto(); }
+          /* 서버가 미리 받아 둔 dataURL 이면 바로 미리보기로(IndexedDB 참조), 아니면 주소칸으로 */
+          if(String(d.photo).indexOf('data:') === 0){
+            mediaRefAsync(d.photo, 'recipe').then(function(ref){ state.recipePhoto = ref; paintRecipePhoto(); });
+          }
           else if(!$('#rfPhotoUrl').value) $('#rfPhotoUrl').value = d.photo;
         }
         toast('링크에서 채웠어요 — 확인하고 저장해 주세요');
@@ -17689,7 +18291,7 @@
     var wrap = $('#rfShotWrap'), im = $('#rfShot');
     var has = !!state.recipePhoto;
     var cat = state.recipeIcon || recipeAutoIcon(rfDraftFromForm());
-    var src = has ? state.recipePhoto : recipeDotSrc(cat);
+    var src = has ? mSrc(state.recipePhoto) : recipeDotSrc(cat);
     if(wrap){
       wrap.hidden = false;
       wrap.classList.toggle('has-photo', has);
@@ -17994,13 +18596,13 @@
     state.recipeServ = r ? (Number(r.serv) || 1) : 1;
     state.recipeIcon = (r && r.iconCat && RECIPE_CAT_MAP[r.iconCat]) ? r.iconCat : '';
     state.recipeDetail = {ing:false, step:false};
-    state.recipeFold = {fill:false, memo: !!(r && (r.memo || r.tip || r.sub || (r.photo && String(r.photo).indexOf('data:') !== 0)))};
+    state.recipeFold = {fill:false, memo: !!(r && (r.memo || r.tip || r.sub || (r.photo && !mIsData(r.photo))))};
     state.rfQEdit = null;
     $('#rfHead').textContent = r ? '레시피' : '새 레시피';
     $('#rfTitle').value = r ? (r.title || '') : '';
     $('#rfSub').value = r ? (r.sub || '') : '';
     $('#rfMin').value = r ? (r.minutes || '') : '';
-    $('#rfPhotoUrl').value = (r && r.photo && String(r.photo).indexOf('data:') !== 0) ? r.photo : '';
+    $('#rfPhotoUrl').value = (r && r.photo && !mIsData(r.photo)) ? r.photo : '';
     $('#rfMemo').value = r ? (r.memo || '') : '';
     if($('#rfTip')) $('#rfTip').value = r ? (r.tip || '') : '';
     if($('#rfLink')) $('#rfLink').value = '';
@@ -18067,18 +18669,20 @@
     r.iconCat = state.recipeIcon || '';
     if(!r.createdAt) r.createdAt = nowISO();
     r.updatedAt = nowISO();
-    if(!saveRecipe(r)){ toast('저장 공간이 모자라요'); return; }
+    if(!saveRecipe(r)){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
     closeSheetEl('recipeForm');
     paintRecipeList();
     toast('레시피를 저장했어요');
-    if(photo && photo.indexOf('data:') !== 0){
+    if(photo && !mIsData(photo)){
       urlToDataURL(photo, function(d){
         if(!d) return;
-        var cur = getRecipe(r.id);
-        if(!cur || String(cur.photo || '').indexOf('data:') === 0) return;
-        cur.photo = d; cur.updatedAt = nowISO();
-        saveRecipe(cur);
-        paintRecipeList();
+        mediaRefAsync(d, 'recipe').then(function(ref){
+          var cur = getRecipe(r.id);
+          if(!cur || mIsData(cur.photo)) return;
+          cur.photo = ref; cur.updatedAt = nowISO();
+          saveRecipe(cur);
+          paintRecipeList();
+        });
       });
     }
   }
@@ -18557,7 +19161,7 @@
         '<div class="rs-acts"><button type="button" class="btn primary" data-act="rs-link-copy">링크 복사</button>' +
         (navigator.share ? '<button type="button" class="btn" data-act="rs-link-share">공유하기</button>' : '') + '</div>' +
         '<p class="rs-hint">서버에 저장하지 않는 방식이라 링크 하나에 레시피가 통째로 담겨요. 상대가 열면 ‘내 레시피북에 저장’으로 바로 담을 수 있어요.' +
-        (r.photo && String(r.photo).indexOf('data:') === 0 ? ' (직접 올린 사진은 링크에 담기지 않고 도트 일러스트로 보여요)' : '') + '</p>';
+        (r.photo && mIsData(r.photo) ? ' (직접 올린 사진은 링크에 담기지 않고 도트 일러스트로 보여요)' : '') + '</p>';
     }
   }
   function rsCardDownload(url, fname){
@@ -18672,7 +19276,7 @@
     if(dup){ toast('이미 레시피북에 있는 레시피예요'); closeSheetEl('recipeShareIn'); sharedRcp = null; return; }
     r.id = uid('rc_');
     r.createdAt = nowISO(); r.updatedAt = nowISO();
-    if(!saveRecipe(r)){ toast('저장 공간이 모자라요'); return; }
+    if(!saveRecipe(r)){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
     sharedRcp = null;
     closeSheetEl('recipeShareIn');
     paintRecipeList();
@@ -19743,7 +20347,7 @@
     rec.date = woToday();
     rec.createdAt = nowISO();
     delete rec.updatedAt;
-    if(!saveWo(rec)){ toast('저장 공간이 모자라요'); return; }
+    if(!saveWo(rec)){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
     if(state.view === 'workouts') renderWorkouts();
     paintRoomTrace();
     toast('‘' + (rec.name || '운동') + '’을 오늘 기록으로 옮겼어요');
@@ -19877,7 +20481,7 @@
       rec.pr = !!rec.pr;
       delete rec.wodType; delete rec.rx; delete rec.score;
     }
-    if(!saveWo(rec)){ toast('저장 공간이 모자라요'); return; }
+    if(!saveWo(rec)){ toast('저장 공간이 모자라요 — 설정 > 저장 공간에서 사용량을 확인해 보세요'); return; }
     var edited = !!old;
     woForm = {mode:rec.mode, type:rec.wodType || 'EMOM', rx:rec.rx || WO_RX[0], id:null};
     closeSheetEl('workoutSheet');
@@ -20951,7 +21555,7 @@
         wearDraft.photo = d;
         paintWearShot();
         toast('사진을 놓았어요');
-      });
+      }, 'wear');
     });
   }
   var recipeFileEl = $('#recipeFile');
@@ -20966,7 +21570,7 @@
         if(u) u.value = '';
         paintRecipePhoto();
         toast('사진을 놓았어요');
-      });
+      }, 'recipe');
     });
   }
 
@@ -20996,7 +21600,7 @@
         state.outfitRef.photo = d;
         paintOutfitRef();
         toast('참고 룩 캡처를 놓았어요');
-      });
+      }, 'outfit');
     });
   }
 
@@ -21388,8 +21992,12 @@
   function init(){
     /* iOS Safari 17+ — 주변음(mix) 세션으로 두어 다른 앱 음악과 섞이게 힌트(미지원·예외 무시) */
     try{ if(navigator.audioSession) navigator.audioSession.type = 'ambient'; }catch(e){}
-    importSeed();
     markStandalone();
+    /* IndexedDB 사진 저장소를 먼저 열어 캐시를 채우고, 내보낸 파일의 기록(시드)을 심은 뒤 첫 화면을 그린다.
+       저장소를 못 쓰면(사생활 보호 모드 등) 예전처럼 localStorage 만으로 바로 그린다. */
+    mediaOpenDb().then(function(){ return importSeed(); }).then(bootRest, bootRest);
+  }
+  function bootRest(){
     seedIfNeeded();
     seedLpIfNeeded();
     seedMovieIfNeeded();
@@ -21464,6 +22072,13 @@
         line:r.line, ratio:r.spray.ratio, weather:r.weatherLabel, outfit:r.outfit.label, tone:r.toneLabel,
         ext:r.ext.map(function(e){ return e.p.name; }), cat:r.cat ? r.cat.list.map(function(x){ return x.p.brand + ' ' + x.p.name; }) : [], anchor:r.anchor ? r.anchor.name : null, alt:r.alt ? r.alt.text : null } : { loaded:true, mode:null };
     };
+    window.__maztMedia = function(){
+      var st = mediaStats();
+      return { ok: mediaOK, hydrated: Object.keys(MEDIA_MEM).length, count: st.count, bytes: st.bytes,
+               cats: st.cats, lsBytes: lsUsageBytes(), migrated: mediaMigrateStarted };
+    };
+    /* 첫 화면을 그린 뒤, 예전 기록에 남아 있는 dataURL 사진을 IndexedDB 로 옮긴다 */
+    setTimeout(function(){ try{ mediaMigrate(); }catch(e){} }, 80);
   }
 
   if(document.readyState === 'loading'){
